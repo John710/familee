@@ -1,14 +1,13 @@
-"use server";
-
 /**
- * Familee - merging two records of the same person
+ * Familee - merging two records of the same person, place or source
  *
- * The work itself is done by familee.merge_persons() (migrations 0013, 0017, 0019): one transaction
- * that moves the names, the events, the citations, the notes, the photographs and the unions onto
- * the survivor and removes the record that is left empty. What is here is the role check, the
- * reading of the answer and the note in the audit log, written in the same transaction as the merge.
- *
- * Editors and above, like every other change of the tree.
+ * The work itself is done by the database functions familee.merge_persons / merge_places /
+ * merge_sources (migrations 0013, 0015, 0017, 0019): one transaction that moves the names, the
+ * events, the citations, the notes, the photographs and the unions onto the survivor and removes
+ * the record that is left empty. What is here is the role check, the reading of the answer and the
+ * note in the audit log, written in the same transaction as the merge. Editors and above, like
+ * every other change of the tree. Called from the route handler POST
+ * src/app/api/trees/[slug]/merge.
  */
 
 import { type SQL, sql } from "drizzle-orm";
@@ -71,7 +70,7 @@ async function runMerge(
     });
 }
 
-export async function mergePersonsAction(input: {
+export async function mergePersons(input: {
     slug: string;
     /** The record that stays. */
     keepId: string;
@@ -120,23 +119,7 @@ export async function mergePersonsAction(input: {
  * with it and its children become children of the survivor; a source carries its citations. Both
  * are checked against the tree and both leave a line in the history.
  */
-export async function mergePlacesAction(input: {
-    slug: string;
-    keepId: string;
-    dropId: string;
-}): Promise<RecordMergeResult> {
-    return mergeRecord("place", input);
-}
-
-export async function mergeSourcesAction(input: {
-    slug: string;
-    keepId: string;
-    dropId: string;
-}): Promise<RecordMergeResult> {
-    return mergeRecord("source", input);
-}
-
-async function mergeRecord(
+export async function mergeRecord(
     kind: "place" | "source",
     input: { slug: string; keepId: string; dropId: string },
 ): Promise<RecordMergeResult> {

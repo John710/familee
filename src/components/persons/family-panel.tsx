@@ -22,8 +22,8 @@ import {
 } from "@/components/persons/event-form";
 import { useConfirm } from "@/components/providers/confirm-provider";
 import { useRouter } from "@/i18n/navigation";
-import { deleteFamilyEventAction, saveFamilyEventAction } from "@/lib/actions/family-events";
-import { addChildAction, createUnionAction } from "@/lib/actions/unions";
+import { deleteFamilyEventAction, saveFamilyEventAction } from "@/lib/api/family-events";
+import { addChildAction, createUnionAction } from "@/lib/api/unions";
 
 type UnionType = "marriage" | "partnership" | "civil_union" | "single_parent" | "unknown";
 type Relation =

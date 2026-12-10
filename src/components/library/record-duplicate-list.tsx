@@ -16,7 +16,7 @@ import { useState, useTransition } from "react";
 
 import { useConfirm } from "@/components/providers/confirm-provider";
 import { useRouter } from "@/i18n/navigation";
-import { mergePlacesAction, mergeSourcesAction } from "@/lib/actions/merge";
+import { mergePlacesAction, mergeSourcesAction } from "@/lib/api/merge";
 
 export type RecordDuplicateEntry = {
     id: string;

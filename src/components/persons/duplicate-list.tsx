@@ -13,7 +13,7 @@ import { useState, useTransition } from "react";
 
 import { useConfirm } from "@/components/providers/confirm-provider";
 import { Link, useRouter } from "@/i18n/navigation";
-import { mergePersonsAction } from "@/lib/actions/merge";
+import { mergePersonsAction } from "@/lib/api/merge";
 
 export type DuplicateEntry = {
     personId: string;

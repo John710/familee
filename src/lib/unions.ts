@@ -1,7 +1,7 @@
 /**
  * Familee - reading unions (families) and parentage
  *
- * Not a server action: called from server components after the access check.
+ * Called from server components and route handlers after the access check.
  * A union is a row of familee.families with its partners and children; the
  * names come from familee.person_cards.
  */

@@ -1,12 +1,10 @@
-"use server";
-
 /**
- * Familee - server actions for unions and children
+ * Familee - unions and children
  *
- * Writing needs the editor role or higher. The rules that keep the family tree
- * consistent (no one becomes their own ancestor, nobody is a partner and a child
- * of the same union) live in the database triggers; here their messages are mapped
- * to translation keys, so the person sees a sentence, not a database error.
+ * Writing needs the editor role or higher. The rules that keep the family tree consistent (no one
+ * becomes their own ancestor, nobody is a partner and a child of the same union) live in the
+ * database triggers; here their messages are mapped to translation keys, so the person sees a
+ * sentence, not a database error. Called from the route handlers under src/app/api/trees/[slug].
  */
 
 import { and, eq, isNull } from "drizzle-orm";
@@ -36,7 +34,7 @@ const RELATIONS = [
 ] as const;
 
 /** A union with a partner, or a single-parent union when the partner is not given. */
-export async function createUnionAction(input: {
+export async function createUnion(input: {
     slug: string;
     personId: string;
     partnerId: string | null;
@@ -118,7 +116,7 @@ export async function createUnionAction(input: {
 }
 
 /** Adds a child to a union. The relation is biological unless the user says otherwise. */
-export async function addChildAction(input: {
+export async function addChild(input: {
     slug: string;
     familyId: string;
     childId: string;

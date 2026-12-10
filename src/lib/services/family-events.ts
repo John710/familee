@@ -1,12 +1,10 @@
-"use server";
-
 /**
  * Familee - the events of a union: the marriage, the divorce, the day the two parted
  *
  * A union's events live in the same table as a person's, with family_id instead of person_id (see
- * db/schema/events.ts), and until now nothing could write them: the GEDCOM import brought a marriage
- * in and there was no way to read, correct or remove it. Editors and above write here; the message
- * of a database check is mapped to a translation key, and every change goes to the audit log.
+ * db/schema/events.ts). Editors and above write here; the message of a database check is mapped to a
+ * translation key, and every change goes to the audit log. Called from the route handlers under
+ * src/app/api/trees/[slug]/families/[familyId]/events.
  */
 
 import { and, asc, eq, sql } from "drizzle-orm";
@@ -81,7 +79,7 @@ export type FamilyEventInput = {
 };
 
 /** Adds an event to a union, or corrects one of its own. */
-export async function saveFamilyEventAction(
+export async function saveFamilyEvent(
     input: FamilyEventInput,
 ): Promise<FamilyEventResult<{ eventId: string }>> {
     const access = await editorFor(input.slug, input.familyId);
@@ -232,7 +230,7 @@ export async function saveFamilyEventAction(
 }
 
 /** Takes an event off a union. Its citations go with it (the database cascades them). */
-export async function deleteFamilyEventAction(input: {
+export async function deleteFamilyEvent(input: {
     slug: string;
     familyId: string;
     eventId: string;
