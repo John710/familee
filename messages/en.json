@@ -141,6 +141,24 @@
             "done": "The demo tree is created. Open it from your trees.",
             "failed": "The demo tree could not be created. The details are in the server log.",
             "slugInUse": "A tree that is not the demo already has the address \"demo\". The demo tree is not created, because it would delete that tree; the tree is left as it is."
+        },
+        "apiKeys": {
+            "title": "API keys",
+            "hint": "A key lets another app on the home network read your birthdays through GET /api/integrations/birthdays. Give each key a name; revoke it when it is no longer needed. The key is shown once.",
+            "name": "Key name",
+            "namePlaceholder": "HomeHub",
+            "create": "Create a key",
+            "createdTitle": "Your new key",
+            "createdHint": "Copy it now. This is the only time it is shown; only its hash is stored.",
+            "empty": "You have no API keys yet.",
+            "last4": "ends in {last4}",
+            "createdOn": "created {date}",
+            "lastUsedOn": "last used {date}",
+            "neverUsed": "never used",
+            "revoke": "Revoke",
+            "revokeTitle": "Revoke the key",
+            "revokeConfirm": "The key \"{name}\" is revoked. Any app that uses it stops working at once.",
+            "nameRequired": "Give the key a name"
         }
     },
     "logo": {

@@ -12,6 +12,7 @@ import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { hasLocale } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { type ApiKeyRow, ApiKeysPanel } from "@/components/profile/api-keys-panel";
 import { DemoDataButton } from "@/components/profile/demo-data-button";
 import { ProfileForm } from "@/components/profile/profile-form";
 import { SelfPersonSelect } from "@/components/profile/self-person-select";
@@ -20,6 +21,7 @@ import { db, schema } from "@/db";
 import { routing } from "@/i18n/routing";
 import { auth } from "@/lib/auth";
 import { profileCover } from "@/lib/profile-cover";
+import { listApiKeys } from "@/lib/services/api-keys";
 import { requireUser } from "@/lib/session";
 import { listPersonOptions } from "@/lib/unions";
 
@@ -69,6 +71,15 @@ export default async function ProfilePage({ params }: { params: Promise<Params> 
         startedOn: dateFormat.format(row.createdAt),
         activeOn: dateFormat.format(row.updatedAt),
         current: row.token === current?.session.token,
+    }));
+
+    const keyRows = await listApiKeys(user.id);
+    const apiKeys: ApiKeyRow[] = keyRows.map((row) => ({
+        id: row.id,
+        name: row.name,
+        last4: row.last4,
+        createdOn: dateFormat.format(row.createdAt),
+        lastUsedOn: row.lastUsedAt ? dateFormat.format(row.lastUsedAt) : null,
     }));
 
     const memberships = await db
@@ -128,6 +139,12 @@ export default async function ProfilePage({ params }: { params: Promise<Params> 
                 <h2 className="text-lg font-semibold">{t("profile.sessionsTitle")}</h2>
                 <p className="text-base-content/60 text-sm">{t("profile.sessionsHint")}</p>
                 <SessionsList devices={devices} />
+            </section>
+
+            <section className="flex min-w-0 flex-col gap-4 lg:col-span-2">
+                <h2 className="text-lg font-semibold">{t("profile.apiKeys.title")}</h2>
+                <p className="text-base-content/60 text-sm">{t("profile.apiKeys.hint")}</p>
+                <ApiKeysPanel keys={apiKeys} />
             </section>
 
             <section className="flex min-w-0 flex-col gap-6">
