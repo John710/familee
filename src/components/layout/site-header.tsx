@@ -1,11 +1,10 @@
 /**
  * Familee - the top bar
  *
- * The name of the archive on the left, with the link to the trees beside it once the window is
- * wide enough for both: on a telephone the name itself leads to the list. On the right, the
- * search that opens the palette, the birthdays, the profile - an icon that opens a menu with the
- * profile page and the sign-out button - then the two switchers. A visitor who is not signed in
- * sees the sign-in link instead.
+ * The name of the archive on the left - the only navigation: every page is reached from the home
+ * list or the palette. On the right, the search that opens the palette, the birthdays, the profile
+ * (its menu holds the profile page, the language and the sign-out), then the theme switcher. A
+ * visitor who is not signed in sees the sign-in link instead.
  */
 
 import { TreeDeciduous } from "lucide-react";
@@ -13,7 +12,6 @@ import { getTranslations } from "next-intl/server";
 import { BirthdayBell } from "@/components/layout/birthday-bell";
 import { CommandPalette, CommandPaletteButton } from "@/components/layout/command-palette";
 import { ProfileMenu } from "@/components/layout/profile-menu";
-import { LocaleSwitcher } from "@/components/locale-switcher";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { localeNames } from "@/i18n/locale-names";
 import { Link } from "@/i18n/navigation";
@@ -22,6 +20,7 @@ import { getCurrentUser } from "@/lib/session";
 export async function SiteHeader() {
     const t = await getTranslations();
     const user = await getCurrentUser();
+    const names = user ? await localeNames() : {};
 
     return (
         <header className="border-base-300 bg-base-100/85 sticky top-0 z-20 border-b backdrop-blur">
@@ -34,31 +33,16 @@ export async function SiteHeader() {
                     <span className="truncate">{t("app.title")}</span>
                 </Link>
 
-                {user && (
-                    // On a telephone the name of the archive leads to the same list, so this link
-                    // only appears when there is room beside it.
-                    <nav className="ml-2 hidden items-center gap-1 sm:flex">
-                        <Link href="/trees" className="btn btn-ghost btn-sm">
-                            {t("tree.many")}
-                        </Link>
-                    </nav>
-                )}
-
                 <div className="ml-auto flex shrink-0 items-center gap-1">
                     {user && <CommandPaletteButton />}
                     {user && <BirthdayBell />}
                     {user ? (
-                        <ProfileMenu
-                            label={t("profile.title")}
-                            title={user.name || user.email}
-                            profileLabel={t("profile.title")}
-                        />
+                        <ProfileMenu title={user.name || user.email} localeLabels={names} />
                     ) : (
                         <Link href="/sign-in" className="btn btn-ghost btn-sm">
                             {t("auth.signIn")}
                         </Link>
                     )}
-                    <LocaleSwitcher labels={await localeNames()} />
                     <ThemeToggle />
                 </div>
             </div>
