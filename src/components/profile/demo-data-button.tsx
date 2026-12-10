@@ -10,19 +10,25 @@
 import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 
-import { ConfirmDialog } from "@/components/layout/confirm-dialog";
+import { useConfirm } from "@/components/providers/confirm-provider";
 import { useRouter } from "@/i18n/navigation";
 import { createDemoTreeAction } from "@/lib/actions/demo";
 
 export function DemoDataButton() {
     const t = useTranslations();
+    const confirm = useConfirm();
     const router = useRouter();
-    const [asking, setAsking] = useState(false);
     const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
     const [pending, startTransition] = useTransition();
 
-    function onConfirm() {
-        setAsking(false);
+    async function onConfirm() {
+        const ok = await confirm({
+            title: t("profile.demo.title"),
+            message: t("profile.demo.warning"),
+            confirmLabel: t("profile.demo.button"),
+            danger: true,
+        });
+        if (!ok) return;
         setMessage(null);
         startTransition(async () => {
             const result = await createDemoTreeAction();
@@ -41,7 +47,7 @@ export function DemoDataButton() {
                 type="button"
                 className="btn btn-outline btn-sm w-fit"
                 disabled={pending}
-                onClick={() => setAsking(true)}
+                onClick={onConfirm}
             >
                 {t("profile.demo.button")}
             </button>
@@ -53,15 +59,6 @@ export function DemoDataButton() {
                     {message.text}
                 </p>
             )}
-            <ConfirmDialog
-                open={asking}
-                title={t("profile.demo.title")}
-                message={t("profile.demo.warning")}
-                confirmLabel={t("profile.demo.button")}
-                danger
-                onConfirm={onConfirm}
-                onCancel={() => setAsking(false)}
-            />
         </div>
     );
 }

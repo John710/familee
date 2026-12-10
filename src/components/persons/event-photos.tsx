@@ -10,10 +10,9 @@
 import { ImagePlus, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
-
-import { ConfirmDialog } from "@/components/layout/confirm-dialog";
 import { Lightbox, photoUrl } from "@/components/media/lightbox";
 import { MediaIcon } from "@/components/media/media-icon";
+import { useConfirm } from "@/components/providers/confirm-provider";
 import { useRouter } from "@/i18n/navigation";
 import { removeEventPhotoAction } from "@/lib/actions/photos";
 
@@ -40,9 +39,9 @@ export function EventPhotos({
     canEdit: boolean;
 }) {
     const t = useTranslations();
+    const confirm = useConfirm();
     const router = useRouter();
     const [viewing, setViewing] = useState<number | null>(null);
-    const [removing, setRemoving] = useState<string | null>(null);
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState<string | null>(null);
 
@@ -82,7 +81,13 @@ export function EventPhotos({
     }
 
     async function removeNow(mediaId: string) {
-        setRemoving(null);
+        const ok = await confirm({
+            title: t("media.removeTitle"),
+            message: t("media.removeConfirm"),
+            confirmLabel: t("common.remove"),
+            danger: true,
+        });
+        if (!ok) return;
         setBusy(true);
         const result = await removeEventPhotoAction({ slug, eventId, mediaId });
         setBusy(false);
@@ -132,7 +137,7 @@ export function EventPhotos({
                                     className="btn btn-circle btn-xs bg-base-100 text-error absolute -top-1.5 -right-1.5"
                                     aria-label={t("media.remove")}
                                     disabled={busy}
-                                    onClick={() => setRemoving(photo.mediaId)}
+                                    onClick={() => void removeNow(photo.mediaId)}
                                 >
                                     <Trash2 className="size-3" />
                                 </button>
@@ -165,18 +170,6 @@ export function EventPhotos({
                     {error}
                 </p>
             )}
-
-            <ConfirmDialog
-                open={removing !== null}
-                title={t("media.removeTitle")}
-                message={t("media.removeConfirm")}
-                confirmLabel={t("common.remove")}
-                danger
-                onConfirm={() => {
-                    if (removing) void removeNow(removing);
-                }}
-                onCancel={() => setRemoving(null)}
-            />
 
             {viewing !== null && photos[viewing] && (
                 <Lightbox

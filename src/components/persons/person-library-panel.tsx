@@ -12,7 +12,7 @@ import { Pencil, Plus, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { type FormEvent, useState, useTransition } from "react";
 
-import { ConfirmDialog } from "@/components/layout/confirm-dialog";
+import { useConfirm } from "@/components/providers/confirm-provider";
 import { useRouter } from "@/i18n/navigation";
 import {
     deleteCitationAction,
@@ -30,8 +30,6 @@ export type CitationRow = {
 };
 export type SourceOption = { id: string; title: string };
 
-type Removal = { kind: "note" | "citation"; id: string } | null;
-
 export function PersonLibraryPanel({
     slug,
     personId,
@@ -48,10 +46,10 @@ export function PersonLibraryPanel({
     canEdit: boolean;
 }) {
     const t = useTranslations();
+    const confirm = useConfirm();
     const router = useRouter();
     const [editingNote, setEditingNote] = useState<{ id: string | null } | null>(null);
     const [addingCitation, setAddingCitation] = useState(false);
-    const [removal, setRemoval] = useState<Removal>(null);
     const [error, setError] = useState<string | null>(null);
     const [pending, startTransition] = useTransition();
 
@@ -100,15 +98,23 @@ export function PersonLibraryPanel({
         });
     }
 
-    function confirmRemoval() {
-        if (!removal) return;
-        const target = removal;
-        setRemoval(null);
+    async function removeRecord(kind: "note" | "citation", id: string) {
+        const ok = await confirm({
+            title:
+                kind === "note" ? t("library.removeNoteTitle") : t("library.removeCitationTitle"),
+            message:
+                kind === "note"
+                    ? t("library.removeNoteConfirm")
+                    : t("library.removeCitationConfirm"),
+            confirmLabel: t("common.remove"),
+            danger: true,
+        });
+        if (!ok) return;
         startTransition(async () => {
             finish(
-                target.kind === "note"
-                    ? await deleteNoteAction({ slug, personId, id: target.id })
-                    : await deleteCitationAction({ slug, personId, citationId: target.id }),
+                kind === "note"
+                    ? await deleteNoteAction({ slug, personId, id })
+                    : await deleteCitationAction({ slug, personId, citationId: id }),
             );
         });
     }
@@ -203,9 +209,7 @@ export function PersonLibraryPanel({
                                             className="btn btn-ghost btn-xs btn-square text-error"
                                             aria-label={t("common.remove")}
                                             disabled={pending || editingNote !== null}
-                                            onClick={() =>
-                                                setRemoval({ kind: "note", id: note.id })
-                                            }
+                                            onClick={() => void removeRecord("note", note.id)}
                                         >
                                             <Trash2 className="size-3.5" />
                                         </button>
@@ -308,9 +312,7 @@ export function PersonLibraryPanel({
                                         className="btn btn-ghost btn-xs btn-square text-error"
                                         aria-label={t("common.remove")}
                                         disabled={pending}
-                                        onClick={() =>
-                                            setRemoval({ kind: "citation", id: citation.id })
-                                        }
+                                        onClick={() => void removeRecord("citation", citation.id)}
                                     >
                                         <Trash2 className="size-3.5" />
                                     </button>
@@ -326,24 +328,6 @@ export function PersonLibraryPanel({
                     {error}
                 </p>
             )}
-
-            <ConfirmDialog
-                open={removal !== null}
-                title={
-                    removal?.kind === "note"
-                        ? t("library.removeNoteTitle")
-                        : t("library.removeCitationTitle")
-                }
-                message={
-                    removal?.kind === "note"
-                        ? t("library.removeNoteConfirm")
-                        : t("library.removeCitationConfirm")
-                }
-                confirmLabel={t("common.remove")}
-                danger
-                onConfirm={confirmRemoval}
-                onCancel={() => setRemoval(null)}
-            />
         </div>
     );
 }

@@ -11,7 +11,7 @@ import { Pencil, Plus, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { type FormEvent, useState, useTransition } from "react";
 
-import { ConfirmDialog } from "@/components/layout/confirm-dialog";
+import { useConfirm } from "@/components/providers/confirm-provider";
 import { useRouter } from "@/i18n/navigation";
 import { deletePlaceAction, type PlaceInput, savePlaceAction } from "@/lib/actions/library";
 
@@ -55,9 +55,9 @@ export function PlacesPanel({
     canEdit: boolean;
 }) {
     const t = useTranslations();
+    const confirm = useConfirm();
     const router = useRouter();
     const [editing, setEditing] = useState<{ id: string | null } | null>(null);
-    const [removing, setRemoving] = useState<PlaceRow | null>(null);
     const [error, setError] = useState<string | null>(null);
     const [pending, startTransition] = useTransition();
     const byId = new Map(places.map((place) => [place.id, place]));
@@ -87,12 +87,16 @@ export function PlacesPanel({
         });
     }
 
-    function confirmRemoval() {
-        if (!removing) return;
-        const target = removing;
-        setRemoving(null);
+    async function confirmRemoval(place: PlaceRow) {
+        const ok = await confirm({
+            title: t("place.removeTitle"),
+            message: t("place.removeConfirm"),
+            confirmLabel: t("common.remove"),
+            danger: true,
+        });
+        if (!ok) return;
         startTransition(async () => {
-            const result = await deletePlaceAction({ slug, id: target.id });
+            const result = await deletePlaceAction({ slug, id: place.id });
             if (!result.ok) {
                 setError(t(result.error as Parameters<typeof t>[0]));
                 return;
@@ -173,7 +177,7 @@ export function PlacesPanel({
                                             className="btn btn-ghost btn-xs btn-square text-error"
                                             aria-label={t("common.remove")}
                                             disabled={pending || editing !== null}
-                                            onClick={() => setRemoving(place)}
+                                            onClick={() => void confirmRemoval(place)}
                                         >
                                             <Trash2 className="size-3.5" />
                                         </button>
@@ -190,16 +194,6 @@ export function PlacesPanel({
                     {error}
                 </p>
             )}
-
-            <ConfirmDialog
-                open={removing !== null}
-                title={t("place.removeTitle")}
-                message={t("place.removeConfirm")}
-                confirmLabel={t("common.remove")}
-                danger
-                onConfirm={confirmRemoval}
-                onCancel={() => setRemoving(null)}
-            />
         </div>
     );
 }

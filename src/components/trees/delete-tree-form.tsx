@@ -11,7 +11,7 @@ import { Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 
-import { ConfirmDialog } from "@/components/layout/confirm-dialog";
+import { useConfirm } from "@/components/providers/confirm-provider";
 import { useRouter } from "@/i18n/navigation";
 import { deleteTreeAction } from "@/lib/actions/removal";
 
@@ -25,16 +25,22 @@ export function DeleteTreeForm({
     photos: number;
 }) {
     const t = useTranslations();
+    const confirm = useConfirm();
     const router = useRouter();
     const [typed, setTyped] = useState("");
-    const [asking, setAsking] = useState(false);
     const [error, setError] = useState<string | null>(null);
     const [pending, startTransition] = useTransition();
 
     const matches = typed.trim() === slug;
 
-    function onConfirm() {
-        setAsking(false);
+    async function onConfirm() {
+        const ok = await confirm({
+            title: t("tree.delete.dialogTitle"),
+            message: t("tree.delete.dialogMessage"),
+            confirmLabel: t("tree.delete.button"),
+            danger: true,
+        });
+        if (!ok) return;
         setError(null);
         startTransition(async () => {
             const result = await deleteTreeAction({ slug, confirmSlug: typed.trim() });
@@ -63,7 +69,7 @@ export function DeleteTreeForm({
                     type="button"
                     className="btn btn-error btn-sm"
                     disabled={!matches || pending}
-                    onClick={() => setAsking(true)}
+                    onClick={onConfirm}
                 >
                     <Trash2 className="size-4" />
                     {t("tree.delete.button")}
@@ -74,15 +80,6 @@ export function DeleteTreeForm({
                     {error}
                 </p>
             )}
-            <ConfirmDialog
-                open={asking}
-                title={t("tree.delete.dialogTitle")}
-                message={t("tree.delete.dialogMessage")}
-                confirmLabel={t("tree.delete.button")}
-                danger
-                onConfirm={onConfirm}
-                onCancel={() => setAsking(false)}
-            />
         </div>
     );
 }

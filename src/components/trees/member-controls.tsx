@@ -11,7 +11,7 @@
 import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 
-import { ConfirmDialog } from "@/components/layout/confirm-dialog";
+import { useConfirm } from "@/components/providers/confirm-provider";
 import { useRouter } from "@/i18n/navigation";
 import { changeMemberRoleAction, removeMemberAction } from "@/lib/actions/members";
 import { INVITABLE_ROLES, type MemberRole } from "@/lib/roles";
@@ -28,9 +28,9 @@ export function MemberControls({
     role: MemberRole;
 }) {
     const t = useTranslations();
+    const confirm = useConfirm();
     const router = useRouter();
     const [error, setError] = useState<string | null>(null);
-    const [askingRemoval, setAskingRemoval] = useState(false);
     const [pending, startTransition] = useTransition();
 
     function onRoleChange(nextRole: string) {
@@ -45,8 +45,14 @@ export function MemberControls({
         });
     }
 
-    function removeNow() {
-        setAskingRemoval(false);
+    async function removeNow() {
+        const ok = await confirm({
+            title: t("members.removeTitle"),
+            message: t("members.removeConfirm", { name }),
+            confirmLabel: t("members.remove"),
+            danger: true,
+        });
+        if (!ok) return;
         setError(null);
         startTransition(async () => {
             const result = await removeMemberAction({ slug, userId });
@@ -76,20 +82,11 @@ export function MemberControls({
             <button
                 type="button"
                 className="btn btn-ghost btn-sm text-error"
-                onClick={() => setAskingRemoval(true)}
+                onClick={removeNow}
                 disabled={pending}
             >
                 {t("members.remove")}
             </button>
-            <ConfirmDialog
-                open={askingRemoval}
-                title={t("members.removeTitle")}
-                message={t("members.removeConfirm", { name })}
-                confirmLabel={t("members.remove")}
-                danger
-                onConfirm={removeNow}
-                onCancel={() => setAskingRemoval(false)}
-            />
             {error && (
                 <p role="alert" className="text-error w-full text-end text-xs">
                     {error}

@@ -23,11 +23,10 @@ import {
 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { type DragEvent, useRef, useState, useTransition } from "react";
-
-import { ConfirmDialog } from "@/components/layout/confirm-dialog";
 import { Lightbox, photoUrl } from "@/components/media/lightbox";
 import { MediaIcon } from "@/components/media/media-icon";
 import { CropDialog } from "@/components/persons/crop-dialog";
+import { useConfirm } from "@/components/providers/confirm-provider";
 import { useRouter } from "@/i18n/navigation";
 import {
     movePhotoAction,
@@ -83,14 +82,13 @@ export function PhotoAlbum({
     canEdit: boolean;
 }) {
     const t = useTranslations();
+    const confirm = useConfirm();
     const locale = useLocale();
     const router = useRouter();
     const [error, setError] = useState<string | null>(null);
     const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
     const [viewing, setViewing] = useState<number | null>(null);
     const [dragging, setDragging] = useState(false);
-    /** The photograph waiting for the confirmation dialog, if any. */
-    const [removing, setRemoving] = useState<string | null>(null);
     /** The main photograph whose crop is being chosen, if any. */
     const [cropping, setCropping] = useState<AlbumPhoto | null>(null);
     /** The photograph whose caption is being written, if any. */
@@ -245,8 +243,14 @@ export function PhotoAlbum({
         });
     }
 
-    function removeNow(mediaId: string) {
-        setRemoving(null);
+    async function removeNow(mediaId: string) {
+        const ok = await confirm({
+            title: t("media.removeTitle"),
+            message: t("media.removeConfirm"),
+            confirmLabel: t("common.remove"),
+            danger: true,
+        });
+        if (!ok) return;
         setError(null);
         startTransition(async () => {
             const result = await removePersonPhotoAction({ slug, personId, mediaId });
@@ -390,7 +394,7 @@ export function PhotoAlbum({
                                                 aria-label={t("media.remove")}
                                                 title={t("media.remove")}
                                                 disabled={pending}
-                                                onClick={() => setRemoving(photo.mediaId)}
+                                                onClick={() => void removeNow(photo.mediaId)}
                                             >
                                                 <Trash2 className="size-3.5" />
                                             </button>
@@ -522,18 +526,6 @@ export function PhotoAlbum({
                     {error}
                 </p>
             )}
-
-            <ConfirmDialog
-                open={removing !== null}
-                title={t("media.removeTitle")}
-                message={t("media.removeConfirm")}
-                confirmLabel={t("common.remove")}
-                danger
-                onConfirm={() => {
-                    if (removing) removeNow(removing);
-                }}
-                onCancel={() => setRemoving(null)}
-            />
 
             {cropping && cropping.ratio !== null && (
                 <CropDialog

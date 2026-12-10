@@ -11,8 +11,6 @@
 import { Pencil, Plus, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { type FormEvent, useState, useTransition } from "react";
-
-import { ConfirmDialog } from "@/components/layout/confirm-dialog";
 import { EventCitations } from "@/components/persons/event-citations";
 import {
     EventForm,
@@ -21,6 +19,7 @@ import {
     type PlaceOption,
 } from "@/components/persons/event-form";
 import { EventPhotos } from "@/components/persons/event-photos";
+import { useConfirm } from "@/components/providers/confirm-provider";
 import { useRouter } from "@/i18n/navigation";
 import {
     deleteEventAction,
@@ -89,12 +88,9 @@ export function RecordsPanel({
     canEdit: boolean;
 }) {
     const t = useTranslations();
+    const confirm = useConfirm();
     const router = useRouter();
     const [editing, setEditing] = useState<Editing>(null);
-    const [askingRemoval, setAskingRemoval] = useState<{
-        kind: "name" | "event";
-        id: string;
-    } | null>(null);
     const [error, setError] = useState<string | null>(null);
     const [pending, startTransition] = useTransition();
 
@@ -150,16 +146,21 @@ export function RecordsPanel({
         });
     }
 
-    function confirmRemoval() {
-        if (!askingRemoval) return;
-        const target = askingRemoval;
-        setAskingRemoval(null);
+    async function removeRecord(kind: "name" | "event", id: string) {
+        const ok = await confirm({
+            title: kind === "name" ? t("person.removeNameTitle") : t("person.removeEventTitle"),
+            message:
+                kind === "name" ? t("person.removeNameConfirm") : t("person.removeEventConfirm"),
+            confirmLabel: t("common.remove"),
+            danger: true,
+        });
+        if (!ok) return;
         setError(null);
         startTransition(async () => {
             finish(
-                target.kind === "name"
-                    ? await deleteNameAction({ slug, personId, nameId: target.id })
-                    : await deleteEventAction({ slug, personId, eventId: target.id }),
+                kind === "name"
+                    ? await deleteNameAction({ slug, personId, nameId: id })
+                    : await deleteEventAction({ slug, personId, eventId: id }),
             );
         });
     }
@@ -232,12 +233,7 @@ export function RecordsPanel({
                                                     className="btn btn-ghost btn-xs btn-square text-error"
                                                     aria-label={t("common.remove")}
                                                     disabled={pending || editing !== null}
-                                                    onClick={() =>
-                                                        setAskingRemoval({
-                                                            kind: "name",
-                                                            id: name.id,
-                                                        })
-                                                    }
+                                                    onClick={() => removeRecord("name", name.id)}
                                                 >
                                                     <Trash2 className="size-3.5" />
                                                 </button>
@@ -349,12 +345,7 @@ export function RecordsPanel({
                                                     className="btn btn-ghost btn-xs btn-square text-error"
                                                     aria-label={t("common.remove")}
                                                     disabled={pending || editing !== null}
-                                                    onClick={() =>
-                                                        setAskingRemoval({
-                                                            kind: "event",
-                                                            id: event.id,
-                                                        })
-                                                    }
+                                                    onClick={() => removeRecord("event", event.id)}
                                                 >
                                                     <Trash2 className="size-3.5" />
                                                 </button>
@@ -385,24 +376,6 @@ export function RecordsPanel({
                     {error}
                 </p>
             )}
-
-            <ConfirmDialog
-                open={askingRemoval !== null}
-                title={
-                    askingRemoval?.kind === "name"
-                        ? t("person.removeNameTitle")
-                        : t("person.removeEventTitle")
-                }
-                message={
-                    askingRemoval?.kind === "name"
-                        ? t("person.removeNameConfirm")
-                        : t("person.removeEventConfirm")
-                }
-                confirmLabel={t("common.remove")}
-                danger
-                onConfirm={confirmRemoval}
-                onCancel={() => setAskingRemoval(null)}
-            />
         </div>
     );
 }

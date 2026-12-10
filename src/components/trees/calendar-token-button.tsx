@@ -13,18 +13,24 @@ import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 
-import { ConfirmDialog } from "@/components/layout/confirm-dialog";
+import { useConfirm } from "@/components/providers/confirm-provider";
 import { rotateCalendarTokenAction } from "@/lib/actions/trees";
 
 export function CalendarTokenButton({ slug }: { slug: string }) {
     const t = useTranslations();
+    const confirm = useConfirm();
     const router = useRouter();
-    const [open, setOpen] = useState(false);
     const [error, setError] = useState<string | null>(null);
     const [pending, startTransition] = useTransition();
 
-    function confirm() {
-        setOpen(false);
+    async function rotate() {
+        const ok = await confirm({
+            title: t("calendar.newAddressTitle"),
+            message: t("calendar.newAddressConfirm"),
+            confirmLabel: t("calendar.newAddress"),
+            danger: true,
+        });
+        if (!ok) return;
         setError(null);
         startTransition(async () => {
             const result = await rotateCalendarTokenAction({ slug });
@@ -41,7 +47,7 @@ export function CalendarTokenButton({ slug }: { slug: string }) {
             <button
                 type="button"
                 className="btn btn-ghost btn-sm"
-                onClick={() => setOpen(true)}
+                onClick={rotate}
                 disabled={pending}
             >
                 <RefreshCw className="size-4" aria-hidden="true" />
@@ -53,16 +59,6 @@ export function CalendarTokenButton({ slug }: { slug: string }) {
                     {error}
                 </p>
             )}
-
-            <ConfirmDialog
-                open={open}
-                title={t("calendar.newAddressTitle")}
-                message={t("calendar.newAddressConfirm")}
-                confirmLabel={t("calendar.newAddress")}
-                danger
-                onConfirm={confirm}
-                onCancel={() => setOpen(false)}
-            />
         </div>
     );
 }

@@ -11,7 +11,7 @@ import { GitMerge } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 
-import { ConfirmDialog } from "@/components/layout/confirm-dialog";
+import { useConfirm } from "@/components/providers/confirm-provider";
 import { Link, useRouter } from "@/i18n/navigation";
 import { mergePersonsAction } from "@/lib/actions/merge";
 
@@ -32,17 +32,23 @@ export type DuplicateGroupView = {
 
 export function DuplicateList({ slug, groups }: { slug: string; groups: DuplicateGroupView[] }) {
     const t = useTranslations();
+    const confirm = useConfirm();
     const router = useRouter();
-    const [asking, setAsking] = useState<{
-        keep: DuplicateEntry;
-        group: DuplicateGroupView;
-    } | null>(null);
     const [note, setNote] = useState<string | null>(null);
     const [error, setError] = useState<string | null>(null);
     const [pending, startTransition] = useTransition();
 
-    function merge(keep: DuplicateEntry, group: DuplicateGroupView) {
-        setAsking(null);
+    async function merge(keep: DuplicateEntry, group: DuplicateGroupView) {
+        const ok = await confirm({
+            title: t("duplicates.confirmTitle"),
+            message: t("duplicates.confirmMessage", {
+                count: group.persons.length - 1,
+                name: keep.name || t("common.unknown"),
+            }),
+            confirmLabel: t("duplicates.keep"),
+            danger: true,
+        });
+        if (!ok) return;
         setError(null);
         setNote(null);
 
@@ -134,7 +140,7 @@ export function DuplicateList({ slug, groups }: { slug: string; groups: Duplicat
                                             type="button"
                                             className="btn btn-ghost btn-sm"
                                             disabled={pending}
-                                            onClick={() => setAsking({ keep: person, group })}
+                                            onClick={() => void merge(person, group)}
                                         >
                                             <GitMerge className="size-4" />
                                             {t("duplicates.keep")}
@@ -146,21 +152,6 @@ export function DuplicateList({ slug, groups }: { slug: string; groups: Duplicat
                     </li>
                 ))}
             </ul>
-
-            <ConfirmDialog
-                open={asking !== null}
-                title={t("duplicates.confirmTitle")}
-                message={t("duplicates.confirmMessage", {
-                    count: (asking?.group.persons.length ?? 1) - 1,
-                    name: asking?.keep.name || t("common.unknown"),
-                })}
-                confirmLabel={t("duplicates.keep")}
-                danger
-                onConfirm={() => {
-                    if (asking) merge(asking.keep, asking.group);
-                }}
-                onCancel={() => setAsking(null)}
-            />
         </div>
     );
 }

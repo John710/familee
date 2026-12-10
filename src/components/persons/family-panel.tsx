@@ -13,8 +13,6 @@
 import { CalendarPlus, Heart, Pencil, Trash2, UserPlus } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { type FormEvent, useState, useTransition } from "react";
-
-import { ConfirmDialog } from "@/components/layout/confirm-dialog";
 import { type EventCitationRow, EventCitations } from "@/components/persons/event-citations";
 import {
     EventForm,
@@ -22,6 +20,7 @@ import {
     type EventTypeOption,
     type PlaceOption,
 } from "@/components/persons/event-form";
+import { useConfirm } from "@/components/providers/confirm-provider";
 import { useRouter } from "@/i18n/navigation";
 import { deleteFamilyEventAction, saveFamilyEventAction } from "@/lib/actions/family-events";
 import { addChildAction, createUnionAction } from "@/lib/actions/unions";
@@ -87,12 +86,11 @@ export function FamilyPanel({
     canEdit: boolean;
 }) {
     const t = useTranslations();
+    const confirm = useConfirm();
     const router = useRouter();
     const [error, setError] = useState<string | null>(null);
     const [pending, startTransition] = useTransition();
     const [editing, setEditing] = useState<EditingEvent | null>(null);
-    /** The event waiting for the confirmation dialog, if any. */
-    const [removing, setRemoving] = useState<{ familyId: string; eventId: string } | null>(null);
 
     const hasValueOf = (code: string) => eventTypes.find((type) => type.code === code)?.hasValue;
 
@@ -168,9 +166,15 @@ export function FamilyPanel({
         });
     }
 
-    function onRemoveEvent(familyId: string, eventId: string) {
+    async function onRemoveEvent(familyId: string, eventId: string) {
+        const ok = await confirm({
+            title: t("family.removeEventTitle"),
+            message: t("family.removeEventConfirm"),
+            confirmLabel: t("common.remove"),
+            danger: true,
+        });
+        if (!ok) return;
         setError(null);
-        setRemoving(null);
         startTransition(async () => {
             const result = await deleteFamilyEventAction({ slug, familyId, eventId });
             if (!result.ok) {
@@ -296,11 +300,10 @@ export function FamilyPanel({
                                                                     aria-label={t("common.remove")}
                                                                     disabled={pending}
                                                                     onClick={() =>
-                                                                        setRemoving({
-                                                                            familyId:
-                                                                                union.familyId,
-                                                                            eventId: unionEvent.id,
-                                                                        })
+                                                                        void onRemoveEvent(
+                                                                            union.familyId,
+                                                                            unionEvent.id,
+                                                                        )
                                                                     }
                                                                 >
                                                                     <Trash2 className="size-3.5" />
@@ -441,18 +444,6 @@ export function FamilyPanel({
                     )}
                 </div>
             </form>
-
-            <ConfirmDialog
-                open={removing !== null}
-                title={t("family.removeEventTitle")}
-                message={t("family.removeEventConfirm")}
-                confirmLabel={t("common.remove")}
-                danger
-                onConfirm={() => {
-                    if (removing) onRemoveEvent(removing.familyId, removing.eventId);
-                }}
-                onCancel={() => setRemoving(null)}
-            />
         </div>
     );
 }

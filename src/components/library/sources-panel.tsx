@@ -11,7 +11,7 @@ import { ExternalLink, Pencil, Plus, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { type FormEvent, useState, useTransition } from "react";
 
-import { ConfirmDialog } from "@/components/layout/confirm-dialog";
+import { useConfirm } from "@/components/providers/confirm-provider";
 import { useRouter } from "@/i18n/navigation";
 import { deleteSourceAction, type SourceInput, saveSourceAction } from "@/lib/actions/library";
 
@@ -34,9 +34,9 @@ export function SourcesPanel({
     canEdit: boolean;
 }) {
     const t = useTranslations();
+    const confirm = useConfirm();
     const router = useRouter();
     const [editing, setEditing] = useState<{ id: string | null } | null>(null);
-    const [removing, setRemoving] = useState<SourceRow | null>(null);
     const [error, setError] = useState<string | null>(null);
     const [pending, startTransition] = useTransition();
 
@@ -64,12 +64,16 @@ export function SourcesPanel({
         });
     }
 
-    function confirmRemoval() {
-        if (!removing) return;
-        const target = removing;
-        setRemoving(null);
+    async function confirmRemoval(source: SourceRow) {
+        const ok = await confirm({
+            title: t("source.removeTitle"),
+            message: t("source.removeConfirm"),
+            confirmLabel: t("common.remove"),
+            danger: true,
+        });
+        if (!ok) return;
         startTransition(async () => {
-            const result = await deleteSourceAction({ slug, id: target.id });
+            const result = await deleteSourceAction({ slug, id: source.id });
             if (!result.ok) {
                 setError(t(result.error as Parameters<typeof t>[0]));
                 return;
@@ -209,7 +213,7 @@ export function SourcesPanel({
                                         className="btn btn-ghost btn-xs btn-square text-error"
                                         aria-label={t("common.remove")}
                                         disabled={pending || editing !== null}
-                                        onClick={() => setRemoving(source)}
+                                        onClick={() => void confirmRemoval(source)}
                                     >
                                         <Trash2 className="size-3.5" />
                                     </button>
@@ -225,16 +229,6 @@ export function SourcesPanel({
                     {error}
                 </p>
             )}
-
-            <ConfirmDialog
-                open={removing !== null}
-                title={t("source.removeTitle")}
-                message={t("source.removeConfirm")}
-                confirmLabel={t("common.remove")}
-                danger
-                onConfirm={confirmRemoval}
-                onCancel={() => setRemoving(null)}
-            />
         </div>
     );
 }

@@ -11,7 +11,7 @@ import { Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 
-import { ConfirmDialog } from "@/components/layout/confirm-dialog";
+import { useConfirm } from "@/components/providers/confirm-provider";
 import { useRouter } from "@/i18n/navigation";
 import { deletePersonAction } from "@/lib/actions/removal";
 
@@ -26,13 +26,19 @@ export function DeletePersonButton({
     photos: number;
 }) {
     const t = useTranslations();
+    const confirm = useConfirm();
     const router = useRouter();
-    const [asking, setAsking] = useState(false);
     const [error, setError] = useState<string | null>(null);
     const [pending, startTransition] = useTransition();
 
-    function onConfirm() {
-        setAsking(false);
+    async function onConfirm() {
+        const ok = await confirm({
+            title: t("person.delete.title"),
+            message: t("person.delete.warning", { photos }),
+            confirmLabel: t("person.delete.button"),
+            danger: true,
+        });
+        if (!ok) return;
         setError(null);
         startTransition(async () => {
             const result = await deletePersonAction({ slug, personId });
@@ -50,7 +56,7 @@ export function DeletePersonButton({
                 type="button"
                 className="btn btn-outline btn-error btn-sm w-fit"
                 disabled={pending}
-                onClick={() => setAsking(true)}
+                onClick={onConfirm}
             >
                 <Trash2 className="size-4" />
                 {t("person.delete.button")}
@@ -60,15 +66,6 @@ export function DeletePersonButton({
                     {error}
                 </p>
             )}
-            <ConfirmDialog
-                open={asking}
-                title={t("person.delete.title")}
-                message={t("person.delete.warning", { photos })}
-                confirmLabel={t("person.delete.button")}
-                danger
-                onConfirm={onConfirm}
-                onCancel={() => setAsking(false)}
-            />
         </div>
     );
 }

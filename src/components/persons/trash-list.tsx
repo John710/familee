@@ -11,7 +11,7 @@ import { RotateCcw, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 
-import { ConfirmDialog } from "@/components/layout/confirm-dialog";
+import { useConfirm } from "@/components/providers/confirm-provider";
 import { useRouter } from "@/i18n/navigation";
 import { purgePersonAction, restorePersonAction } from "@/lib/actions/removal";
 
@@ -35,8 +35,8 @@ export function TrashList({
     rows: TrashRow[];
 }) {
     const t = useTranslations();
+    const confirm = useConfirm();
     const router = useRouter();
-    const [asking, setAsking] = useState<TrashRow | null>(null);
     const [error, setError] = useState<string | null>(null);
     const [pending, startTransition] = useTransition();
 
@@ -52,11 +52,17 @@ export function TrashList({
         });
     }
 
-    function purge(personId: string) {
-        setAsking(null);
+    async function purge(row: TrashRow) {
+        const ok = await confirm({
+            title: t("trash.purgeTitle"),
+            message: t("trash.purgeWarning", { name: row.name }),
+            confirmLabel: t("trash.purge"),
+            danger: true,
+        });
+        if (!ok) return;
         setError(null);
         startTransition(async () => {
-            const result = await purgePersonAction({ slug, personId });
+            const result = await purgePersonAction({ slug, personId: row.personId });
             if (!result.ok) {
                 setError(t(result.error as Parameters<typeof t>[0]));
                 return;
@@ -105,7 +111,7 @@ export function TrashList({
                                     type="button"
                                     className="btn btn-outline btn-error btn-sm"
                                     disabled={pending}
-                                    onClick={() => setAsking(row)}
+                                    onClick={() => void purge(row)}
                                 >
                                     <Trash2 className="size-4" />
                                     {t("trash.purge")}
@@ -115,17 +121,6 @@ export function TrashList({
                     </li>
                 ))}
             </ul>
-            <ConfirmDialog
-                open={asking !== null}
-                title={t("trash.purgeTitle")}
-                message={t("trash.purgeWarning", { name: asking?.name ?? "" })}
-                confirmLabel={t("trash.purge")}
-                danger
-                onConfirm={() => {
-                    if (asking) purge(asking.personId);
-                }}
-                onCancel={() => setAsking(null)}
-            />
         </div>
     );
 }

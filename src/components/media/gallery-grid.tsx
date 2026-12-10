@@ -10,10 +10,9 @@
 import { Trash2 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
-
-import { ConfirmDialog } from "@/components/layout/confirm-dialog";
 import { Lightbox, photoUrl } from "@/components/media/lightbox";
 import { MediaIcon } from "@/components/media/media-icon";
+import { useConfirm } from "@/components/providers/confirm-provider";
 import { Link, useRouter } from "@/i18n/navigation";
 import { deleteLooseMediaAction } from "@/lib/actions/photos";
 import { formatDay } from "@/lib/day";
@@ -51,15 +50,21 @@ export function GalleryGrid({
     canEdit?: boolean;
 }) {
     const t = useTranslations();
+    const confirm = useConfirm();
     const locale = useLocale();
     const router = useRouter();
     const [viewing, setViewing] = useState<number | null>(null);
-    const [deleting, setDeleting] = useState<string | null>(null);
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState<string | null>(null);
 
     async function deleteNow(mediaId: string) {
-        setDeleting(null);
+        const ok = await confirm({
+            title: t("media.deleteTitle"),
+            message: t("media.deleteConfirm"),
+            confirmLabel: t("common.delete"),
+            danger: true,
+        });
+        if (!ok) return;
         setBusy(true);
         setError(null);
         try {
@@ -161,7 +166,7 @@ export function GalleryGrid({
                                     type="button"
                                     className="btn btn-ghost btn-xs text-error mt-1 w-fit"
                                     disabled={busy}
-                                    onClick={() => setDeleting(photo.mediaId)}
+                                    onClick={() => void deleteNow(photo.mediaId)}
                                 >
                                     <Trash2 className="size-3.5" />
                                     {t("common.delete")}
@@ -177,18 +182,6 @@ export function GalleryGrid({
                     {error}
                 </p>
             )}
-
-            <ConfirmDialog
-                open={deleting !== null}
-                title={t("media.deleteTitle")}
-                message={t("media.deleteConfirm")}
-                confirmLabel={t("common.delete")}
-                danger
-                onConfirm={() => {
-                    if (deleting) void deleteNow(deleting);
-                }}
-                onCancel={() => setDeleting(null)}
-            />
 
             {viewing !== null && photos[viewing] && (
                 <Lightbox
