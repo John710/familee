@@ -109,6 +109,13 @@ iCalendar feed at `/api/calendar/<token>` and the JSON birthdays list at
 `/api/calendar/<token>/birthdays`. The token lives in `familee.trees.calendar_token`; an unknown one
 is answered like a tree that does not exist.
 
+A person can also give another app on the home network an **API key** (migration 0020,
+`familee.api_key`; only the SHA-256 hash and the last four characters are stored). The profile page
+creates a key, shows its token once and revokes it. A request sends it as
+`Authorization: Bearer <key>`; it authenticates `GET /api/integrations/birthdays?days=14` (default
+14, clamped to 1..90), which returns the key owner's upcoming birthdays across every tree they belong
+to, with absolute `photoUrl` and `href`.
+
 ## Server requirements
 
 - Docker with the compose plugin.
