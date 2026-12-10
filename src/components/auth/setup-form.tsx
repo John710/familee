@@ -11,7 +11,7 @@ import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { type FormEvent, useState, useTransition } from "react";
 
-import { setupAction } from "@/lib/actions/access";
+import { setupAction } from "@/lib/api/access";
 import { authClient } from "@/lib/auth-client";
 import { PASSWORD_MIN } from "@/lib/validation";
 

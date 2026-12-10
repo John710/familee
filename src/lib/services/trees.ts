@@ -1,10 +1,9 @@
-"use server";
-
 /**
- * Familee - server actions for trees and their members
+ * Familee - trees and their members
  *
- * Every action first identifies the caller and then checks the caller's role in
- * the tree (src/lib/tree-access.ts). Nothing here trusts the browser about rights.
+ * Every function first identifies the caller and then checks the caller's role in the tree
+ * (src/lib/tree-access.ts). Nothing here trusts the browser about rights. Called from the route
+ * handlers under src/app/api/trees.
  */
 
 import { and, eq, gt, isNull, sql } from "drizzle-orm";
@@ -23,7 +22,7 @@ export type TreeResult<T extends object = object> =
     | { ok: false; error: string };
 
 /** Creates a tree; the caller becomes its owner. */
-export async function createTreeAction(input: {
+export async function createTree(input: {
     title: string;
     slug: string;
 }): Promise<TreeResult<{ slug: string }>> {
@@ -72,7 +71,7 @@ export async function createTreeAction(input: {
 }
 
 /** Creates an invitation and returns the link. The link is shown once. */
-export async function createInvitationAction(input: {
+export async function createInvitation(input: {
     slug: string;
     email: string;
     role: string;
@@ -159,7 +158,7 @@ export async function createInvitationAction(input: {
  * token is made the way 0011_tree_calendar_token.sql makes the first one; the audit row records
  * the change but not the token, which would hand the feed to whoever reads the history.
  */
-export async function rotateCalendarTokenAction(input: { slug: string }): Promise<TreeResult> {
+export async function rotateCalendarToken(input: { slug: string }): Promise<TreeResult> {
     const user = await getCurrentUser();
     if (!user) return { ok: false, error: "auth.needSignIn" };
 
@@ -185,7 +184,7 @@ export async function rotateCalendarTokenAction(input: { slug: string }): Promis
 }
 
 /** Cancels a pending invitation. Accepted ones cannot be cancelled. */
-export async function revokeInvitationAction(input: {
+export async function revokeInvitation(input: {
     slug: string;
     invitationId: string;
 }): Promise<TreeResult> {

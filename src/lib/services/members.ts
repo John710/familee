@@ -1,13 +1,12 @@
-"use server";
-
 /**
  * Familee - changing the role of a member and revoking a member's access
  *
- * Owners and administrators manage members. An administrator cannot touch another
- * administrator or the owner; only the owner can change an administrator. Nobody
- * changes their own access here (leaving a tree is a separate step). The owner is
- * never granted by these actions: the roles offered are the invitable ones. A member who is
- * removed, or demoted below administrator, loses the pending invitations they created here.
+ * Owners and administrators manage members. An administrator cannot touch another administrator or
+ * the owner; only the owner can change an administrator. Nobody changes their own access here
+ * (leaving a tree is a separate step). The owner is never granted by these functions: the roles
+ * offered are the invitable ones. A member who is removed, or demoted below administrator, loses
+ * the pending invitations they created here. Called from the route handlers under
+ * src/app/api/trees/[slug]/members/[userId].
  */
 
 import { and, eq, isNull } from "drizzle-orm";
@@ -104,7 +103,7 @@ async function auditRevokedInvitations(target: Target, ids: readonly string[]): 
     }
 }
 
-export async function changeMemberRoleAction(input: {
+export async function changeMemberRole(input: {
     slug: string;
     userId: string;
     role: string;
@@ -147,10 +146,7 @@ export async function changeMemberRoleAction(input: {
     return { ok: true };
 }
 
-export async function removeMemberAction(input: {
-    slug: string;
-    userId: string;
-}): Promise<MemberResult> {
+export async function removeMember(input: { slug: string; userId: string }): Promise<MemberResult> {
     const found = await findManageableMember(input.slug, input.userId);
     if (!found.ok) return found;
 

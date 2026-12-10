@@ -1,12 +1,10 @@
-"use server";
-
 /**
- * Familee - server actions for the first run and for invitations
+ * Familee - the first run and invitations
  *
- * Both actions are reachable without a session by design: the first-run setup
- * happens before any account exists, and an invitation is accepted by someone
- * who has no account yet. Each action checks its own preconditions and returns
- * a translation key on failure; it never throws to the browser.
+ * Both are reachable without a session by design: the first-run setup happens before any account
+ * exists, and an invitation is accepted by someone who has no account yet. Each checks its own
+ * preconditions and returns a translation key on failure; it never throws to the browser. Called
+ * from the route handlers POST /api/setup and POST /api/invite/[token].
  */
 
 import { and, eq, gt, isNull } from "drizzle-orm";
@@ -22,7 +20,7 @@ export type AccessResult =
     | { ok: true; email: string; slug?: string }
     | { ok: false; error: string };
 
-export async function setupAction(input: {
+export async function setup(input: {
     name: string;
     email: string;
     password: string;
@@ -54,7 +52,7 @@ export async function setupAction(input: {
     }
 }
 
-export async function acceptInvitationAction(input: {
+export async function acceptInvitation(input: {
     token: string;
     name?: string;
     password?: string;

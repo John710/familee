@@ -13,7 +13,7 @@ import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { type FormEvent, useState, useTransition } from "react";
 
-import { acceptInvitationAction } from "@/lib/actions/access";
+import { acceptInvitationAction } from "@/lib/api/access";
 import { authClient } from "@/lib/auth-client";
 import { PASSWORD_MIN } from "@/lib/validation";
 

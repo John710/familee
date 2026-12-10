@@ -1,14 +1,13 @@
-"use server";
-
 /**
- * Familee - server actions that move a person to the trash, take him back, or remove him for good
+ * Familee - moving a person to the trash, taking him back, or removing him for good
  *
  * Deleting a tree is for its owner only. Moving a person to the trash and taking him out again are
  * like any other change of the tree: editors and above. Removing him for good is heavier - the
- * photograph files go with the rows - so it stays with the owner and the administrators.
+ * photograph files go with the rows - so it stays with the owner and the administrators. Called
+ * from the route handlers under src/app/api/trees/[slug].
  *
  * Files are always removed after the rows have gone: a failure then leaves the rows pointing at
- * files that are still there, and the action can be run again.
+ * files that are still there, and the function can be run again.
  */
 
 import { writeAudit } from "@/lib/audit";
@@ -28,7 +27,7 @@ export type RemovalResult = { ok: true } | { ok: false; error: string };
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /** Deletes a tree with everything in it. The owner must type the tree's address to confirm. */
-export async function deleteTreeAction(input: {
+export async function deleteTree(input: {
     slug: string;
     confirmSlug: string;
 }): Promise<RemovalResult> {
@@ -39,7 +38,7 @@ export async function deleteTreeAction(input: {
     if (input.confirmSlug !== input.slug) return { ok: false, error: "tree.delete.slugMismatch" };
 
     // The rows first, the files after: a deletion that fails leaves the files where the rows
-    // point, and the action can simply be run again. The other way round, a failed delete would
+    // point, and the function can simply be run again. The other way round, a failed delete would
     // leave a tree whose photographs are already gone.
     //
     // The tree id is left out of the log row on purpose: tree_id cascades with the tree, so a row
@@ -65,7 +64,7 @@ export async function deleteTreeAction(input: {
  * Moves a person to the trash. Only the mark changes: the names, the events, the notes, the
  * photographs and the unions stay, and the tree simply stops showing him.
  */
-export async function deletePersonAction(input: {
+export async function deletePerson(input: {
     slug: string;
     personId: string;
 }): Promise<RemovalResult> {
@@ -92,7 +91,7 @@ export async function deletePersonAction(input: {
 }
 
 /** Takes a person out of the trash. Everything he had was kept, so the tree shows him again. */
-export async function restorePersonAction(input: {
+export async function restorePerson(input: {
     slug: string;
     personId: string;
 }): Promise<RemovalResult> {
@@ -121,7 +120,7 @@ export async function restorePersonAction(input: {
  * Removes a person from the trash for good, with his events, notes, citations and the photographs
  * that belonged to nobody else. The owner and the administrators only.
  */
-export async function purgePersonAction(input: {
+export async function purgePerson(input: {
     slug: string;
     personId: string;
 }): Promise<RemovalResult> {

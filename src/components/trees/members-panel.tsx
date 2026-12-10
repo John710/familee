@@ -13,7 +13,7 @@ import { useTranslations } from "next-intl";
 import { type FormEvent, useState, useTransition } from "react";
 
 import { useRouter } from "@/i18n/navigation";
-import { createInvitationAction, revokeInvitationAction } from "@/lib/actions/trees";
+import { createInvitationAction, revokeInvitationAction } from "@/lib/api/trees";
 import { INVITABLE_ROLES, type InvitableRole, type MemberRole } from "@/lib/roles";
 
 export type PendingInvitation = {

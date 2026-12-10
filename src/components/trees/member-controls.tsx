@@ -13,7 +13,7 @@ import { useState, useTransition } from "react";
 
 import { useConfirm } from "@/components/providers/confirm-provider";
 import { useRouter } from "@/i18n/navigation";
-import { changeMemberRoleAction, removeMemberAction } from "@/lib/actions/members";
+import { changeMemberRoleAction, removeMemberAction } from "@/lib/api/members";
 import { INVITABLE_ROLES, type MemberRole } from "@/lib/roles";
 
 export function MemberControls({

@@ -13,7 +13,7 @@ import { useState, useTransition } from "react";
 
 import { useConfirm } from "@/components/providers/confirm-provider";
 import { useRouter } from "@/i18n/navigation";
-import { deletePersonAction } from "@/lib/actions/removal";
+import { deletePersonAction } from "@/lib/api/removal";
 
 export function DeletePersonButton({
     slug,

@@ -14,7 +14,7 @@ import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 
 import { useConfirm } from "@/components/providers/confirm-provider";
-import { rotateCalendarTokenAction } from "@/lib/actions/trees";
+import { rotateCalendarTokenAction } from "@/lib/api/trees";
 
 export function CalendarTokenButton({ slug }: { slug: string }) {
     const t = useTranslations();

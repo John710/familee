@@ -12,7 +12,7 @@ import { useTranslations } from "next-intl";
 import { type FormEvent, useState, useTransition } from "react";
 
 import { useRouter } from "@/i18n/navigation";
-import { createTreeAction } from "@/lib/actions/trees";
+import { createTreeAction } from "@/lib/api/trees";
 
 export function CreateTreeForm() {
     const t = useTranslations();

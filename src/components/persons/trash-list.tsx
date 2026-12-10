@@ -13,7 +13,7 @@ import { useState, useTransition } from "react";
 
 import { useConfirm } from "@/components/providers/confirm-provider";
 import { useRouter } from "@/i18n/navigation";
-import { purgePersonAction, restorePersonAction } from "@/lib/actions/removal";
+import { purgePersonAction, restorePersonAction } from "@/lib/api/removal";
 
 export type TrashRow = {
     personId: string;
