@@ -74,7 +74,8 @@ The interface is in English by default and in Russian at `/ru`.
   app on a phone subscribes to it beside everything else. Only dates with a full day are in the
   feed: an event known to the month would land on a day nobody recorded. The birthdays are those of
   the living, as in the bell. An administrator can give the feed a new address; the old one stops
-  working.
+  working. The same key also opens a small JSON list of the upcoming birthdays
+  (`GET /api/calendar/<token>/birthdays?days=14`) for other apps on the home network.
 - **Access.** Each tree has its own members with roles: owner, administrator, co-author or viewer.
   Members come in through invitation links, and an administrator can hand out a password reset link
   (see "Accounts and access"). The owner and administrators can see the change history. An owner can
@@ -100,6 +101,13 @@ The application is written in TypeScript on Next.js 16 with React 19. The data i
 read through Drizzle ORM. Sign-in is handled by better-auth, with sessions in Postgres and a cache
 in Redis. The look is Tailwind CSS with daisyUI. Translations use next-intl. The tree is drawn with
 @xyflow/react, and its layout is our own code. Photo previews are made with sharp.
+
+The browser talks to the server through route handlers under `src/app/api`, called with `fetch`;
+there are no server actions. Most of them need a session. Two endpoints are meant for other machines
+on the home network, which have no session and carry the tree's own calendar token instead: the
+iCalendar feed at `/api/calendar/<token>` and the JSON birthdays list at
+`/api/calendar/<token>/birthdays`. The token lives in `familee.trees.calendar_token`; an unknown one
+is answered like a tree that does not exist.
 
 ## Server requirements
 
