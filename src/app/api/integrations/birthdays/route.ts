@@ -13,7 +13,7 @@ import { birthdaysForUser } from "@/lib/birthdays";
 /** How far ahead the endpoint looks by default, and the bounds of a caller's choice. */
 const DEFAULT_DAYS = 14;
 const MIN_DAYS = 1;
-const MAX_DAYS = 90;
+const MAX_DAYS = 365;
 
 function clampDays(raw: string | null): number {
     const value = Number(raw);

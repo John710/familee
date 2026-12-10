@@ -23,7 +23,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 /** How far ahead the endpoint looks by default, and the bounds of a caller's choice. */
 const DEFAULT_DAYS = 14;
 const MIN_DAYS = 1;
-const MAX_DAYS = 90;
+const MAX_DAYS = 365;
 
 function clampDays(raw: string | null): number {
     const value = Number(raw);
