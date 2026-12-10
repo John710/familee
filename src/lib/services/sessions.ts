@@ -1,11 +1,10 @@
-"use server";
-
 /**
  * Familee - ending sessions of the signed-in person
  *
- * The list of sessions is read on the profile page; here a session is ended by its id
- * (never by its token, which stays on the server). better-auth removes the session from
- * Postgres and from the Redis cache, so the ended device is signed out at once.
+ * The list of sessions is read on the profile page; here a session is ended by its id (never by its
+ * token, which stays on the server). better-auth removes the session from Postgres and from the
+ * Redis cache, so the ended device is signed out at once. Called from the route handlers under
+ * src/app/api/profile/sessions.
  */
 
 import { and, eq, gt } from "drizzle-orm";
@@ -17,7 +16,7 @@ import { getCurrentUser } from "@/lib/session";
 
 export type SessionResult = { ok: true } | { ok: false; error: string };
 
-export async function revokeSessionAction(input: { sessionId: string }): Promise<SessionResult> {
+export async function revokeSession(input: { sessionId: string }): Promise<SessionResult> {
     const user = await getCurrentUser();
     if (!user) return { ok: false, error: "auth.needSignIn" };
 
@@ -43,7 +42,7 @@ export async function revokeSessionAction(input: { sessionId: string }): Promise
     return { ok: true };
 }
 
-export async function revokeOtherSessionsAction(): Promise<SessionResult> {
+export async function revokeOtherSessions(): Promise<SessionResult> {
     const user = await getCurrentUser();
     if (!user) return { ok: false, error: "auth.needSignIn" };
 

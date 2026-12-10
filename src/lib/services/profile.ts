@@ -1,11 +1,9 @@
-"use server";
-
 /**
  * Familee - the profile: which person of a tree is the signed-in person
  *
- * The choice is made once per tree on the profile page, so no card of the tree
- * needs a checkbox. The person must belong to the tree, and one person can be
- * chosen by one member only.
+ * The choice is made once per tree on the profile page, so no card of the tree needs a checkbox.
+ * The person must belong to the tree, and one person can be chosen by one member only. Called from
+ * the route handler PUT src/app/api/trees/[slug]/self.
  */
 
 import { and, eq, isNull, ne } from "drizzle-orm";
@@ -18,7 +16,7 @@ import { getTreeAccess } from "@/lib/tree-access";
 
 export type ProfileResult = { ok: true } | { ok: false; error: string };
 
-export async function setSelfPersonAction(input: {
+export async function setSelfPerson(input: {
     slug: string;
     personId: string | null;
 }): Promise<ProfileResult> {

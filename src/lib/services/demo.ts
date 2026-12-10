@@ -1,16 +1,15 @@
-"use server";
-
 /**
  * Familee - creating the demo tree from the profile of an administrator
  *
  * The same script that the "tools" compose service runs (db/seed.sql) is run here, through the
- * application's own database connection, so that anyone who started the project can
- * create the demo without a command line. The script replaces the tree with the slug "demo"; the
- * files of the old demo tree are removed with it. Only an administrator of the archive may do it.
+ * application's own database connection, so that anyone who started the project can create the demo
+ * without a command line. The script replaces the tree with the slug "demo"; the files of the old
+ * demo tree are removed with it. Only an administrator of the archive may do it. Called from the
+ * route handler POST src/app/api/demo-tree.
  *
- * The script deletes whatever tree has the slug "demo", so the action first makes sure that tree
- * is the seed's own: the seed always creates it with one fixed id. A person's own tree under that
- * slug (made before the slug was reserved) is refused, not wiped.
+ * The script deletes whatever tree has the slug "demo", so it first makes sure that tree is the
+ * seed's own: the seed always creates it with one fixed id. A person's own tree under that slug
+ * (made before the slug was reserved) is refused, not wiped.
  */
 
 import { readFile } from "node:fs/promises";
@@ -28,7 +27,7 @@ export type DemoResult = { ok: true } | { ok: false; error: string };
 /** The id db/seed.sql gives the demo tree; a "demo" tree with any other id is not the seed's. */
 const DEMO_TREE_ID = "11111111-1111-4111-8111-111111111111";
 
-export async function createDemoTreeAction(): Promise<DemoResult> {
+export async function createDemoTree(): Promise<DemoResult> {
     const user = await getCurrentUser();
     if (!user) return { ok: false, error: "auth.needSignIn" };
 

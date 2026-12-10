@@ -1,13 +1,11 @@
-"use server";
-
 /**
  * Familee - handing out a password reset link
  *
- * There is no mail server, so an owner or an administrator of a tree gives the
- * reset link to the person in person or by a message they trust. The action works
- * only for a member of that same tree whom the issuer outranks in every tree the
- * member belongs to, and the link it returns is shown once.
- * Setting the new password happens on /reset-password with the token from the link.
+ * There is no mail server, so an owner or an administrator of a tree gives the reset link to the
+ * person in person or by a message they trust. The service works only for a member of that same
+ * tree whom the issuer outranks in every tree the member belongs to, and the link it returns is
+ * shown once. Setting the new password happens on /reset-password with the token from the link.
+ * Called from the route handler POST src/app/api/trees/[slug]/members/reset-link.
  */
 
 import { and, eq } from "drizzle-orm";
@@ -24,10 +22,7 @@ import { normalizeEmail } from "@/lib/validation";
 
 export type ResetResult = { ok: true; url: string } | { ok: false; error: string };
 
-export async function issueResetLinkAction(input: {
-    slug: string;
-    email: string;
-}): Promise<ResetResult> {
+export async function issueResetLink(input: { slug: string; email: string }): Promise<ResetResult> {
     const user = await getCurrentUser();
     if (!user) return { ok: false, error: "auth.needSignIn" };
 

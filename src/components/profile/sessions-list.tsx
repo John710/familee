@@ -13,7 +13,7 @@ import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 
 import { useRouter } from "@/i18n/navigation";
-import { revokeOtherSessionsAction, revokeSessionAction } from "@/lib/actions/sessions";
+import { revokeOtherSessionsAction, revokeSessionAction } from "@/lib/api/sessions";
 
 export type SignedInDevice = {
     id: string;

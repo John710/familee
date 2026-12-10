@@ -18,7 +18,7 @@ import { type KeyboardEvent as ReactKeyboardEvent, useEffect, useRef, useState }
 import { createPortal } from "react-dom";
 import { Tooltip } from "@/components/ui/tooltip";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
-import { type PaletteResult, searchPaletteAction } from "@/lib/actions/palette";
+import { type PaletteResult, searchPaletteAction } from "@/lib/api/palette";
 import { formatDay } from "@/lib/day";
 import { useEscapeLayer, useFocusTrap } from "@/lib/focus-trap";
 import {

@@ -10,7 +10,7 @@ import { Copy, KeyRound } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 
-import { issueResetLinkAction } from "@/lib/actions/reset";
+import { issueResetLinkAction } from "@/lib/api/reset";
 
 export function ResetLinkButton({ slug, email }: { slug: string; email: string }) {
     const t = useTranslations();

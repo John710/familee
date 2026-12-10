@@ -12,7 +12,7 @@ import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 
-import { setSelfPersonAction } from "@/lib/actions/profile";
+import { setSelfPersonAction } from "@/lib/api/profile";
 
 export function SelfPersonSelect({
     slug,

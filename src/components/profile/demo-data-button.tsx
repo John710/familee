@@ -12,7 +12,7 @@ import { useState, useTransition } from "react";
 
 import { useConfirm } from "@/components/providers/confirm-provider";
 import { useRouter } from "@/i18n/navigation";
-import { createDemoTreeAction } from "@/lib/actions/demo";
+import { createDemoTreeAction } from "@/lib/api/demo";
 
 export function DemoDataButton() {
     const t = useTranslations();

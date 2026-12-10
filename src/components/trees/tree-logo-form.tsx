@@ -13,7 +13,7 @@ import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 
 import { TreeLogo } from "@/components/trees/tree-logo";
-import { setTreeLogoAction } from "@/lib/actions/logo";
+import { setTreeLogoAction } from "@/lib/api/logo";
 
 export function TreeLogoForm({
     slug,

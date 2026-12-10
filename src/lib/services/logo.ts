@@ -1,11 +1,10 @@
-"use server";
-
 /**
  * Familee - the logo of a tree
  *
- * The owner or an administrator uploads a PNG, JPEG or WebP picture. The server
- * checks the real format (sharp reads the picture, it does not trust the name),
- * turns it into a 256 x 256 WebP and keeps that in the tree. Anything else is refused.
+ * The owner or an administrator uploads a PNG, JPEG or WebP picture. The server checks the real
+ * format (sharp reads the picture, it does not trust the name), turns it into a 256 x 256 WebP and
+ * keeps that in the tree. Anything else is refused. Called from the route handler
+ * PUT src/app/api/trees/[slug]/logo.
  */
 
 import { eq } from "drizzle-orm";
@@ -27,7 +26,7 @@ const ACCEPTED_FORMATS = new Set(["png", "jpeg", "webp"]);
 /** The same cap as the photographs have (src/lib/photo-process.ts). */
 const MAX_PIXELS = 80_000_000;
 
-export async function setTreeLogoAction(input: {
+export async function setTreeLogo(input: {
     slug: string;
     dataUrl: string | null;
 }): Promise<LogoResult> {

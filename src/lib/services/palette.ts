@@ -1,11 +1,10 @@
-"use server";
-
 /**
  * Familee - the search behind the window that opens on Ctrl+K
  *
  * One entry point for both cases: inside a tree the whole archive of that tree is searched (the same
  * search the search page runs), and outside one the people and the trees of the reader. The pages
- * the reader may open come along, already filtered by their role in the tree.
+ * the reader may open come along, already filtered by their role in the tree. Called from the route
+ * handler GET src/app/api/palette.
  */
 
 import { type SearchHit, searchAcrossTrees, searchHitHref, searchTree } from "@/lib/library";
@@ -34,7 +33,7 @@ export type PaletteResult =
       }
     | { ok: false; error: string };
 
-export async function searchPaletteAction(input: {
+export async function searchPalette(input: {
     slug: string | null;
     query: string;
 }): Promise<PaletteResult> {
