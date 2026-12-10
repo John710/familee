@@ -232,14 +232,14 @@ export default async function HistoryPage({ params }: { params: Promise<Params> 
                 <Link href={`/trees/${slug}/members`} className="text-primary text-sm">
                     {access.title}
                 </Link>
-                <h1 className="font-semibold font-serif text-3xl">{t("history.title")}</h1>
+                <h1 className="font-serif text-3xl font-semibold">{t("history.title")}</h1>
                 <p className="text-base-content/60 text-sm">{t("history.hint")}</p>
             </header>
 
             {rows.length === 0 ? (
                 <p className="text-base-content/60 text-sm">{t("history.empty")}</p>
             ) : (
-                <ul className="flex flex-col divide-y divide-base-300 rounded-box border border-base-300 bg-base-100">
+                <ul className="divide-base-300 rounded-box border-base-300 bg-base-100 flex flex-col divide-y border">
                     {rows.map((row) => {
                         const who = row.userName || row.userEmail || t("history.byUnknown");
                         const about = personOf(row);
@@ -280,7 +280,7 @@ export default async function HistoryPage({ params }: { params: Promise<Params> 
                                         <span className="text-base-content/40 text-xs group-open:hidden">
                                             {t("history.showDetails")}
                                         </span>
-                                        <span className="hidden text-base-content/40 text-xs group-open:inline">
+                                        <span className="text-base-content/40 hidden text-xs group-open:inline">
                                             {t("history.hideDetails")}
                                         </span>
                                     </summary>
@@ -305,7 +305,7 @@ export default async function HistoryPage({ params }: { params: Promise<Params> 
                                                 {changes.map(
                                                     ([field, change]: [string, Change]) => (
                                                         <div key={field} className="contents">
-                                                            <dt className="font-medium text-base-content/80">
+                                                            <dt className="text-base-content/80 font-medium">
                                                                 {FIELD_LABELS[field]
                                                                     ? t(
                                                                           FIELD_LABELS[

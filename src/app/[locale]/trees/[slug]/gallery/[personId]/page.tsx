@@ -77,7 +77,7 @@ export default async function PersonAlbumPage({ params }: { params: Promise<Para
                 <Link href={`/trees/${slug}/gallery`} className="text-primary text-sm">
                     {t("gallery.title")}
                 </Link>
-                <h1 className="font-semibold font-serif text-3xl">{name}</h1>
+                <h1 className="font-serif text-3xl font-semibold">{name}</h1>
                 <Link href={`/trees/${slug}/persons/${personId}`} className="link text-sm">
                     {t("gallery.openCard")}
                 </Link>

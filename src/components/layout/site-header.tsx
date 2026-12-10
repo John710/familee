@@ -24,13 +24,13 @@ export async function SiteHeader() {
     const user = await getCurrentUser();
 
     return (
-        <header className="sticky top-0 z-20 border-base-300 border-b bg-base-100/85 backdrop-blur">
+        <header className="border-base-300 bg-base-100/85 sticky top-0 z-20 border-b backdrop-blur">
             <div className="mx-auto flex h-14 w-full max-w-6xl items-center gap-2 px-4 sm:gap-3">
                 <Link
                     href="/"
-                    className="group flex min-w-0 items-center gap-2.5 rounded-field px-1 py-1 font-semibold font-serif text-lg leading-none"
+                    className="group rounded-field flex min-w-0 items-center gap-2.5 px-1 py-1 font-serif text-lg leading-none font-semibold"
                 >
-                    <TreeDeciduous className="size-5 shrink-0 text-primary transition-transform group-hover:-rotate-6" />
+                    <TreeDeciduous className="text-primary size-5 shrink-0 transition-transform group-hover:-rotate-6" />
                     <span className="truncate">{t("app.title")}</span>
                 </Link>
 

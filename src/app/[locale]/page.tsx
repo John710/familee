@@ -51,14 +51,14 @@ export default async function HomePage({ params }: { params: Promise<LocaleParam
     return (
         <div className="flex flex-col gap-10">
             <section className="max-w-2xl">
-                <p className="font-semibold text-primary text-xs uppercase tracking-[0.14em]">
+                <p className="text-primary text-xs font-semibold tracking-[0.14em] uppercase">
                     {t("greeting")}
                 </p>
-                <h1 className="mt-3 font-semibold text-2xl sm:text-3xl">{t("lead")}</h1>
+                <h1 className="mt-3 text-2xl font-semibold sm:text-3xl">{t("lead")}</h1>
             </section>
 
             <section className="flex flex-col gap-4">
-                <h2 className="font-semibold text-base-content/70 text-sm uppercase tracking-wide">
+                <h2 className="text-base-content/70 text-sm font-semibold tracking-wide uppercase">
                     {t("steps.title")}
                 </h2>
 
@@ -66,10 +66,10 @@ export default async function HomePage({ params }: { params: Promise<LocaleParam
                     {steps.map(({ key, Icon }, index) => (
                         <li key={key} className="person-card flex flex-col gap-3 p-5">
                             <div className="flex items-center gap-3">
-                                <span className="flex size-8 items-center justify-center rounded-full bg-base-200 font-semibold text-base-content/60 text-sm">
+                                <span className="bg-base-200 text-base-content/60 flex size-8 items-center justify-center rounded-full text-sm font-semibold">
                                     {index + 1}
                                 </span>
-                                <Icon className="size-5 text-primary" />
+                                <Icon className="text-primary size-5" />
                             </div>
                             <p className="text-sm leading-relaxed">{t(`steps.${key}`)}</p>
                         </li>
@@ -79,7 +79,7 @@ export default async function HomePage({ params }: { params: Promise<LocaleParam
 
             {user && (
                 <section className="flex flex-col gap-3">
-                    <h2 className="font-semibold text-base-content/70 text-sm uppercase tracking-wide">
+                    <h2 className="text-base-content/70 text-sm font-semibold tracking-wide uppercase">
                         {tBirthdays("title")}
                     </h2>
                     {birthdays.length === 0 ? (
@@ -90,11 +90,11 @@ export default async function HomePage({ params }: { params: Promise<LocaleParam
                                 <li key={item.key}>
                                     <Link
                                         href={item.href}
-                                        className="card card-border flex flex-row items-center gap-3 bg-base-100 p-3 transition-colors hover:border-primary"
+                                        className="card card-border bg-base-100 hover:border-primary flex flex-row items-center gap-3 p-3 transition-colors"
                                     >
                                         <PersonThumb name={item.name} photoUrl={item.photoUrl} />
                                         <span className="flex min-w-0 flex-col gap-0.5">
-                                            <span className="font-medium text-sm">{item.name}</span>
+                                            <span className="text-sm font-medium">{item.name}</span>
                                             <span className="text-base-content/60 text-xs">
                                                 {item.dayLabel} · {item.turnsLabel} ·{" "}
                                                 {item.treeTitle}
@@ -111,7 +111,7 @@ export default async function HomePage({ params }: { params: Promise<LocaleParam
             {user ? (
                 trees.length > 0 ? (
                     <section className="flex flex-col gap-3">
-                        <h2 className="font-semibold text-base-content/70 text-sm uppercase tracking-wide">
+                        <h2 className="text-base-content/70 text-sm font-semibold tracking-wide uppercase">
                             {tTrees("many")}
                         </h2>
                         <ul className="grid gap-3 sm:grid-cols-2">
@@ -119,7 +119,7 @@ export default async function HomePage({ params }: { params: Promise<LocaleParam
                                 <li key={tree.slug}>
                                     <Link
                                         href={`/trees/${tree.slug}/members`}
-                                        className="card card-border bg-base-100 transition-colors hover:border-primary"
+                                        className="card card-border bg-base-100 hover:border-primary transition-colors"
                                     >
                                         <div className="card-body flex-row items-center gap-3 p-4">
                                             <TreeLogo
@@ -140,7 +140,7 @@ export default async function HomePage({ params }: { params: Promise<LocaleParam
                         </ul>
                     </section>
                 ) : (
-                    <section className="rounded-box border border-base-300 border-dashed p-6">
+                    <section className="rounded-box border-base-300 border border-dashed p-6">
                         <p className="text-base-content/70 text-sm">{t("noTrees")}</p>
                         <Link href="/trees" className="btn btn-primary btn-sm mt-4">
                             {t("openTree")}
@@ -148,7 +148,7 @@ export default async function HomePage({ params }: { params: Promise<LocaleParam
                     </section>
                 )
             ) : (
-                <section className="rounded-box border border-base-300 border-dashed p-6">
+                <section className="rounded-box border-base-300 border border-dashed p-6">
                     <p className="text-base-content/70 text-sm">{t("signInHint")}</p>
                     <Link href="/sign-in" className="btn btn-primary btn-sm mt-4">
                         {tAuth("signIn")}

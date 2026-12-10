@@ -194,10 +194,10 @@ export function FamilyPanel({
                         return (
                             <li
                                 key={union.familyId}
-                                className="rounded-box border border-base-300 p-4"
+                                className="rounded-box border-base-300 border p-4"
                             >
                                 <div className="flex items-center gap-2 font-medium">
-                                    <Heart className="size-4 text-primary" />
+                                    <Heart className="text-primary size-4" />
                                     <span>
                                         {union.partner
                                             ? union.partner.name
@@ -244,7 +244,7 @@ export function FamilyPanel({
                                             ) : (
                                                 <li
                                                     key={unionEvent.id}
-                                                    className="flex flex-col gap-1 rounded-box bg-base-200/50 p-2"
+                                                    className="rounded-box bg-base-200/50 flex flex-col gap-1 p-2"
                                                 >
                                                     <div className="flex items-start justify-between gap-2 text-sm">
                                                         <span className="flex min-w-0 flex-col">
@@ -268,7 +268,7 @@ export function FamilyPanel({
                                                                 </span>
                                                             )}
                                                             {unionEvent.description && (
-                                                                <span className="whitespace-pre-line text-xs">
+                                                                <span className="text-xs whitespace-pre-line">
                                                                     {unionEvent.description}
                                                                 </span>
                                                             )}

@@ -38,7 +38,7 @@ export default async function ResetPasswordPage({
     if (!token || error) {
         return (
             <div className="flex justify-center py-10">
-                <section className="card card-border w-full max-w-sm bg-base-100">
+                <section className="card card-border bg-base-100 w-full max-w-sm">
                     <div className="card-body">
                         <p role="status" className="text-sm">
                             {t("resetInvalid")}

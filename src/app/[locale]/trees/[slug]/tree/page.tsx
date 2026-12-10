@@ -84,7 +84,7 @@ export default async function TreePage({ params }: { params: Promise<Params> }) 
                     <Link href={`/trees/${slug}/members`} className="text-primary text-sm">
                         {access.title}
                     </Link>
-                    <h1 className="font-semibold font-serif text-3xl">{t("tree.view.open")}</h1>
+                    <h1 className="font-serif text-3xl font-semibold">{t("tree.view.open")}</h1>
                     <p className="text-base-content/60 text-sm">{t("tree.view.hint")}</p>
                 </div>
                 {/* The tree leaves the screen as one picture: see .../tree/export. */}
@@ -102,7 +102,7 @@ export default async function TreePage({ params }: { params: Promise<Params> }) 
             {birthdays.length > 0 && (
                 <section className="card card-border bg-base-100">
                     <div className="card-body gap-3 p-4">
-                        <h2 className="font-medium text-sm">{t("birthdays.title")}</h2>
+                        <h2 className="text-sm font-medium">{t("birthdays.title")}</h2>
                         <ul className="flex flex-wrap gap-x-6 gap-y-3 text-sm">
                             {birthdays.map((entry) => (
                                 <li key={entry.personId} className="flex items-center gap-2">
@@ -139,7 +139,7 @@ export default async function TreePage({ params }: { params: Promise<Params> }) 
                 </section>
             ) : (
                 <section
-                    className="h-[70dvh] min-h-[420px] overflow-hidden rounded-box border border-base-300 bg-base-200/40"
+                    className="rounded-box border-base-300 bg-base-200/40 h-[70dvh] min-h-[420px] overflow-hidden border"
                     aria-label={t("tree.view.open")}
                 >
                     <TreeCanvas
@@ -153,9 +153,9 @@ export default async function TreePage({ params }: { params: Promise<Params> }) 
             {calendarUrl && (
                 <section className="card card-border bg-base-100">
                     <div className="card-body gap-2 p-4">
-                        <h2 className="font-medium text-sm">{t("calendar.title")}</h2>
+                        <h2 className="text-sm font-medium">{t("calendar.title")}</h2>
                         <p className="text-base-content/60 text-sm">{t("calendar.hint")}</p>
-                        <code className="break-all rounded-box bg-base-200 px-3 py-2 text-xs">
+                        <code className="rounded-box bg-base-200 px-3 py-2 text-xs break-all">
                             {calendarUrl}
                         </code>
                         {atLeast(access.role, "admin") && <CalendarTokenButton slug={slug} />}

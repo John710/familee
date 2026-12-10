@@ -46,13 +46,13 @@ export function ResetPasswordForm({ token, signInPath }: { token: string; signIn
     }
 
     return (
-        <form onSubmit={onSubmit} className="card card-border w-full max-w-sm bg-base-100">
+        <form onSubmit={onSubmit} className="card card-border bg-base-100 w-full max-w-sm">
             <div className="card-body gap-4">
-                <h1 className="font-semibold font-serif text-2xl">{t("auth.resetTitle")}</h1>
+                <h1 className="font-serif text-2xl font-semibold">{t("auth.resetTitle")}</h1>
                 <p className="text-base-content/70 text-sm">{t("auth.resetSubtitle")}</p>
 
                 <label className="flex flex-col gap-1.5">
-                    <span className="font-medium text-sm">{t("auth.newPassword")}</span>
+                    <span className="text-sm font-medium">{t("auth.newPassword")}</span>
                     <input
                         name="password"
                         type="password"
@@ -65,7 +65,7 @@ export function ResetPasswordForm({ token, signInPath }: { token: string; signIn
                 </label>
 
                 <label className="flex flex-col gap-1.5">
-                    <span className="font-medium text-sm">{t("auth.passwordConfirm")}</span>
+                    <span className="text-sm font-medium">{t("auth.passwordConfirm")}</span>
                     <input
                         name="passwordRepeat"
                         type="password"

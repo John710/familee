@@ -71,7 +71,7 @@ export default async function GalleryPage({ params }: { params: Promise<Params> 
                 <Link href={`/trees/${slug}/members`} className="text-primary text-sm">
                     {access.title}
                 </Link>
-                <h1 className="font-semibold font-serif text-3xl">{t("gallery.title")}</h1>
+                <h1 className="font-serif text-3xl font-semibold">{t("gallery.title")}</h1>
                 <p className="text-base-content/60 text-sm">{t("gallery.hint")}</p>
             </header>
 
@@ -102,10 +102,10 @@ export default async function GalleryPage({ params }: { params: Promise<Params> 
                             <li key={person.personId}>
                                 <Link
                                     href={`/trees/${slug}/gallery/${person.personId}`}
-                                    className="card card-border block overflow-hidden bg-base-100 transition hover:shadow-md"
+                                    className="card card-border bg-base-100 block overflow-hidden transition hover:shadow-md"
                                 >
                                     <span
-                                        className="relative block aspect-square overflow-hidden bg-base-200"
+                                        className="bg-base-200 relative block aspect-square overflow-hidden"
                                         style={crop ? { containerType: "size" } : undefined}
                                     >
                                         {/* biome-ignore lint/performance/noImgElement: the picture is served by our own route, already sized as a thumbnail */}
@@ -122,7 +122,7 @@ export default async function GalleryPage({ params }: { params: Promise<Params> 
                                         />
                                     </span>
                                     <span className="flex flex-col gap-0.5 p-3">
-                                        <span className="truncate font-medium text-sm">{name}</span>
+                                        <span className="truncate text-sm font-medium">{name}</span>
                                         <span className="text-base-content/60 text-xs">
                                             {t("gallery.albumLink")}
                                         </span>
@@ -136,7 +136,7 @@ export default async function GalleryPage({ params }: { params: Promise<Params> 
 
             {materials.length > 0 && (
                 <section className="flex flex-col gap-3">
-                    <h2 className="font-semibold text-lg">{t("gallery.materials")}</h2>
+                    <h2 className="text-lg font-semibold">{t("gallery.materials")}</h2>
                     <p className="text-base-content/60 text-sm">{t("gallery.materialsHint")}</p>
                     <ul className="flex flex-col gap-2">
                         {materials.map((file) => {
@@ -144,11 +144,11 @@ export default async function GalleryPage({ params }: { params: Promise<Params> 
                             return (
                                 <li
                                     key={file.mediaId}
-                                    className="flex items-center gap-3 rounded-box border border-base-300 bg-base-100 p-3"
+                                    className="rounded-box border-base-300 bg-base-100 flex items-center gap-3 border p-3"
                                 >
                                     <MediaIcon
                                         kind={file.kind}
-                                        className="size-6 shrink-0 text-base-content/60"
+                                        className="text-base-content/60 size-6 shrink-0"
                                     />
                                     <div className="flex min-w-0 flex-col">
                                         <a
@@ -159,7 +159,7 @@ export default async function GalleryPage({ params }: { params: Promise<Params> 
                                         >
                                             {file.originalFilename ?? t("media.file")}
                                         </a>
-                                        <span className="flex flex-wrap items-center gap-x-2 text-base-content/60 text-xs">
+                                        <span className="text-base-content/60 flex flex-wrap items-center gap-x-2 text-xs">
                                             <span>
                                                 {t(
                                                     `media.kindLabel.${file.kind}` as "media.kindLabel.photo",
@@ -184,7 +184,7 @@ export default async function GalleryPage({ params }: { params: Promise<Params> 
 
             {loose.length > 0 && (
                 <section className="flex flex-col gap-3">
-                    <h2 className="font-semibold text-lg">{t("gallery.loose")}</h2>
+                    <h2 className="text-lg font-semibold">{t("gallery.loose")}</h2>
                     <p className="text-base-content/60 text-sm">{t("gallery.looseHint")}</p>
                     <GalleryGrid slug={slug} photos={loose} canEdit={canEdit} />
                 </section>

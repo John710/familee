@@ -38,7 +38,7 @@ export default async function PlacesPage({ params }: { params: Promise<Params> }
                 <Link href={`/trees/${slug}/members`} className="text-primary text-sm">
                     {access.title}
                 </Link>
-                <h1 className="font-semibold font-serif text-3xl">{t("place.many")}</h1>
+                <h1 className="font-serif text-3xl font-semibold">{t("place.many")}</h1>
             </header>
             <PlacesPanel slug={slug} places={places} canEdit={atLeast(access.role, "editor")} />
         </div>

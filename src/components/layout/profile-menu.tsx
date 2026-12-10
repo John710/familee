@@ -41,27 +41,27 @@ export function ProfileMenu({
             </Tooltip>
 
             {open && (
-                <div className="card card-border absolute right-0 z-30 mt-2 w-64 overflow-hidden bg-base-100 shadow-lg">
-                    <div className="flex items-center gap-3 border-base-300 border-b px-4 py-3">
-                        <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary/15 text-primary">
+                <div className="card card-border bg-base-100 absolute right-0 z-30 mt-2 w-64 overflow-hidden shadow-lg">
+                    <div className="border-base-300 flex items-center gap-3 border-b px-4 py-3">
+                        <span className="bg-primary/15 text-primary flex size-9 shrink-0 items-center justify-center rounded-full">
                             <UserRound className="size-5" aria-hidden="true" />
                         </span>
-                        <span className="min-w-0 truncate font-medium text-sm">{title}</span>
+                        <span className="min-w-0 truncate text-sm font-medium">{title}</span>
                     </div>
                     <ul className="flex flex-col p-1.5">
                         <li>
                             <Link
                                 href="/profile"
-                                className="flex items-center gap-3 rounded-field px-3 py-2 text-sm transition-colors hover:bg-base-200"
+                                className="rounded-field hover:bg-base-200 flex items-center gap-3 px-3 py-2 text-sm transition-colors"
                             >
                                 <Settings
-                                    className="size-4 text-base-content/60"
+                                    className="text-base-content/60 size-4"
                                     aria-hidden="true"
                                 />
                                 {profileLabel}
                             </Link>
                         </li>
-                        <li className="mt-1 border-base-300 border-t pt-1">
+                        <li className="border-base-300 mt-1 border-t pt-1">
                             <SignOutButton />
                         </li>
                     </ul>

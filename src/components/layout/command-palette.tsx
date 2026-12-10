@@ -205,10 +205,10 @@ export function CommandPalette() {
                 role="dialog"
                 aria-modal="true"
                 aria-label={t("title")}
-                className="card card-border relative w-full max-w-lg gap-0 bg-base-100 p-0 shadow-xl"
+                className="card card-border bg-base-100 relative w-full max-w-lg gap-0 p-0 shadow-xl"
             >
-                <div className="flex items-center gap-3 border-base-300 border-b px-4 py-3">
-                    <Search className="size-4 shrink-0 text-base-content/60" aria-hidden="true" />
+                <div className="border-base-300 flex items-center gap-3 border-b px-4 py-3">
+                    <Search className="text-base-content/60 size-4 shrink-0" aria-hidden="true" />
                     <input
                         ref={inputRef}
                         type="text"
@@ -221,7 +221,7 @@ export function CommandPalette() {
                         className="w-full bg-transparent outline-none"
                     />
                     {pending && (
-                        <Loader2 className="size-4 shrink-0 animate-spin text-base-content/60" />
+                        <Loader2 className="text-base-content/60 size-4 shrink-0 animate-spin" />
                     )}
                 </div>
 
@@ -233,17 +233,17 @@ export function CommandPalette() {
 
                 <div className="max-h-[60vh] overflow-y-auto p-2">
                     {result && !result.ok && (
-                        <p className="px-3 py-6 text-center text-base-content/60 text-sm">
+                        <p className="text-base-content/60 px-3 py-6 text-center text-sm">
                             {tr(result.error as "common.notFound")}
                         </p>
                     )}
 
                     {trimmed === "" && result?.ok && (
-                        <p className="px-3 pt-2 pb-1 text-base-content/60 text-xs">{t("hint")}</p>
+                        <p className="text-base-content/60 px-3 pt-2 pb-1 text-xs">{t("hint")}</p>
                     )}
 
                     {nothingFound && (
-                        <p className="px-3 py-6 text-center text-base-content/60 text-sm">
+                        <p className="text-base-content/60 px-3 py-6 text-center text-sm">
                             {t("empty")}
                         </p>
                     )}
@@ -256,7 +256,7 @@ export function CommandPalette() {
                             return (
                                 <li key={item.key}>
                                     {heading && (
-                                        <p className="px-3 pt-3 pb-1 font-medium text-base-content/60 text-xs">
+                                        <p className="text-base-content/60 px-3 pt-3 pb-1 text-xs font-medium">
                                             {heading}
                                         </p>
                                     )}
@@ -266,15 +266,15 @@ export function CommandPalette() {
                                         onMouseEnter={() =>
                                             setIndex(items.findIndex((one) => one.key === item.key))
                                         }
-                                        className={`flex flex-col gap-0.5 rounded-field px-3 py-2 ${
+                                        className={`rounded-field flex flex-col gap-0.5 px-3 py-2 ${
                                             chosen ? "bg-base-200" : ""
                                         }`}
                                     >
-                                        <span className="truncate font-medium text-sm">
+                                        <span className="truncate text-sm font-medium">
                                             {item.label}
                                         </span>
                                         {item.detail && (
-                                            <span className="truncate text-base-content/60 text-xs">
+                                            <span className="text-base-content/60 truncate text-xs">
                                                 {item.detail}
                                             </span>
                                         )}
@@ -311,7 +311,7 @@ export function CommandPaletteButton() {
             >
                 <Search className="size-4" aria-hidden="true" />
                 <span className="hidden sm:inline">{t("openShort")}</span>
-                <kbd className="hidden font-sans text-base-content/50 text-xs md:inline">
+                <kbd className="text-base-content/50 hidden font-sans text-xs md:inline">
                     {hint}
                 </kbd>
             </button>

@@ -9,7 +9,7 @@ import { UserRound } from "lucide-react";
 
 export function PersonThumb({ name, photoUrl }: { name: string; photoUrl: string | null }) {
     return (
-        <span className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-base-200 text-base-content/40">
+        <span className="bg-base-200 text-base-content/40 flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-full">
             {photoUrl ? (
                 // biome-ignore lint/performance/noImgElement: the picture comes from our own route, already sized as a thumbnail
                 <img src={photoUrl} alt={name} loading="lazy" className="size-full object-cover" />

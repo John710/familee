@@ -98,7 +98,7 @@ export function SourcesPanel({
             {editing && (
                 <form
                     onSubmit={(event) => onSave(event, editing.id)}
-                    className="card card-border grid gap-3 bg-base-100 p-4 sm:grid-cols-2"
+                    className="card card-border bg-base-100 grid gap-3 p-4 sm:grid-cols-2"
                 >
                     <label className="flex flex-col gap-1 sm:col-span-2">
                         <span className="text-xs">{t("source.fields.title")}</span>
@@ -161,14 +161,14 @@ export function SourcesPanel({
             {sources.length === 0 ? (
                 <p className="text-base-content/60 text-sm">{t("source.empty")}</p>
             ) : (
-                <ul className="flex flex-col divide-y divide-base-300 rounded-box border border-base-300 bg-base-100">
+                <ul className="divide-base-300 rounded-box border-base-300 bg-base-100 flex flex-col divide-y border">
                     {sources.map((source) => (
                         <li
                             key={source.id}
                             className="flex items-start justify-between gap-3 px-4 py-3"
                         >
                             <div className="flex min-w-0 flex-col gap-0.5">
-                                <span className="font-medium text-sm">{source.title}</span>
+                                <span className="text-sm font-medium">{source.title}</span>
                                 {(source.author || source.publication) && (
                                     <span className="text-base-content/60 text-xs">
                                         {[source.author, source.publication]
@@ -177,7 +177,7 @@ export function SourcesPanel({
                                     </span>
                                 )}
                                 {source.textExcerpt && (
-                                    <span className="whitespace-pre-line text-xs">
+                                    <span className="text-xs whitespace-pre-line">
                                         {source.textExcerpt}
                                     </span>
                                 )}

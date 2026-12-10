@@ -95,7 +95,7 @@ export function RecordDuplicateList({
                 </p>
             )}
             {note && (
-                <p role="status" className="text-sm text-success">
+                <p role="status" className="text-success text-sm">
                     {note}
                 </p>
             )}
@@ -106,7 +106,7 @@ export function RecordDuplicateList({
                         <div className="card-body gap-3 p-4">
                             <h3 className="font-medium">{group.entries[0]?.label}</h3>
 
-                            <ul className="flex flex-col divide-y divide-base-300">
+                            <ul className="divide-base-300 flex flex-col divide-y">
                                 {group.entries.map((entry) => (
                                     <li
                                         key={entry.id}

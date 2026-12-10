@@ -58,12 +58,12 @@ export function ConfirmDialog({
             <div ref={boxRef} className="modal-box max-w-md">
                 <div className="flex items-start gap-3">
                     {danger && (
-                        <span className="grid size-10 shrink-0 place-items-center rounded-full bg-error/15 text-error">
+                        <span className="bg-error/15 text-error grid size-10 shrink-0 place-items-center rounded-full">
                             <AlertTriangle className="size-5" />
                         </span>
                     )}
                     <div className="flex flex-col gap-2">
-                        <h2 id="confirm-title" className="font-semibold text-lg">
+                        <h2 id="confirm-title" className="text-lg font-semibold">
                             {title}
                         </h2>
                         <p id="confirm-message" className="text-base-content/70 text-sm">

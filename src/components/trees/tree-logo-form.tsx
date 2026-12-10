@@ -83,7 +83,7 @@ export function TreeLogoForm({
             )}
 
             {error && (
-                <p role="alert" className="w-full text-error text-sm">
+                <p role="alert" className="text-error w-full text-sm">
                     {error}
                 </p>
             )}

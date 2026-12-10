@@ -148,7 +148,7 @@ export function PlacesMap({
         <section
             ref={containerRef}
             aria-label={label}
-            className="h-[70dvh] w-full overflow-hidden rounded-box border border-base-300 bg-base-200"
+            className="rounded-box border-base-300 bg-base-200 h-[70dvh] w-full overflow-hidden border"
         />
     );
 }

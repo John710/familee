@@ -40,15 +40,15 @@ export function CreateTreeForm() {
     return (
         <form onSubmit={onSubmit} className="card card-border bg-base-100">
             <div className="card-body gap-4">
-                <h2 className="font-semibold text-lg">{t("tree.create")}</h2>
+                <h2 className="text-lg font-semibold">{t("tree.create")}</h2>
 
                 <label className="flex flex-col gap-1.5">
-                    <span className="font-medium text-sm">{t("tree.fields.name")}</span>
+                    <span className="text-sm font-medium">{t("tree.fields.name")}</span>
                     <input name="title" required maxLength={200} className="input w-full" />
                 </label>
 
                 <label className="flex flex-col gap-1.5">
-                    <span className="font-medium text-sm">{t("tree.fields.slug")}</span>
+                    <span className="text-sm font-medium">{t("tree.fields.slug")}</span>
                     <input name="slug" required maxLength={63} className="input w-full font-mono" />
                     <span className="text-base-content/60 text-xs">
                         {t("tree.fields.slugHint")}

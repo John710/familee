@@ -189,7 +189,7 @@ export function RecordsPanel({
                 )}
 
                 {names.length > 0 && (
-                    <ul className="flex flex-col divide-y divide-base-300 rounded-box border border-base-300">
+                    <ul className="divide-base-300 rounded-box border-base-300 flex flex-col divide-y border">
                         {names.map((name) => (
                             <li key={name.id} className="flex flex-col gap-2 px-4 py-3">
                                 {editing?.kind === "name" && editing.id === name.id ? (
@@ -203,7 +203,7 @@ export function RecordsPanel({
                                 ) : (
                                     <div className="flex items-center justify-between gap-3">
                                         <div className="flex min-w-0 flex-col">
-                                            <span className="truncate font-medium text-sm">
+                                            <span className="truncate text-sm font-medium">
                                                 {[name.surname, name.given, name.patronymic]
                                                     .filter(Boolean)
                                                     .join(" ") ||
@@ -281,7 +281,7 @@ export function RecordsPanel({
                 )}
 
                 {events.length > 0 && (
-                    <ul className="flex flex-col divide-y divide-base-300 rounded-box border border-base-300">
+                    <ul className="divide-base-300 rounded-box border-base-300 flex flex-col divide-y border">
                         {events.map((event) => (
                             <li key={event.id} className="flex flex-col gap-2 px-4 py-3">
                                 {editing?.kind === "event" && editing.id === event.id ? (
@@ -297,7 +297,7 @@ export function RecordsPanel({
                                 ) : (
                                     <div className="flex items-start justify-between gap-3">
                                         <div className="flex min-w-0 flex-col gap-0.5">
-                                            <span className="font-medium text-sm">
+                                            <span className="text-sm font-medium">
                                                 {translate(`events.${event.typeCode}`)}
                                                 {event.value ? ` · ${event.value}` : ""}
                                             </span>
@@ -312,7 +312,7 @@ export function RecordsPanel({
                                                 </span>
                                             )}
                                             {event.description && (
-                                                <span className="whitespace-pre-line text-xs">
+                                                <span className="text-xs whitespace-pre-line">
                                                     {event.description}
                                                 </span>
                                             )}

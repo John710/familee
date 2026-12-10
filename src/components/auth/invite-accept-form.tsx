@@ -76,11 +76,11 @@ export function InviteAcceptForm({
             {mode === "new" && (
                 <>
                     <label className="flex flex-col gap-1.5">
-                        <span className="font-medium text-sm">{t("auth.name")}</span>
+                        <span className="text-sm font-medium">{t("auth.name")}</span>
                         <input name="name" required className="input w-full" autoComplete="name" />
                     </label>
                     <label className="flex flex-col gap-1.5">
-                        <span className="font-medium text-sm">{t("auth.password")}</span>
+                        <span className="text-sm font-medium">{t("auth.password")}</span>
                         <input
                             name="password"
                             type="password"
@@ -94,7 +94,7 @@ export function InviteAcceptForm({
                         </span>
                     </label>
                     <label className="flex flex-col gap-1.5">
-                        <span className="font-medium text-sm">{t("auth.passwordConfirm")}</span>
+                        <span className="text-sm font-medium">{t("auth.passwordConfirm")}</span>
                         <input
                             name="passwordRepeat"
                             type="password"

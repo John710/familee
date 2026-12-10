@@ -48,7 +48,7 @@ export function DemoDataButton() {
             {message && (
                 <p
                     role="status"
-                    className={message.ok ? "text-sm text-success" : "text-error text-sm"}
+                    className={message.ok ? "text-success text-sm" : "text-error text-sm"}
                 >
                     {message.text}
                 </p>

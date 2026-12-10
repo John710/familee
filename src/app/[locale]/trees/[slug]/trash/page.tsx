@@ -47,7 +47,7 @@ export default async function TrashPage({ params }: { params: Promise<Params> })
                 <Link href={`/trees/${slug}/persons`} className="text-primary text-sm">
                     {access.title}
                 </Link>
-                <h1 className="font-semibold font-serif text-3xl">{t("trash.title")}</h1>
+                <h1 className="font-serif text-3xl font-semibold">{t("trash.title")}</h1>
                 <p className="text-base-content/60 text-sm">{t("trash.hint")}</p>
             </header>
 

@@ -51,7 +51,7 @@ export function ThemeToggle() {
             </Tooltip>
 
             {open && (
-                <ul className="menu absolute right-0 z-30 mt-2 w-48 rounded-box bg-base-100 p-2 shadow-lg ring-1 ring-base-300">
+                <ul className="menu rounded-box bg-base-100 ring-base-300 absolute right-0 z-30 mt-2 w-48 p-2 shadow-lg ring-1">
                     {options.map(({ value, icon: Icon, key }) => (
                         <li key={value}>
                             <button

@@ -49,7 +49,7 @@ export default async function InvitePage({ params }: { params: Promise<Params> }
 
     const header = (
         <header className="flex flex-col gap-1">
-            <h1 className="font-semibold font-serif text-2xl">
+            <h1 className="font-serif text-2xl font-semibold">
                 {t("auth.invitationTitle", { tree: invitation.treeTitle })}
             </h1>
             <p className="text-base-content/70 text-sm">
@@ -65,7 +65,7 @@ export default async function InvitePage({ params }: { params: Promise<Params> }
             return <Notice message={t("auth.invitationEmailMismatch")} />;
         }
         return (
-            <section className="card card-border mx-auto w-full max-w-md bg-base-100">
+            <section className="card card-border bg-base-100 mx-auto w-full max-w-md">
                 <div className="card-body gap-5">
                     {header}
                     <InviteAcceptForm
@@ -89,7 +89,7 @@ export default async function InvitePage({ params }: { params: Promise<Params> }
 
     if (existing) {
         return (
-            <section className="card card-border mx-auto w-full max-w-md bg-base-100">
+            <section className="card card-border bg-base-100 mx-auto w-full max-w-md">
                 <div className="card-body gap-4">
                     {header}
                     <p className="text-sm">{t("auth.accountExists")}</p>
@@ -105,7 +105,7 @@ export default async function InvitePage({ params }: { params: Promise<Params> }
     }
 
     return (
-        <section className="card card-border mx-auto w-full max-w-md bg-base-100">
+        <section className="card card-border bg-base-100 mx-auto w-full max-w-md">
             <div className="card-body gap-5">
                 {header}
                 <p className="text-base-content/70 text-sm">{invitation.email}</p>
@@ -122,7 +122,7 @@ export default async function InvitePage({ params }: { params: Promise<Params> }
 
 function Notice({ message }: { message: string }) {
     return (
-        <section className="card card-border mx-auto w-full max-w-md bg-base-100">
+        <section className="card card-border bg-base-100 mx-auto w-full max-w-md">
             <div className="card-body">
                 <p role="status" className="text-sm">
                     {message}

@@ -127,7 +127,7 @@ export function PlacesPanel({
             {places.length === 0 ? (
                 <p className="text-base-content/60 text-sm">{t("place.empty")}</p>
             ) : (
-                <ul className="flex flex-col divide-y divide-base-300 rounded-box border border-base-300 bg-base-100">
+                <ul className="divide-base-300 rounded-box border-base-300 bg-base-100 flex flex-col divide-y border">
                     {places.map((place) => {
                         const parent = place.parentId ? byId.get(place.parentId) : null;
                         return (
@@ -136,7 +136,7 @@ export function PlacesPanel({
                                 className="flex items-start justify-between gap-3 px-4 py-3"
                             >
                                 <div className="flex min-w-0 flex-col gap-0.5">
-                                    <span className="font-medium text-sm">{place.name}</span>
+                                    <span className="text-sm font-medium">{place.name}</span>
                                     <span className="text-base-content/60 text-xs">
                                         {t(
                                             `enums.place_kind.${place.kind}` as "enums.place_kind.city",
@@ -147,7 +147,7 @@ export function PlacesPanel({
                                         {place.fullName ? ` · ${place.fullName}` : ""}
                                     </span>
                                     {place.notes && (
-                                        <span className="whitespace-pre-line text-xs">
+                                        <span className="text-xs whitespace-pre-line">
                                             {place.notes}
                                         </span>
                                     )}
@@ -221,7 +221,7 @@ function PlaceForm({
     return (
         <form
             onSubmit={onSubmit}
-            className="card card-border grid gap-3 bg-base-100 p-4 sm:grid-cols-2"
+            className="card card-border bg-base-100 grid gap-3 p-4 sm:grid-cols-2"
         >
             <label className="flex flex-col gap-1">
                 <span className="text-xs">{t("place.fields.name")}</span>

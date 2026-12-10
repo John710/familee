@@ -65,22 +65,22 @@ export function BirthdayMenu({
                 <section
                     id={listId}
                     aria-label={label}
-                    className="card card-border absolute right-0 z-30 mt-2 w-80 bg-base-100 p-2 shadow-lg"
+                    className="card card-border bg-base-100 absolute right-0 z-30 mt-2 w-80 p-2 shadow-lg"
                 >
-                    <p className="px-2 pt-1 pb-2 font-medium text-sm">{label}</p>
+                    <p className="px-2 pt-1 pb-2 text-sm font-medium">{label}</p>
                     {items.length === 0 ? (
-                        <p className="px-2 pb-2 text-base-content/60 text-sm">{emptyLabel}</p>
+                        <p className="text-base-content/60 px-2 pb-2 text-sm">{emptyLabel}</p>
                     ) : (
                         <ul className="flex max-h-80 flex-col overflow-y-auto">
                             {items.map((item) => (
                                 <li key={item.key}>
                                     <Link
                                         href={item.href}
-                                        className="flex items-center gap-3 rounded-field px-2 py-2 hover:bg-base-200"
+                                        className="rounded-field hover:bg-base-200 flex items-center gap-3 px-2 py-2"
                                     >
                                         <PersonThumb name={item.name} photoUrl={item.photoUrl} />
                                         <span className="flex min-w-0 flex-col gap-0.5">
-                                            <span className="font-medium text-sm">{item.name}</span>
+                                            <span className="text-sm font-medium">{item.name}</span>
                                             <span className="text-base-content/60 text-xs">
                                                 {item.dayLabel} · {item.turnsLabel} ·{" "}
                                                 {item.treeTitle}

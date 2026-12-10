@@ -54,7 +54,7 @@ export function Tooltip({
                     <span
                         role="tooltip"
                         style={{ left: pos.x, top: pos.y }}
-                        className={`pointer-events-none fixed z-[60] -translate-x-1/2 whitespace-nowrap rounded-box border border-base-300 bg-base-100 px-2 py-1 text-xs shadow-lg ${
+                        className={`rounded-box border-base-300 bg-base-100 pointer-events-none fixed z-[60] -translate-x-1/2 border px-2 py-1 text-xs whitespace-nowrap shadow-lg ${
                             pos.place === "top" ? "-translate-y-full" : ""
                         }`}
                     >

@@ -93,7 +93,7 @@ export function LocaleSwitcher({ labels }: { labels: Record<string, string> }) {
                     onClick={toggle}
                 >
                     <Languages className="size-4" />
-                    <span className="hidden font-medium text-xs uppercase tracking-wide sm:inline">
+                    <span className="hidden text-xs font-medium tracking-wide uppercase sm:inline">
                         {activeLocale}
                     </span>
                 </button>
@@ -102,7 +102,7 @@ export function LocaleSwitcher({ labels }: { labels: Record<string, string> }) {
             {open && (
                 <ul
                     id="locale-menu"
-                    className="menu absolute right-0 z-30 mt-2 w-48 rounded-box bg-base-100 p-2 shadow-lg ring-1 ring-base-300"
+                    className="menu rounded-box bg-base-100 ring-base-300 absolute right-0 z-30 mt-2 w-48 p-2 shadow-lg ring-1"
                 >
                     {locales.map((locale) => (
                         <li key={locale}>

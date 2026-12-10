@@ -177,7 +177,7 @@ const PersonCard = memo(function PersonCard({
                 <span
                     aria-hidden="true"
                     style={data.photoCrop ? { containerType: "size" } : undefined}
-                    className={`relative flex aspect-square h-full shrink-0 items-center justify-center overflow-hidden font-semibold text-xl ${data.photoUrl ? "" : "person-photo-empty"}`}
+                    className={`relative flex aspect-square h-full shrink-0 items-center justify-center overflow-hidden text-xl font-semibold ${data.photoUrl ? "" : "person-photo-empty"}`}
                 >
                     {data.photoUrl ? (
                         // biome-ignore lint/performance/noImgElement: the picture comes from our own route, already sized as a thumbnail
@@ -199,13 +199,13 @@ const PersonCard = memo(function PersonCard({
                 </span>
                 <span className="flex min-w-0 flex-1 flex-col justify-center gap-1 px-3 py-1.5">
                     <span className="flex min-w-0 items-start gap-2">
-                        <span className="line-clamp-2 min-w-0 flex-1 break-words font-semibold text-sm leading-snug">
+                        <span className="line-clamp-2 min-w-0 flex-1 text-sm leading-snug font-semibold break-words">
                             {name}
                         </span>
                         <SexMark sex={data.sex} />
                     </span>
                     {years && (
-                        <span className="flex items-center gap-1 text-base-content/60 text-xs">
+                        <span className="text-base-content/60 flex items-center gap-1 text-xs">
                             <UserRound className="size-3 shrink-0" aria-hidden="true" />
                             {years}
                         </span>
@@ -238,7 +238,7 @@ const PersonCard = memo(function PersonCard({
 const UnionDot = memo(function UnionDot({ data }: NodeProps<Node<{ dimmed: boolean }, "union">>) {
     return (
         <div
-            className={`rounded-full bg-base-content/40 transition-opacity ${data.dimmed ? "opacity-20" : ""}`}
+            className={`bg-base-content/40 rounded-full transition-opacity ${data.dimmed ? "opacity-20" : ""}`}
             style={{ width: 12, height: 12 }}
         >
             <Sides />
@@ -306,12 +306,12 @@ function PersonPanel({
             role="dialog"
             aria-label={name}
             tabIndex={-1}
-            className="card card-border nowheel max-h-[70vh] w-80 overflow-y-auto bg-base-100 shadow-lg"
+            className="card card-border nowheel bg-base-100 max-h-[70vh] w-80 overflow-y-auto shadow-lg"
         >
             <div className="card-body gap-3 p-4">
                 <div className="flex items-start justify-between gap-2">
                     <div className="flex min-w-0 flex-col">
-                        <h2 className="font-semibold text-base leading-snug">{name}</h2>
+                        <h2 className="text-base leading-snug font-semibold">{name}</h2>
                         {years && <p className="text-base-content/70 text-sm">{years}</p>}
                         {data.age && (
                             <p className="text-sm">
@@ -356,22 +356,22 @@ function PersonPanel({
                 </div>
 
                 {details.notes && (
-                    <p className="line-clamp-4 whitespace-pre-line text-base-content/80 text-sm">
+                    <p className="text-base-content/80 line-clamp-4 text-sm whitespace-pre-line">
                         {details.notes}
                     </p>
                 )}
 
                 <section className="flex flex-col gap-2">
-                    <h3 className="font-medium text-base-content/60 text-xs uppercase tracking-wide">
+                    <h3 className="text-base-content/60 text-xs font-medium tracking-wide uppercase">
                         {t("tree.view.timeline")}
                     </h3>
                     {details.timeline.length === 0 ? (
                         <p className="text-base-content/60 text-sm">{t("tree.view.noTimeline")}</p>
                     ) : (
-                        <ol className="flex flex-col gap-3 border-base-300 border-l pl-4">
+                        <ol className="border-base-300 flex flex-col gap-3 border-l pl-4">
                             {details.timeline.map((item) => (
                                 <li key={item.key} className="relative flex flex-col gap-0.5">
-                                    <span className="absolute top-1.5 -left-[21px] size-2.5 rounded-full bg-primary" />
+                                    <span className="bg-primary absolute top-1.5 -left-[21px] size-2.5 rounded-full" />
                                     <span className="text-base-content/60 text-xs">
                                         {item.date ?? t("common.none")}
                                         {item.place ? ` · ${item.place}` : ""}
@@ -384,7 +384,7 @@ function PersonPanel({
                                         {item.value ? ` · ${item.value}` : ""}
                                     </span>
                                     {item.description && (
-                                        <span className="whitespace-pre-line text-base-content/70 text-xs">
+                                        <span className="text-base-content/70 text-xs whitespace-pre-line">
                                             {item.description}
                                         </span>
                                     )}
@@ -428,10 +428,10 @@ function FocusBar({
 }) {
     const t = useTranslations();
     return (
-        <div className="card card-border absolute top-3 right-3 z-10 flex-row flex-wrap items-center gap-3 bg-base-100 p-2 shadow-md">
+        <div className="card card-border bg-base-100 absolute top-3 right-3 z-10 flex-row flex-wrap items-center gap-3 p-2 shadow-md">
             <div className="flex min-w-0 flex-col">
                 <span className="text-base-content/60 text-xs">{t("tree.view.focus.title")}</span>
-                <span className="max-w-48 truncate font-medium text-sm">{name}</span>
+                <span className="max-w-48 truncate text-sm font-medium">{name}</span>
             </div>
             <label className="flex items-center gap-2 text-xs">
                 <span>{t("tree.view.focus.generations")}</span>
@@ -488,8 +488,8 @@ function TreeSearch({
     }
 
     return (
-        <div className="card card-border absolute top-3 left-3 z-10 flex-row items-center gap-2 bg-base-100 p-2 shadow-md">
-            <Search className="ml-1 size-4 text-base-content/60" aria-hidden="true" />
+        <div className="card card-border bg-base-100 absolute top-3 left-3 z-10 flex-row items-center gap-2 p-2 shadow-md">
+            <Search className="text-base-content/60 ml-1 size-4" aria-hidden="true" />
             <input
                 type="search"
                 value={query}
@@ -499,7 +499,7 @@ function TreeSearch({
                 aria-label={t("tree.view.searchPlaceholder")}
                 className="input input-sm w-52"
             />
-            <span className="min-w-20 text-center text-base-content/70 text-xs" role="status">
+            <span className="text-base-content/70 min-w-20 text-center text-xs" role="status">
                 {status}
             </span>
             {query.trim() !== "" && (
@@ -694,10 +694,10 @@ function TreeCanvasInner({
     }
 
     return (
-        <div ref={rootRef} className="relative h-full w-full bg-base-200">
+        <div ref={rootRef} className="bg-base-200 relative h-full w-full">
             <button
                 type="button"
-                className="btn btn-square btn-sm absolute right-3 bottom-3 z-10 bg-base-100 shadow-md"
+                className="btn btn-square btn-sm bg-base-100 absolute right-3 bottom-3 z-10 shadow-md"
                 aria-label={t(fullscreen ? "tree.view.exitFullscreen" : "tree.view.fullscreen")}
                 title={t(fullscreen ? "tree.view.exitFullscreen" : "tree.view.fullscreen")}
                 onClick={toggleFullscreen}

@@ -120,9 +120,9 @@ export function GedcomImportForm({ slug, personsHref }: { slug: string; personsH
 
     return (
         <div className="flex flex-col gap-6">
-            <label className="card card-border flex cursor-pointer flex-col items-start gap-3 bg-base-100 p-6">
+            <label className="card card-border bg-base-100 flex cursor-pointer flex-col items-start gap-3 p-6">
                 <span className="flex items-center gap-2 font-medium">
-                    <FileUp className="size-5 text-primary" />
+                    <FileUp className="text-primary size-5" />
                     {fileName || t("gedcom.chooseFile")}
                 </span>
                 <span className="text-base-content/60 text-xs">{t("gedcom.importHint")}</span>
@@ -175,7 +175,7 @@ export function GedcomImportForm({ slug, personsHref }: { slug: string; personsH
                         </p>
                         {preview.warnings.length > 0 && (
                             <div className="flex flex-col gap-1">
-                                <span className="font-medium text-sm">{t("gedcom.warnings")}</span>
+                                <span className="text-sm font-medium">{t("gedcom.warnings")}</span>
                                 <ul className="max-h-64 overflow-y-auto text-xs">
                                     {preview.warnings.map((warning, index) => (
                                         // biome-ignore lint/suspicious/noArrayIndexKey: the warnings of one preview are a fixed list, never reordered
@@ -188,7 +188,7 @@ export function GedcomImportForm({ slug, personsHref }: { slug: string; personsH
                         )}
                         {preview.duplicates.length > 0 && (
                             <div className="flex flex-col gap-1">
-                                <span className="font-medium text-sm">
+                                <span className="text-sm font-medium">
                                     {t("gedcom.duplicates")}
                                 </span>
                                 <p className="text-base-content/60 text-xs">
@@ -229,7 +229,7 @@ export function GedcomImportForm({ slug, personsHref }: { slug: string; personsH
             )}
 
             {error && (
-                <div role="alert" className="flex flex-col gap-1 text-error text-sm">
+                <div role="alert" className="text-error flex flex-col gap-1 text-sm">
                     <p>{error}</p>
                     {faults.length > 0 && (
                         <ul className="max-h-64 overflow-y-auto text-xs">

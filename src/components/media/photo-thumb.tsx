@@ -38,7 +38,7 @@ export function PhotoThumb({
                 onClick={() => setOpen(true)}
                 aria-label={label}
                 title={label}
-                className={`inline-flex items-center justify-center overflow-hidden rounded-box border border-base-300 bg-base-200 align-middle text-base-content/60 ${size}`}
+                className={`rounded-box border-base-300 bg-base-200 text-base-content/60 inline-flex items-center justify-center overflow-hidden border align-middle ${size}`}
             >
                 {kind === "photo" ? (
                     /* biome-ignore lint/performance/noImgElement: the picture is served by our own route, already sized as a thumbnail */

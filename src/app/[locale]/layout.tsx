@@ -108,7 +108,7 @@ export default async function LocaleLayout({
                         <ConfirmProvider>
                             <a
                                 href="#content"
-                                className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:rounded-field focus:bg-base-100 focus:px-4 focus:py-2 focus:shadow-lg"
+                                className="focus:rounded-field focus:bg-base-100 sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:px-4 focus:py-2 focus:shadow-lg"
                             >
                                 {t("skipToContent")}
                             </a>
@@ -123,7 +123,7 @@ export default async function LocaleLayout({
                                 {children}
                             </main>
 
-                            <footer className="border-base-300 border-t px-4 py-6 text-base-content/60 text-xs">
+                            <footer className="border-base-300 text-base-content/60 border-t px-4 py-6 text-xs">
                                 {/*
                                     One line: the note about where the data lives, and the version at the
                                     right of it (a narrow screen simply puts the version after the note),

@@ -122,15 +122,15 @@ export function PersonForm({
         >
             <div className="grid gap-4 sm:grid-cols-4">
                 <label className="flex flex-col gap-1.5">
-                    <span className="font-medium text-sm">{t("person.fields.surname")}</span>
+                    <span className="text-sm font-medium">{t("person.fields.surname")}</span>
                     <input name="surname" defaultValue={initial.surname} className="input w-full" />
                 </label>
                 <label className="flex flex-col gap-1.5">
-                    <span className="font-medium text-sm">{t("person.fields.given")}</span>
+                    <span className="text-sm font-medium">{t("person.fields.given")}</span>
                     <input name="given" defaultValue={initial.given} className="input w-full" />
                 </label>
                 <label className="flex flex-col gap-1.5">
-                    <span className="font-medium text-sm">{t("person.fields.patronymic")}</span>
+                    <span className="text-sm font-medium">{t("person.fields.patronymic")}</span>
                     <input
                         name="patronymic"
                         defaultValue={initial.patronymic}
@@ -138,7 +138,7 @@ export function PersonForm({
                     />
                 </label>
                 <label className="flex flex-col gap-1.5">
-                    <span className="font-medium text-sm">{t("person.fields.suffix")}</span>
+                    <span className="text-sm font-medium">{t("person.fields.suffix")}</span>
                     <input
                         name="suffix"
                         defaultValue={initial.suffix ?? ""}
@@ -150,7 +150,7 @@ export function PersonForm({
 
             <div className="grid gap-4 sm:grid-cols-3">
                 <label className="flex flex-col gap-1.5">
-                    <span className="font-medium text-sm">{t("person.fields.sex")}</span>
+                    <span className="text-sm font-medium">{t("person.fields.sex")}</span>
                     <select name="sex" defaultValue={initial.sex} className="select w-full">
                         {SEX_OPTIONS.map((sex) => (
                             <option key={sex} value={sex}>
@@ -177,7 +177,7 @@ export function PersonForm({
             {places.length > 0 && (
                 <div className="grid gap-4 sm:grid-cols-2">
                     <label className="flex flex-col gap-1.5">
-                        <span className="font-medium text-sm">{t("person.fields.birthPlace")}</span>
+                        <span className="text-sm font-medium">{t("person.fields.birthPlace")}</span>
                         <select
                             name="birthPlaceId"
                             defaultValue={initial.birthPlaceId ?? ""}
@@ -192,7 +192,7 @@ export function PersonForm({
                         </select>
                     </label>
                     <label className="flex flex-col gap-1.5">
-                        <span className="font-medium text-sm">{t("person.fields.deathPlace")}</span>
+                        <span className="text-sm font-medium">{t("person.fields.deathPlace")}</span>
                         <select
                             name="deathPlaceId"
                             defaultValue={initial.deathPlaceId ?? ""}
@@ -210,7 +210,7 @@ export function PersonForm({
             )}
 
             <label className="flex flex-col gap-1.5">
-                <span className="font-medium text-sm">{t("person.fields.notes")}</span>
+                <span className="text-sm font-medium">{t("person.fields.notes")}</span>
                 <textarea
                     name="notes"
                     defaultValue={initial.notes}
@@ -231,7 +231,7 @@ export function PersonForm({
                     {t("common.save")}
                 </button>
                 {saved && (
-                    <span className="flex items-center gap-1 text-sm text-success">
+                    <span className="text-success flex items-center gap-1 text-sm">
                         <Check className="size-4" />
                         {t("common.saved")}
                         {isLiving === false && ` · ${t("person.deceased")}`}

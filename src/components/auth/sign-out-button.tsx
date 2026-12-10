@@ -29,11 +29,11 @@ export function SignOutButton() {
     return (
         <button
             type="button"
-            className="flex w-full items-center gap-3 rounded-field px-3 py-2 text-left text-sm transition-colors hover:bg-base-200 disabled:opacity-60"
+            className="rounded-field hover:bg-base-200 flex w-full items-center gap-3 px-3 py-2 text-left text-sm transition-colors disabled:opacity-60"
             onClick={onClick}
             disabled={pending}
         >
-            <LogOut className="size-4 text-base-content/60" aria-hidden="true" />
+            <LogOut className="text-base-content/60 size-4" aria-hidden="true" />
             {t("signOut")}
         </button>
     );

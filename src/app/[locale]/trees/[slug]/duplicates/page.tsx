@@ -104,7 +104,7 @@ export default async function DuplicatesPage({ params }: { params: Promise<Param
                 <Link href={`/trees/${slug}/persons`} className="text-primary text-sm">
                     {access.title}
                 </Link>
-                <h1 className="font-semibold font-serif text-3xl">{t("duplicates.title")}</h1>
+                <h1 className="font-serif text-3xl font-semibold">{t("duplicates.title")}</h1>
                 <p className="text-base-content/60 text-sm">{t("duplicates.hint")}</p>
             </header>
 
@@ -112,7 +112,7 @@ export default async function DuplicatesPage({ params }: { params: Promise<Param
 
             <section className="flex flex-col gap-3">
                 <div className="flex flex-col gap-1">
-                    <h2 className="font-semibold text-lg">{t("duplicates.placesTitle")}</h2>
+                    <h2 className="text-lg font-semibold">{t("duplicates.placesTitle")}</h2>
                     <p className="text-base-content/60 text-sm">{t("duplicates.placesHint")}</p>
                 </div>
                 <RecordDuplicateList
@@ -125,7 +125,7 @@ export default async function DuplicatesPage({ params }: { params: Promise<Param
 
             <section className="flex flex-col gap-3">
                 <div className="flex flex-col gap-1">
-                    <h2 className="font-semibold text-lg">{t("duplicates.sourcesTitle")}</h2>
+                    <h2 className="text-lg font-semibold">{t("duplicates.sourcesTitle")}</h2>
                     <p className="text-base-content/60 text-sm">{t("duplicates.sourcesHint")}</p>
                 </div>
                 <RecordDuplicateList

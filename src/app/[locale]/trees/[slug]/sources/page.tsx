@@ -38,7 +38,7 @@ export default async function SourcesPage({ params }: { params: Promise<Params> 
                 <Link href={`/trees/${slug}/members`} className="text-primary text-sm">
                     {access.title}
                 </Link>
-                <h1 className="font-semibold font-serif text-3xl">{t("source.many")}</h1>
+                <h1 className="font-serif text-3xl font-semibold">{t("source.many")}</h1>
             </header>
             <SourcesPanel slug={slug} sources={sources} canEdit={atLeast(access.role, "editor")} />
         </div>

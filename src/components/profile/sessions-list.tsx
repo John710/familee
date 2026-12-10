@@ -57,16 +57,16 @@ export function SessionsList({ devices }: { devices: SignedInDevice[] }) {
 
     return (
         <div className="flex flex-col gap-4">
-            <ul className="flex flex-col divide-y divide-base-300 rounded-box border border-base-300 bg-base-100">
+            <ul className="divide-base-300 rounded-box border-base-300 bg-base-100 flex flex-col divide-y border">
                 {devices.map((device) => (
                     <li
                         key={device.id}
                         className="flex items-center justify-between gap-3 px-4 py-3"
                     >
                         <div className="flex min-w-0 items-start gap-3">
-                            <MonitorSmartphone className="mt-0.5 size-5 shrink-0 text-base-content/60" />
+                            <MonitorSmartphone className="text-base-content/60 mt-0.5 size-5 shrink-0" />
                             <div className="flex min-w-0 flex-col">
-                                <span className="truncate font-medium text-sm">
+                                <span className="truncate text-sm font-medium">
                                     {device.device || t("profile.unknownDevice")}
                                 </span>
                                 <span className="text-base-content/60 text-xs">

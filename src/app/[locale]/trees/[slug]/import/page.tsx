@@ -32,7 +32,7 @@ export default async function ImportPage({ params }: { params: Promise<Params> }
         <div className="flex flex-col gap-8">
             <header className="flex flex-col gap-1">
                 <span className="text-primary text-sm">{access.title}</span>
-                <h1 className="font-semibold font-serif text-3xl">{t("gedcom.import")}</h1>
+                <h1 className="font-serif text-3xl font-semibold">{t("gedcom.import")}</h1>
                 <p className="text-base-content/60 text-sm">{t("gedcom.importHint")}</p>
             </header>
             <GedcomImportForm slug={slug} personsHref={`/trees/${slug}/persons`} />

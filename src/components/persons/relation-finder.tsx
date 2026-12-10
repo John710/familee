@@ -41,7 +41,7 @@ export function RelationFinder({
     return (
         <section className="card card-border bg-base-100">
             <div className="card-body gap-3">
-                <h2 className="font-semibold text-lg">{t("kinship.with")}</h2>
+                <h2 className="text-lg font-semibold">{t("kinship.with")}</h2>
                 <select
                     className="select w-full max-w-md"
                     aria-label={t("kinship.with")}

@@ -203,7 +203,7 @@ export default async function TreeCalendarPage({
                 <Link href={`/trees/${slug}/members`} className="text-primary text-sm">
                     {access.title}
                 </Link>
-                <h1 className="font-semibold font-serif text-3xl">{t("calendar.title")}</h1>
+                <h1 className="font-serif text-3xl font-semibold">{t("calendar.title")}</h1>
             </header>
 
             <section className="flex flex-col gap-3">
@@ -217,7 +217,7 @@ export default async function TreeCalendarPage({
                         >
                             <ChevronLeft className="size-4" />
                         </Link>
-                        <h2 className="min-w-44 text-center font-medium text-lg">{monthHeading}</h2>
+                        <h2 className="min-w-44 text-center text-lg font-medium">{monthHeading}</h2>
                         <Link
                             href={hrefOf(next)}
                             aria-label={t("calendar.next")}
@@ -238,8 +238,8 @@ export default async function TreeCalendarPage({
                     <p className="text-base-content/60 text-sm">{t("calendar.emptyMonth")}</p>
                 )}
 
-                <div className="overflow-hidden rounded-box border border-base-300 bg-base-100">
-                    <div className="grid grid-cols-7 border-base-300 border-b bg-base-200 text-center text-base-content/60 text-xs">
+                <div className="rounded-box border-base-300 bg-base-100 overflow-hidden border">
+                    <div className="border-base-300 bg-base-200 text-base-content/60 grid grid-cols-7 border-b text-center text-xs">
                         {weekdays.map((label) => (
                             <span key={label} className="py-1">
                                 {label}
@@ -250,7 +250,7 @@ export default async function TreeCalendarPage({
                         {cells.map((cell, index) => (
                             <div
                                 key={cell.date ?? `blank-${index}`}
-                                className={`flex min-h-24 flex-col gap-1 border-base-300 border-r border-b p-1.5 [&:nth-child(7n)]:border-r-0 [&:nth-last-child(-n+7)]:border-b-0 ${
+                                className={`border-base-300 flex min-h-24 flex-col gap-1 border-r border-b p-1.5 [&:nth-child(7n)]:border-r-0 [&:nth-last-child(-n+7)]:border-b-0 ${
                                     cell.date === today ? "bg-primary/10" : ""
                                 }`}
                             >
@@ -258,7 +258,7 @@ export default async function TreeCalendarPage({
                                     <span
                                         className={`self-end text-xs tabular-nums ${
                                             cell.date === today
-                                                ? "font-semibold text-primary"
+                                                ? "text-primary font-semibold"
                                                 : "text-base-content/50"
                                         }`}
                                     >
@@ -272,19 +272,19 @@ export default async function TreeCalendarPage({
                                             <span className="flex items-center gap-1">
                                                 {entry.kind === "birthday" ? (
                                                     <Cake
-                                                        className="size-3.5 shrink-0 text-primary"
+                                                        className="text-primary size-3.5 shrink-0"
                                                         aria-hidden="true"
                                                     />
                                                 ) : (
                                                     <Star
-                                                        className="size-3.5 shrink-0 text-base-content/50"
+                                                        className="text-base-content/50 size-3.5 shrink-0"
                                                         aria-hidden="true"
                                                     />
                                                 )}
                                                 <span className="line-clamp-2">{title}</span>
                                             </span>
                                             {meta && (
-                                                <span className="pl-[1.125rem] text-[0.6875rem] text-base-content/50">
+                                                <span className="text-base-content/50 pl-[1.125rem] text-[0.6875rem]">
                                                     {meta}
                                                 </span>
                                             )}
@@ -296,7 +296,7 @@ export default async function TreeCalendarPage({
                                             key={entry.key}
                                             href={entry.href}
                                             title={full}
-                                            className="flex flex-col rounded px-1 py-0.5 text-xs transition-colors hover:bg-base-200"
+                                            className="hover:bg-base-200 flex flex-col rounded px-1 py-0.5 text-xs transition-colors"
                                         >
                                             {body}
                                         </Link>

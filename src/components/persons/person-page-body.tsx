@@ -183,7 +183,7 @@ export async function PersonPageBody({
                 </Link>
                 <div className="flex flex-wrap items-end justify-between gap-3">
                     <div className="flex flex-col gap-1">
-                        <h1 className="font-semibold font-serif text-3xl">
+                        <h1 className="font-serif text-3xl font-semibold">
                             {fullName || t("common.unknown")}
                         </h1>
                         {person.isLiving === false && (
@@ -217,7 +217,7 @@ export async function PersonPageBody({
                         {(headline || card.age || card.isSelf || relation) && (
                             <div className="flex flex-wrap items-start gap-x-8 gap-y-3">
                                 {headline && (
-                                    <p className="w-full text-base-content/80">{headline}</p>
+                                    <p className="text-base-content/80 w-full">{headline}</p>
                                 )}
                                 {relation && (
                                     <dl className="flex flex-col">
@@ -249,19 +249,19 @@ export async function PersonPageBody({
                         )}
 
                         <div className="flex flex-col gap-3">
-                            <h2 className="font-semibold text-lg">{t("tree.view.timeline")}</h2>
+                            <h2 className="text-lg font-semibold">{t("tree.view.timeline")}</h2>
                             {card.details.timeline.length === 0 ? (
                                 <p className="text-base-content/60 text-sm">
                                     {t("tree.view.noTimeline")}
                                 </p>
                             ) : (
-                                <ol className="flex flex-col gap-3 border-base-300 border-l pl-4">
+                                <ol className="border-base-300 flex flex-col gap-3 border-l pl-4">
                                     {card.details.timeline.map((item) => (
                                         <li
                                             key={item.key}
                                             className="relative flex flex-col gap-0.5"
                                         >
-                                            <span className="absolute top-1.5 -left-[21px] size-2.5 rounded-full bg-primary" />
+                                            <span className="bg-primary absolute top-1.5 -left-[21px] size-2.5 rounded-full" />
                                             <span className="text-base-content/60 text-xs">
                                                 {[item.date ?? t("common.none"), item.place]
                                                     .filter(Boolean)
@@ -275,7 +275,7 @@ export async function PersonPageBody({
                                                 {item.value ? ` · ${item.value}` : ""}
                                             </span>
                                             {item.description && (
-                                                <span className="whitespace-pre-line text-base-content/70 text-xs">
+                                                <span className="text-base-content/70 text-xs whitespace-pre-line">
                                                     {item.description}
                                                 </span>
                                             )}
@@ -299,7 +299,7 @@ export async function PersonPageBody({
 
             <section className="card card-border bg-base-100">
                 <div className="card-body gap-5">
-                    <h2 className="font-semibold text-lg">{t("media.many")}</h2>
+                    <h2 className="text-lg font-semibold">{t("media.many")}</h2>
                     <PhotoAlbum
                         slug={slug}
                         personId={person.personId}
@@ -312,7 +312,7 @@ export async function PersonPageBody({
 
             <section className="card card-border bg-base-100">
                 <div className="card-body gap-5">
-                    <h2 className="font-semibold text-lg">{t("person.otherEvents")}</h2>
+                    <h2 className="text-lg font-semibold">{t("person.otherEvents")}</h2>
                     <RecordsPanel
                         slug={slug}
                         personId={person.personId}
@@ -328,7 +328,7 @@ export async function PersonPageBody({
 
             <section className="card card-border bg-base-100">
                 <div className="card-body gap-5">
-                    <h2 className="font-semibold text-lg">{t("family.many")}</h2>
+                    <h2 className="text-lg font-semibold">{t("family.many")}</h2>
                     {editing ? (
                         <FamilyPanel
                             slug={slug}
@@ -358,7 +358,7 @@ export async function PersonPageBody({
 
             <section className="card card-border bg-base-100">
                 <div className="card-body gap-5">
-                    <h2 className="font-semibold text-lg">{t("library.notes")}</h2>
+                    <h2 className="text-lg font-semibold">{t("library.notes")}</h2>
                     <PersonLibraryPanel
                         slug={slug}
                         personId={person.personId}
@@ -435,7 +435,7 @@ export async function PersonPageBody({
             {editing && (
                 <section className="card card-border border-error/40 bg-base-100">
                     <div className="card-body gap-3">
-                        <h2 className="font-semibold text-error text-lg">
+                        <h2 className="text-error text-lg font-semibold">
                             {t("person.delete.title")}
                         </h2>
                         <DeletePersonButton

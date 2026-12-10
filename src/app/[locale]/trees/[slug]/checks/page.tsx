@@ -45,7 +45,7 @@ export default async function ChecksPage({ params }: { params: Promise<Params> }
                 <Link href={`/trees/${slug}/members`} className="text-primary text-sm">
                     {access.title}
                 </Link>
-                <h1 className="font-semibold font-serif text-3xl">{t("checks.title")}</h1>
+                <h1 className="font-serif text-3xl font-semibold">{t("checks.title")}</h1>
                 <p className="text-base-content/60 text-sm">{t("checks.hint")}</p>
             </header>
 
@@ -61,9 +61,9 @@ export default async function ChecksPage({ params }: { params: Promise<Params> }
                             <li
                                 // biome-ignore lint/suspicious/noArrayIndexKey: the same remark can name the same people twice; the position keeps the key unique
                                 key={`${issue.code}-${issue.personIds.join("-")}-${index}`}
-                                className="flex items-start gap-3 rounded-box border border-warning/40 bg-warning/5 p-3"
+                                className="rounded-box border-warning/40 bg-warning/5 flex items-start gap-3 border p-3"
                             >
-                                <AlertTriangle className="mt-0.5 size-4 shrink-0 text-warning" />
+                                <AlertTriangle className="text-warning mt-0.5 size-4 shrink-0" />
                                 <div className="flex min-w-0 flex-col gap-1">
                                     <span className="text-sm">
                                         {t(

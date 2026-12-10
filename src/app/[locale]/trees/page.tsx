@@ -29,7 +29,7 @@ export default async function TreesPage({ params }: { params: Promise<Params> })
     return (
         <div className="grid gap-8 lg:grid-cols-[1fr_22rem]">
             <section className="flex flex-col gap-4">
-                <h1 className="font-semibold font-serif text-3xl">{t("tree.many")}</h1>
+                <h1 className="font-serif text-3xl font-semibold">{t("tree.many")}</h1>
 
                 {trees.length === 0 ? (
                     <p className="text-base-content/70">{t("home.noTrees")}</p>
@@ -39,7 +39,7 @@ export default async function TreesPage({ params }: { params: Promise<Params> })
                             <li key={tree.slug}>
                                 <Link
                                     href={`/trees/${tree.slug}/members`}
-                                    className="card card-border bg-base-100 transition-colors hover:border-primary"
+                                    className="card card-border bg-base-100 hover:border-primary transition-colors"
                                 >
                                     <div className="card-body flex-row items-center gap-3 p-4">
                                         <TreeLogo

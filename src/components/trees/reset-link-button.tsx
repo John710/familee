@@ -51,7 +51,7 @@ export function ResetLinkButton({ slug, email }: { slug: string; email: string }
             </button>
 
             {url && (
-                <div className="flex w-full max-w-md flex-col gap-2 rounded-box border border-base-300 p-3 text-left">
+                <div className="rounded-box border-base-300 flex w-full max-w-md flex-col gap-2 border p-3 text-left">
                     <p className="text-xs">{t("members.resetLinkHint")}</p>
                     <div className="flex items-center gap-2">
                         <code className="input w-full overflow-x-auto font-mono text-xs">

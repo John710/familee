@@ -266,7 +266,7 @@ export function PhotoAlbum({
     return (
         // biome-ignore lint/a11y/noStaticElementInteractions: dropping files is an addition to the upload button below, which does the same work from the keyboard
         <div
-            className={`flex flex-col gap-4 rounded-box border-2 border-dashed p-2 ${
+            className={`rounded-box flex flex-col gap-4 border-2 border-dashed p-2 ${
                 dragging ? "border-primary bg-primary/5" : "border-transparent"
             }`}
             onDragOver={(event) => {
@@ -287,7 +287,7 @@ export function PhotoAlbum({
                     {photos.map((photo, index) => (
                         <li
                             key={photo.mediaId}
-                            className="card card-border overflow-hidden bg-base-100"
+                            className="card card-border bg-base-100 overflow-hidden"
                         >
                             <button
                                 type="button"
@@ -300,7 +300,7 @@ export function PhotoAlbum({
                                               : t("media.one")))
                                         : (photo.name ?? t("media.file"))
                                 }
-                                className="relative block aspect-square w-full overflow-hidden bg-base-200"
+                                className="bg-base-200 relative block aspect-square w-full overflow-hidden"
                             >
                                 {photo.kind === "photo" ? (
                                     /* biome-ignore lint/performance/noImgElement: the picture is served by our own route, already sized as a thumbnail */
@@ -311,9 +311,9 @@ export function PhotoAlbum({
                                         className="size-full object-cover"
                                     />
                                 ) : (
-                                    <span className="flex size-full flex-col items-center justify-center gap-2 p-3 text-base-content/60">
+                                    <span className="text-base-content/60 flex size-full flex-col items-center justify-center gap-2 p-3">
                                         <MediaIcon kind={photo.kind} className="size-10" />
-                                        <span className="line-clamp-2 break-all text-center text-xs">
+                                        <span className="line-clamp-2 text-center text-xs break-all">
                                             {photo.name ?? t("media.file")}
                                         </span>
                                     </span>
@@ -417,7 +417,7 @@ export function PhotoAlbum({
                                     ) : (
                                         <button
                                             type="button"
-                                            className="flex items-start gap-1 text-left text-base-content/70 text-xs hover:text-base-content"
+                                            className="text-base-content/70 hover:text-base-content flex items-start gap-1 text-left text-xs"
                                             onClick={() => {
                                                 setWriting(photo.mediaId);
                                                 setDraft(photo.caption ?? "");
@@ -450,7 +450,7 @@ export function PhotoAlbum({
                                     ) : (
                                         <button
                                             type="button"
-                                            className="flex items-center gap-1 text-left text-base-content/50 text-xs hover:text-base-content"
+                                            className="text-base-content/50 hover:text-base-content flex items-center gap-1 text-left text-xs"
                                             onClick={() => {
                                                 setDating(photo.mediaId);
                                                 setDateDraft(photo.date ?? "");
@@ -553,7 +553,7 @@ export function PhotoAlbum({
                     aria-label={t("media.tagPerson")}
                     className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
                 >
-                    <div ref={tagBoxRef} className="card w-full max-w-md bg-base-100">
+                    <div ref={tagBoxRef} className="card bg-base-100 w-full max-w-md">
                         <div className="card-body gap-3">
                             <h2 className="font-semibold">{t("media.peopleOnPhoto")}</h2>
                             <input

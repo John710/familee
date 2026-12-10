@@ -100,9 +100,9 @@ export default async function ProfilePage({ params }: { params: Promise<Params> 
         // that asks for the width of its longest name would otherwise widen the whole page on a
         // telephone. See the same rule on the gallery and the members list.
         <div className="grid gap-10 lg:grid-cols-[1fr_1fr]">
-            <section className="card card-border min-w-0 bg-base-100">
+            <section className="card card-border bg-base-100 min-w-0">
                 <div className="card-body gap-4">
-                    <h1 className="font-semibold font-serif text-3xl">{t("profile.title")}</h1>
+                    <h1 className="font-serif text-3xl font-semibold">{t("profile.title")}</h1>
                     <p className="text-base-content/60 text-sm">{user.email}</p>
                     {cover && (
                         <figure className="flex items-center gap-4">
@@ -110,7 +110,7 @@ export default async function ProfilePage({ params }: { params: Promise<Params> 
                             <img
                                 src={cover.photoUrl}
                                 alt={cover.personName}
-                                className="size-24 rounded-box object-cover"
+                                className="rounded-box size-24 object-cover"
                             />
                             <figcaption className="flex min-w-0 flex-col text-sm">
                                 <span className="truncate font-medium">{cover.personName}</span>
@@ -125,20 +125,20 @@ export default async function ProfilePage({ params }: { params: Promise<Params> 
             </section>
 
             <section className="flex min-w-0 flex-col gap-4 lg:col-span-2">
-                <h2 className="font-semibold text-lg">{t("profile.sessionsTitle")}</h2>
+                <h2 className="text-lg font-semibold">{t("profile.sessionsTitle")}</h2>
                 <p className="text-base-content/60 text-sm">{t("profile.sessionsHint")}</p>
                 <SessionsList devices={devices} />
             </section>
 
             <section className="flex min-w-0 flex-col gap-6">
-                <h2 className="font-semibold text-lg">{t("profile.whoAmITitle")}</h2>
+                <h2 className="text-lg font-semibold">{t("profile.whoAmITitle")}</h2>
                 <p className="text-base-content/60 text-sm">{t("profile.whoAmIHint")}</p>
                 {sections.length === 0 ? (
                     <p className="text-base-content/60 text-sm">{t("home.noTrees")}</p>
                 ) : (
                     sections.map((section) => (
                         <div key={section.slug} className="flex flex-col gap-2">
-                            <span className="font-medium text-sm">{section.title}</span>
+                            <span className="text-sm font-medium">{section.title}</span>
                             <SelfPersonSelect
                                 slug={section.slug}
                                 options={section.options}
@@ -150,7 +150,7 @@ export default async function ProfilePage({ params }: { params: Promise<Params> 
             </section>
             {me?.role === "admin" && (
                 <section className="flex min-w-0 flex-col gap-4 lg:col-span-2">
-                    <h2 className="font-semibold text-lg">{t("profile.demo.title")}</h2>
+                    <h2 className="text-lg font-semibold">{t("profile.demo.title")}</h2>
                     <p className="text-base-content/60 text-sm">{t("profile.demo.hint")}</p>
                     <DemoDataButton />
                 </section>

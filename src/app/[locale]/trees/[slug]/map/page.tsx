@@ -77,7 +77,7 @@ export default async function MapPage({
                 <Link href={`/trees/${slug}/members`} className="text-primary text-sm">
                     {access.title}
                 </Link>
-                <h1 className="font-semibold font-serif text-3xl">{t("map.title")}</h1>
+                <h1 className="font-serif text-3xl font-semibold">{t("map.title")}</h1>
                 <p className="text-base-content/60 text-sm">{t("map.hint")}</p>
             </header>
 
@@ -121,7 +121,7 @@ export default async function MapPage({
                     {/* The markers are drawn on a canvas of tiles: without this list the places
                         exist only for the mouse. */}
                     <section className="flex flex-col gap-2" aria-labelledby="map-places">
-                        <h2 id="map-places" className="font-semibold text-lg">
+                        <h2 id="map-places" className="text-lg font-semibold">
                             {t("map.placesList")}
                         </h2>
                         <ul className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
@@ -133,7 +133,7 @@ export default async function MapPage({
 
                     {selected && (
                         <section className="flex flex-col gap-2">
-                            <h2 className="font-semibold text-lg">{t("map.route")}</h2>
+                            <h2 className="text-lg font-semibold">{t("map.route")}</h2>
                             {route.length === 0 ? (
                                 <p className="text-base-content/60 text-sm">{t("map.noJourney")}</p>
                             ) : (

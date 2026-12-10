@@ -72,13 +72,13 @@ export function ConfirmProvider({ children }: { children: React.ReactNode }) {
                     <div ref={boxRef} className="modal-box max-w-md">
                         <div className="flex items-start gap-3">
                             {state.danger && (
-                                <span className="grid size-10 shrink-0 place-items-center rounded-full bg-error/15 text-error">
+                                <span className="bg-error/15 text-error grid size-10 shrink-0 place-items-center rounded-full">
                                     <AlertTriangle className="size-5" />
                                 </span>
                             )}
                             <div className="flex flex-col gap-2">
                                 {state.title && (
-                                    <h2 className="font-semibold text-lg">{state.title}</h2>
+                                    <h2 className="text-lg font-semibold">{state.title}</h2>
                                 )}
                                 <p className="text-base-content/70 text-sm">{state.message}</p>
                             </div>

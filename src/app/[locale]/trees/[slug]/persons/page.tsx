@@ -55,7 +55,7 @@ export default async function PersonsPage({ params }: { params: Promise<Params> 
                 <Link href={`/trees/${slug}/members`} className="text-primary text-sm">
                     {access.title}
                 </Link>
-                <h1 className="font-semibold font-serif text-3xl">{t("person.many")}</h1>
+                <h1 className="font-serif text-3xl font-semibold">{t("person.many")}</h1>
                 <Link href={`/trees/${slug}/tree`} className="text-primary text-sm">
                     {t("tree.view.open")}
                 </Link>
@@ -73,7 +73,7 @@ export default async function PersonsPage({ params }: { params: Promise<Params> 
             </header>
 
             <section className="flex flex-col gap-3">
-                <h2 className="font-medium text-base-content/70 text-sm">{t("birthdays.title")}</h2>
+                <h2 className="text-base-content/70 text-sm font-medium">{t("birthdays.title")}</h2>
                 {birthdays.length === 0 ? (
                     <p className="text-base-content/60 text-sm">{t("birthdays.none")}</p>
                 ) : (
@@ -106,15 +106,15 @@ export default async function PersonsPage({ params }: { params: Promise<Params> 
                 {cards.length === 0 ? (
                     <p className="text-base-content/60 text-sm">{t("common.empty")}</p>
                 ) : (
-                    <ul className="flex flex-col divide-y divide-base-300 rounded-box border border-base-300 bg-base-100">
+                    <ul className="divide-base-300 rounded-box border-base-300 bg-base-100 flex flex-col divide-y border">
                         {cards.map((card) => (
                             <li key={card.personId}>
                                 <Link
                                     href={`/trees/${slug}/persons/${card.personId}`}
-                                    className="flex items-center justify-between gap-3 px-4 py-3 hover:bg-base-200"
+                                    className="hover:bg-base-200 flex items-center justify-between gap-3 px-4 py-3"
                                 >
                                     <span className="flex min-w-0 flex-col">
-                                        <span className="font-medium text-sm">
+                                        <span className="text-sm font-medium">
                                             {card.fullName || t("common.unknown")}
                                         </span>
                                         {card.birthDate && card.birthPrecision === "day" && (
@@ -127,7 +127,7 @@ export default async function PersonsPage({ params }: { params: Promise<Params> 
                                             </span>
                                         )}
                                     </span>
-                                    <span className="flex items-center gap-2 text-base-content/60 text-xs">
+                                    <span className="text-base-content/60 flex items-center gap-2 text-xs">
                                         {card.birthYear && card.deathYear
                                             ? t("date.lifespan", {
                                                   birth: card.birthYear,
@@ -158,7 +158,7 @@ export default async function PersonsPage({ params }: { params: Promise<Params> 
             {canEdit && (
                 <section className="card card-border bg-base-100">
                     <div className="card-body gap-5">
-                        <h2 className="font-semibold text-lg">{t("person.add")}</h2>
+                        <h2 className="text-lg font-semibold">{t("person.add")}</h2>
                         <PersonForm
                             slug={slug}
                             initial={{

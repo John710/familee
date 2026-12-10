@@ -135,7 +135,7 @@ export function PersonLibraryPanel({
                 {editingNote && (
                     <form
                         onSubmit={(event) => onSaveNote(event, editingNote.id)}
-                        className="card card-border grid gap-3 bg-base-100 p-4"
+                        className="card card-border bg-base-100 grid gap-3 p-4"
                     >
                         <label className="flex flex-col gap-1">
                             <span className="text-xs">{t("library.noteTitle")}</span>
@@ -212,7 +212,7 @@ export function PersonLibraryPanel({
                                     </div>
                                 )}
                             </div>
-                            <p className="whitespace-pre-line text-sm">{note.body}</p>
+                            <p className="text-sm whitespace-pre-line">{note.body}</p>
                         </div>
                     </article>
                 ))}
@@ -241,7 +241,7 @@ export function PersonLibraryPanel({
                 {addingCitation && (
                     <form
                         onSubmit={onSaveCitation}
-                        className="card card-border grid gap-3 bg-base-100 p-4"
+                        className="card card-border bg-base-100 grid gap-3 p-4"
                     >
                         <label className="flex flex-col gap-1">
                             <span className="text-xs">{t("library.chooseSource")}</span>
@@ -285,19 +285,19 @@ export function PersonLibraryPanel({
                 )}
 
                 {citations.length > 0 && (
-                    <ul className="flex flex-col divide-y divide-base-300 rounded-box border border-base-300 bg-base-100">
+                    <ul className="divide-base-300 rounded-box border-base-300 bg-base-100 flex flex-col divide-y border">
                         {citations.map((citation) => (
                             <li
                                 key={citation.id}
                                 className="flex items-start justify-between gap-3 px-4 py-3"
                             >
                                 <div className="flex min-w-0 flex-col gap-0.5">
-                                    <span className="font-medium text-sm">
+                                    <span className="text-sm font-medium">
                                         {citation.sourceTitle}
                                         {citation.page ? ` · ${citation.page}` : ""}
                                     </span>
                                     {citation.textExcerpt && (
-                                        <span className="whitespace-pre-line text-base-content/70 text-xs">
+                                        <span className="text-base-content/70 text-xs whitespace-pre-line">
                                             {citation.textExcerpt}
                                         </span>
                                     )}

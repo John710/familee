@@ -119,7 +119,7 @@ export function TreeExport({ svg, width, height, title }: Props) {
                 alt={title}
                 width={width}
                 height={height}
-                className="tree-export-sheet mx-auto h-auto max-w-full rounded-box border border-base-300 bg-white p-2"
+                className="tree-export-sheet rounded-box border-base-300 mx-auto h-auto max-w-full border bg-white p-2"
             />
         </div>
     );

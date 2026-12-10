@@ -75,13 +75,13 @@ export function ProfileForm({ name, username }: { name: string; username: string
     return (
         <div className="flex flex-col gap-8">
             <form onSubmit={onProfile} className="flex flex-col gap-4">
-                <h2 className="font-semibold text-lg">{t("profile.details")}</h2>
+                <h2 className="text-lg font-semibold">{t("profile.details")}</h2>
                 <label className="flex flex-col gap-1.5">
-                    <span className="font-medium text-sm">{t("auth.name")}</span>
+                    <span className="text-sm font-medium">{t("auth.name")}</span>
                     <input name="name" defaultValue={name} required className="input w-full" />
                 </label>
                 <label className="flex flex-col gap-1.5">
-                    <span className="font-medium text-sm">{t("profile.username")}</span>
+                    <span className="text-sm font-medium">{t("profile.username")}</span>
                     <input
                         name="username"
                         defaultValue={username}
@@ -98,9 +98,9 @@ export function ProfileForm({ name, username }: { name: string; username: string
             </form>
 
             <form onSubmit={onPassword} className="flex flex-col gap-4">
-                <h2 className="font-semibold text-lg">{t("profile.password")}</h2>
+                <h2 className="text-lg font-semibold">{t("profile.password")}</h2>
                 <label className="flex flex-col gap-1.5">
-                    <span className="font-medium text-sm">{t("profile.currentPassword")}</span>
+                    <span className="text-sm font-medium">{t("profile.currentPassword")}</span>
                     <input
                         name="currentPassword"
                         type="password"
@@ -110,7 +110,7 @@ export function ProfileForm({ name, username }: { name: string; username: string
                     />
                 </label>
                 <label className="flex flex-col gap-1.5">
-                    <span className="font-medium text-sm">{t("auth.newPassword")}</span>
+                    <span className="text-sm font-medium">{t("auth.newPassword")}</span>
                     <input
                         name="newPassword"
                         type="password"
@@ -121,7 +121,7 @@ export function ProfileForm({ name, username }: { name: string; username: string
                     />
                 </label>
                 <label className="flex flex-col gap-1.5">
-                    <span className="font-medium text-sm">{t("auth.passwordConfirm")}</span>
+                    <span className="text-sm font-medium">{t("auth.passwordConfirm")}</span>
                     <input
                         name="newPasswordRepeat"
                         type="password"
@@ -137,7 +137,7 @@ export function ProfileForm({ name, username }: { name: string; username: string
             </form>
 
             {message && (
-                <p role="status" className="flex items-center gap-1 text-sm text-success">
+                <p role="status" className="text-success flex items-center gap-1 text-sm">
                     <Check className="size-4" />
                     {message}
                 </p>

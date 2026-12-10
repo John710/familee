@@ -20,7 +20,7 @@ export function TreeLogo({
 
     return (
         <span
-            className={`${box} flex shrink-0 items-center justify-center overflow-hidden rounded-box bg-base-200`}
+            className={`${box} rounded-box bg-base-200 flex shrink-0 items-center justify-center overflow-hidden`}
         >
             {logoData ? (
                 // biome-ignore lint/performance/noImgElement: the logo is a data URL from the database, which the image optimizer cannot read

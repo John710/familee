@@ -49,13 +49,13 @@ export function SignInForm({ next }: { next: string }) {
     }
 
     return (
-        <form onSubmit={onSubmit} className="card card-border w-full max-w-sm bg-base-100">
+        <form onSubmit={onSubmit} className="card card-border bg-base-100 w-full max-w-sm">
             <div className="card-body gap-4">
-                <h1 className="font-semibold font-serif text-2xl">{t("auth.signInTitle")}</h1>
+                <h1 className="font-serif text-2xl font-semibold">{t("auth.signInTitle")}</h1>
                 <p className="text-base-content/70 text-sm">{t("auth.signInSubtitle")}</p>
 
                 <label className="flex flex-col gap-1.5">
-                    <span className="font-medium text-sm">{t("auth.emailOrUsername")}</span>
+                    <span className="text-sm font-medium">{t("auth.emailOrUsername")}</span>
                     <input
                         name="email"
                         type="text"
@@ -66,7 +66,7 @@ export function SignInForm({ next }: { next: string }) {
                 </label>
 
                 <label className="flex flex-col gap-1.5">
-                    <span className="font-medium text-sm">{t("auth.password")}</span>
+                    <span className="text-sm font-medium">{t("auth.password")}</span>
                     <input
                         name="password"
                         type="password"

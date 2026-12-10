@@ -82,7 +82,7 @@ export function GalleryGrid({
                 {photos.map((photo, index) => (
                     <li
                         key={photo.mediaId}
-                        className="card card-border overflow-hidden bg-base-100"
+                        className="card card-border bg-base-100 overflow-hidden"
                     >
                         <button
                             type="button"
@@ -95,7 +95,7 @@ export function GalleryGrid({
                                           : t("media.one")))
                                     : (photo.name ?? t("media.file"))
                             }
-                            className="block aspect-square w-full overflow-hidden bg-base-200"
+                            className="bg-base-200 block aspect-square w-full overflow-hidden"
                         >
                             {photo.kind === "photo" ? (
                                 /* biome-ignore lint/performance/noImgElement: the picture is served by our own route, already sized as a thumbnail */
@@ -106,9 +106,9 @@ export function GalleryGrid({
                                     className="size-full object-cover"
                                 />
                             ) : (
-                                <span className="flex size-full flex-col items-center justify-center gap-2 p-3 text-base-content/60">
+                                <span className="text-base-content/60 flex size-full flex-col items-center justify-center gap-2 p-3">
                                     <MediaIcon kind={photo.kind} className="size-10" />
-                                    <span className="line-clamp-2 break-all text-center">
+                                    <span className="line-clamp-2 text-center break-all">
                                         {photo.name ?? t("media.file")}
                                     </span>
                                 </span>
@@ -126,7 +126,7 @@ export function GalleryGrid({
                                 </span>
                             ))}
                             {photo.tagged.length > 0 && (
-                                <span className="truncate text-base-content/50">
+                                <span className="text-base-content/50 truncate">
                                     {t("media.taggedIn")}: {photo.tagged.join(", ")}
                                 </span>
                             )}
@@ -150,7 +150,7 @@ export function GalleryGrid({
                             {photo.events.map((event) => (
                                 <span
                                     key={`${event.type}:${event.value ?? ""}`}
-                                    className="truncate text-base-content/70"
+                                    className="text-base-content/70 truncate"
                                 >
                                     {t(`events.${event.type}` as "events.birth")}
                                     {event.value ? ` · ${event.value}` : ""}
@@ -159,7 +159,7 @@ export function GalleryGrid({
                             {canEdit && photo.deletable && (
                                 <button
                                     type="button"
-                                    className="btn btn-ghost btn-xs mt-1 w-fit text-error"
+                                    className="btn btn-ghost btn-xs text-error mt-1 w-fit"
                                     disabled={busy}
                                     onClick={() => setDeleting(photo.mediaId)}
                                 >

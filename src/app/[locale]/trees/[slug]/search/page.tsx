@@ -54,12 +54,12 @@ export default async function SearchPage({
                 <Link href={`/trees/${slug}/members`} className="text-primary text-sm">
                     {access.title}
                 </Link>
-                <h1 className="font-semibold font-serif text-3xl">{t("search.title")}</h1>
+                <h1 className="font-serif text-3xl font-semibold">{t("search.title")}</h1>
             </header>
 
             <form method="get" className="flex max-w-xl items-center gap-2">
                 <div className="input flex w-full items-center gap-2">
-                    <Search className="size-4 text-base-content/60" aria-hidden="true" />
+                    <Search className="text-base-content/60 size-4" aria-hidden="true" />
                     <input
                         type="search"
                         name="q"
@@ -87,17 +87,17 @@ export default async function SearchPage({
                 if (group.length === 0) return null;
                 return (
                     <section key={kind} className="flex flex-col gap-2">
-                        <h2 className="font-medium text-base-content/70 text-sm">
+                        <h2 className="text-base-content/70 text-sm font-medium">
                             {t(`search.kinds.${kind}` as "search.kinds.person")}
                         </h2>
-                        <ul className="flex flex-col divide-y divide-base-300 rounded-box border border-base-300 bg-base-100">
+                        <ul className="divide-base-300 rounded-box border-base-300 bg-base-100 flex flex-col divide-y border">
                             {group.map((hit) => (
                                 <li key={`${hit.kind}-${hit.id}`}>
                                     <Link
                                         href={searchHitHref(slug, hit)}
-                                        className="flex flex-col gap-0.5 px-4 py-3 hover:bg-base-200"
+                                        className="hover:bg-base-200 flex flex-col gap-0.5 px-4 py-3"
                                     >
-                                        <span className="font-medium text-sm">
+                                        <span className="text-sm font-medium">
                                             {hit.kind === "event"
                                                 ? t(`events.${hit.title}` as "events.birth")
                                                 : hit.title ||
@@ -109,7 +109,7 @@ export default async function SearchPage({
                                                 : ""}
                                         </span>
                                         {hit.kind !== "event" && hit.detail && (
-                                            <span className="truncate text-base-content/60 text-xs">
+                                            <span className="text-base-content/60 truncate text-xs">
                                                 {detailOf(hit)}
                                             </span>
                                         )}

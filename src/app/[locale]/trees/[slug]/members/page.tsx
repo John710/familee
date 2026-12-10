@@ -117,7 +117,7 @@ export default async function MembersPage({ params }: { params: Promise<Params> 
             <header className="flex flex-col gap-4">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                     <div className="flex flex-col gap-1">
-                        <h1 className="font-semibold font-serif text-3xl">{access.title}</h1>
+                        <h1 className="font-serif text-3xl font-semibold">{access.title}</h1>
                         {atLeast(access.role, "admin") ? (
                             <TreeLogoForm
                                 slug={slug}
@@ -209,7 +209,7 @@ export default async function MembersPage({ params }: { params: Promise<Params> 
             </header>
 
             <section className="flex flex-col gap-3">
-                <h2 className="font-semibold text-base-content/70 text-sm uppercase tracking-wide">
+                <h2 className="text-base-content/70 text-sm font-semibold tracking-wide uppercase">
                     {t("birthdays.title")}
                 </h2>
                 {birthdays.length === 0 ? (
@@ -220,11 +220,11 @@ export default async function MembersPage({ params }: { params: Promise<Params> 
                             <li key={entry.personId}>
                                 <Link
                                     href={`/trees/${slug}/persons/${entry.personId}`}
-                                    className="card card-border flex flex-row items-center gap-3 bg-base-100 p-3 transition-colors hover:border-primary"
+                                    className="card card-border bg-base-100 hover:border-primary flex flex-row items-center gap-3 p-3 transition-colors"
                                 >
                                     <PersonThumb name={entry.name} photoUrl={entry.photoUrl} />
                                     <span className="flex min-w-0 flex-col gap-0.5">
-                                        <span className="font-medium text-sm">
+                                        <span className="text-sm font-medium">
                                             {entry.name || t("common.unknown")}
                                         </span>
                                         <span className="text-base-content/60 text-xs">
@@ -245,18 +245,18 @@ export default async function MembersPage({ params }: { params: Promise<Params> 
             </section>
 
             <section className="flex flex-col gap-3">
-                <h2 className="font-semibold text-lg">{t("members.members")}</h2>
-                <ul className="flex flex-col divide-y divide-base-300 rounded-box border border-base-300 bg-base-100">
+                <h2 className="text-lg font-semibold">{t("members.members")}</h2>
+                <ul className="divide-base-300 rounded-box border-base-300 bg-base-100 flex flex-col divide-y border">
                     {members.map((member) => (
                         <li
                             key={member.userId}
                             className="flex items-center justify-between gap-3 px-4 py-3"
                         >
                             <div className="flex min-w-0 flex-col">
-                                <span className="truncate font-medium text-sm">
+                                <span className="truncate text-sm font-medium">
                                     {member.name || member.email}
                                 </span>
-                                <span className="truncate text-base-content/60 text-xs">
+                                <span className="text-base-content/60 truncate text-xs">
                                     {member.email}
                                 </span>
                             </div>
@@ -291,7 +291,7 @@ export default async function MembersPage({ params }: { params: Promise<Params> 
             {access.role === "owner" && (
                 <section className="card card-border border-error/40 bg-base-100">
                     <div className="card-body gap-4">
-                        <h2 className="font-semibold text-error text-lg">
+                        <h2 className="text-error text-lg font-semibold">
                             {t("tree.delete.title")}
                         </h2>
                         <DeleteTreeForm

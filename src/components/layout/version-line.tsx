@@ -75,7 +75,7 @@ export function VersionLine() {
                         href={LATEST_RELEASE_URL}
                         target="_blank"
                         rel="noreferrer"
-                        className="link link-hover font-medium text-warning"
+                        className="link link-hover text-warning font-medium"
                         title={t("githubTitle")}
                     >
                         {t("updateAvailable", { version: latest })}

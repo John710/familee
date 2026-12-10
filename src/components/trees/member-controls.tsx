@@ -91,7 +91,7 @@ export function MemberControls({
                 onCancel={() => setAskingRemoval(false)}
             />
             {error && (
-                <p role="alert" className="w-full text-end text-error text-xs">
+                <p role="alert" className="text-error w-full text-end text-xs">
                     {error}
                 </p>
             )}

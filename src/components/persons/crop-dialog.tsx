@@ -157,7 +157,7 @@ export function CropDialog({
                 className="modal-box flex max-h-[92dvh] max-w-4xl flex-col gap-5 overflow-y-auto"
             >
                 <div className="flex flex-col gap-1">
-                    <h2 id="crop-title" className="font-semibold text-lg">
+                    <h2 id="crop-title" className="text-lg font-semibold">
                         {t("media.cropTitle")}
                     </h2>
                     <p className="text-base-content/60 text-sm">{t("media.cropHint")}</p>
@@ -165,7 +165,7 @@ export function CropDialog({
 
                 <div className="grid gap-6 md:grid-cols-[1fr_auto]">
                     <div className="flex flex-col gap-4">
-                        <div className="flex justify-center rounded-box bg-base-200 p-2">
+                        <div className="rounded-box bg-base-200 flex justify-center p-2">
                             <div ref={pictureRef} className="relative inline-block select-none">
                                 {/* biome-ignore lint/performance/noImgElement: the picture is served by our own route, already sized for viewing */}
                                 <img
@@ -192,7 +192,7 @@ export function CropDialog({
                                     onPointerMove={onPointerMove}
                                     onPointerUp={endDrag}
                                     onPointerCancel={endDrag}
-                                    className="absolute cursor-move border-2 border-white focus-visible:outline-3 focus-visible:outline-warning focus-visible:outline-offset-2"
+                                    className="focus-visible:outline-warning absolute cursor-move border-2 border-white focus-visible:outline-3 focus-visible:outline-offset-2"
                                     style={{
                                         left: `${rect.x * 100}%`,
                                         top: `${rect.y * 100}%`,
@@ -250,7 +250,7 @@ export function CropDialog({
                     </p>
                 )}
 
-                <div className="modal-action sticky bottom-0 mt-0 bg-base-100 pt-3">
+                <div className="modal-action bg-base-100 sticky bottom-0 mt-0 pt-3">
                     {saved ? (
                         <button type="button" className="btn btn-primary" onClick={onClose}>
                             {t("common.close")}

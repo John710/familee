@@ -75,14 +75,14 @@ export function TrashList({
                     {error}
                 </p>
             )}
-            <ul className="flex flex-col divide-y divide-base-300 rounded-box border border-base-300 bg-base-100">
+            <ul className="divide-base-300 rounded-box border-base-300 bg-base-100 flex flex-col divide-y border">
                 {rows.map((row) => (
                     <li
                         key={row.personId}
                         className="flex flex-wrap items-center justify-between gap-3 px-4 py-3"
                     >
                         <span className="flex min-w-0 flex-col">
-                            <span className="font-medium text-sm">
+                            <span className="text-sm font-medium">
                                 {row.name || t("common.unknown")}
                             </span>
                             <span className="text-base-content/60 text-xs">

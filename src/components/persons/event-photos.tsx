@@ -110,7 +110,7 @@ export function EventPhotos({
                                         ? (photo.caption ?? photo.date ?? t("media.one"))
                                         : (photo.name ?? t("media.file"))
                                 }
-                                className="block size-14 overflow-hidden rounded-box border border-base-300 bg-base-200"
+                                className="rounded-box border-base-300 bg-base-200 block size-14 overflow-hidden border"
                             >
                                 {photo.kind === "photo" ? (
                                     /* biome-ignore lint/performance/noImgElement: the picture is served by our own route, already sized as a thumbnail */
@@ -121,7 +121,7 @@ export function EventPhotos({
                                         className="size-full object-cover"
                                     />
                                 ) : (
-                                    <span className="flex size-full items-center justify-center text-base-content/60">
+                                    <span className="text-base-content/60 flex size-full items-center justify-center">
                                         <MediaIcon kind={photo.kind} className="size-5" />
                                     </span>
                                 )}
@@ -129,7 +129,7 @@ export function EventPhotos({
                             {canEdit && (
                                 <button
                                     type="button"
-                                    className="btn btn-circle btn-xs absolute -top-1.5 -right-1.5 bg-base-100 text-error"
+                                    className="btn btn-circle btn-xs bg-base-100 text-error absolute -top-1.5 -right-1.5"
                                     aria-label={t("media.remove")}
                                     disabled={busy}
                                     onClick={() => setRemoving(photo.mediaId)}

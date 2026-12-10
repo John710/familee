@@ -78,7 +78,7 @@ export default async function TreeExportPage({ params }: { params: Promise<Param
                 <Link href={`/trees/${slug}/tree`} className="text-primary text-sm">
                     {t("tree.export.back")}
                 </Link>
-                <h1 className="font-semibold font-serif text-3xl">{t("tree.export.title")}</h1>
+                <h1 className="font-serif text-3xl font-semibold">{t("tree.export.title")}</h1>
                 <p className="text-base-content/60 text-sm">{t("tree.export.hint")}</p>
             </header>
 

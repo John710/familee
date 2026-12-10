@@ -48,7 +48,7 @@ function NonPhoto({
     if (kind === "video") {
         return (
             // biome-ignore lint/a11y/useMediaCaption: a family film carries no captions
-            <video controls src={src} className="max-h-[80dvh] max-w-[92vw] rounded-box bg-black" />
+            <video controls src={src} className="rounded-box max-h-[80dvh] max-w-[92vw] bg-black" />
         );
     }
     if (mimeType === "application/pdf") {
@@ -56,12 +56,12 @@ function NonPhoto({
             <iframe
                 title={name ?? t("media.file")}
                 src={src}
-                className="h-[80dvh] w-[92vw] rounded-box bg-white"
+                className="rounded-box h-[80dvh] w-[92vw] bg-white"
             />
         );
     }
     return (
-        <div className="flex flex-col items-center gap-3 rounded-box bg-white/10 px-10 py-12 text-white">
+        <div className="rounded-box flex flex-col items-center gap-3 bg-white/10 px-10 py-12 text-white">
             <MediaIcon kind={kind} className="size-16 text-white/70" />
             <p className="max-w-[70vw] truncate text-sm">{name ?? t("media.file")}</p>
             <a href={src} target="_blank" rel="noopener noreferrer" className="link">
@@ -168,7 +168,7 @@ export function Lightbox({
                         key={current.mediaId}
                         src={photoUrl(slug, current.mediaId, "medium")}
                         alt={current.caption ?? t("media.one")}
-                        className="max-h-[80dvh] max-w-[92vw] rounded-box object-contain"
+                        className="rounded-box max-h-[80dvh] max-w-[92vw] object-contain"
                     />
                 ) : (
                     <NonPhoto
@@ -195,7 +195,7 @@ export function Lightbox({
                         <p className="max-w-[80dvh] text-center text-white/80">{current.caption}</p>
                     )}
                     {(current.tagged?.length ?? 0) > 0 && (
-                        <p className="text-white/60 text-xs">{current.tagged?.join(", ")}</p>
+                        <p className="text-xs text-white/60">{current.tagged?.join(", ")}</p>
                     )}
                 </div>
             </div>

@@ -93,7 +93,7 @@ export function EventCitations({
                                     {citation.page ? ` · ${citation.page}` : ""}
                                 </span>
                                 {citation.textExcerpt && (
-                                    <span className="whitespace-pre-line text-base-content/70 italic">
+                                    <span className="text-base-content/70 whitespace-pre-line italic">
                                         {citation.textExcerpt}
                                     </span>
                                 )}

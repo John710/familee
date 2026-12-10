@@ -93,7 +93,7 @@ export function DuplicateList({ slug, groups }: { slug: string; groups: Duplicat
                 </p>
             )}
             {note && (
-                <p role="status" className="text-sm text-success">
+                <p role="status" className="text-success text-sm">
                     {note}
                 </p>
             )}
@@ -111,7 +111,7 @@ export function DuplicateList({ slug, groups }: { slug: string; groups: Duplicat
                                 </span>
                             </div>
 
-                            <ul className="flex flex-col divide-y divide-base-300">
+                            <ul className="divide-base-300 flex flex-col divide-y">
                                 {group.persons.map((person) => (
                                     <li
                                         key={person.personId}

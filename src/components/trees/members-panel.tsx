@@ -80,19 +80,19 @@ export function MembersPanel({
         <div className="flex flex-col gap-6">
             <form onSubmit={onInvite} className="card card-border bg-base-100">
                 <div className="card-body gap-4">
-                    <h2 className="flex items-center gap-2 font-semibold text-lg">
-                        <UserPlus className="size-5 text-primary" />
+                    <h2 className="flex items-center gap-2 text-lg font-semibold">
+                        <UserPlus className="text-primary size-5" />
                         {t("members.add")}
                     </h2>
 
                     <div className="grid gap-3 sm:grid-cols-[1fr_12rem_auto] sm:items-end">
                         <label className="flex flex-col gap-1.5">
-                            <span className="font-medium text-sm">{t("members.inviteEmail")}</span>
+                            <span className="text-sm font-medium">{t("members.inviteEmail")}</span>
                             <input name="email" type="email" required className="input w-full" />
                         </label>
 
                         <label className="flex flex-col gap-1.5">
-                            <span className="font-medium text-sm">{t("members.inviteRole")}</span>
+                            <span className="text-sm font-medium">{t("members.inviteRole")}</span>
                             <select name="role" defaultValue="viewer" className="select w-full">
                                 {INVITABLE_ROLES.map((role: InvitableRole) => (
                                     <option key={role} value={role}>
@@ -115,7 +115,7 @@ export function MembersPanel({
 
                     {link && (
                         <div className="alert alert-success flex-col items-start gap-2">
-                            <p className="font-medium text-sm">{t("members.inviteLinkTitle")}</p>
+                            <p className="text-sm font-medium">{t("members.inviteLinkTitle")}</p>
                             <p className="text-xs">{t("members.inviteLinkHint")}</p>
                             <div className="flex w-full items-center gap-2">
                                 <code className="input w-full overflow-x-auto font-mono text-xs">
@@ -136,19 +136,19 @@ export function MembersPanel({
             </form>
 
             <section className="flex flex-col gap-3">
-                <h2 className="font-semibold text-lg">{t("members.pending")}</h2>
+                <h2 className="text-lg font-semibold">{t("members.pending")}</h2>
 
                 {invitations.length === 0 ? (
                     <p className="text-base-content/60 text-sm">{t("members.noPending")}</p>
                 ) : (
-                    <ul className="flex flex-col divide-y divide-base-300 rounded-box border border-base-300 bg-base-100">
+                    <ul className="divide-base-300 rounded-box border-base-300 bg-base-100 flex flex-col divide-y border">
                         {invitations.map((invitation) => (
                             <li
                                 key={invitation.id}
                                 className="flex items-center justify-between gap-3 px-4 py-3"
                             >
                                 <div className="flex min-w-0 flex-col">
-                                    <span className="truncate font-medium text-sm">
+                                    <span className="truncate text-sm font-medium">
                                         {invitation.email}
                                     </span>
                                     <span className="text-base-content/60 text-xs">
