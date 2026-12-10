@@ -1,10 +1,10 @@
 /**
  * Familee - the top bar
  *
- * The name of the archive on the left - the only navigation: every page is reached from the home
- * list or the palette. On the right, the search that opens the palette, the birthdays, the profile
- * (its menu holds the profile page, the language and the sign-out), then the theme switcher. A
- * visitor who is not signed in sees the sign-in link instead.
+ * The name of the archive on the left, with the list of the trees beside it once the window is wide
+ * enough for both. On the right, the search that opens the palette, the birthdays, the profile (its
+ * menu holds the profile page, the language and the sign-out), then the theme switcher. A visitor
+ * who is not signed in sees the sign-in link instead.
  */
 
 import { TreeDeciduous } from "lucide-react";
@@ -32,6 +32,15 @@ export async function SiteHeader() {
                     <TreeDeciduous className="text-primary size-5 shrink-0 transition-transform group-hover:-rotate-6" />
                     <span className="truncate">{t("app.title")}</span>
                 </Link>
+
+                {user && (
+                    // The list of the trees, beside the name once the window is wide enough for both.
+                    <nav className="ml-2 hidden items-center gap-1 sm:flex">
+                        <Link href="/trees" className="btn btn-ghost btn-sm">
+                            {t("tree.many")}
+                        </Link>
+                    </nav>
+                )}
 
                 <div className="ml-auto flex shrink-0 items-center gap-1">
                     {user && <CommandPaletteButton />}
