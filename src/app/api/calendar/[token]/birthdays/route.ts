@@ -49,7 +49,8 @@ export async function GET(request: Request, { params }: { params: Promise<{ toke
     const days = clampDays(new URL(request.url).searchParams.get("days"));
     const cards = await listPersonCards(tree.id);
     const items = upcomingBirthdays(
-        cards.map((card) => birthdayInput(card, tree.slug)),
+        // The caller has no session: the pictures are addressed through the same token as the feed.
+        cards.map((card) => birthdayInput(card, tree.slug, `/api/calendar/${token}/media`)),
         todayIn(),
         days,
     ).map((entry) => ({

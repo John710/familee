@@ -49,8 +49,12 @@ export async function GET(request: Request) {
 
     const days = clampDays(new URL(request.url).searchParams.get("days"));
     const origin = publicOrigin(request);
-    // The whole window goes out: the caller decides how many of the lines to show.
-    const entries = await birthdaysForUser(user.id, days, Number.MAX_SAFE_INTEGER);
+    // The whole window goes out: the caller decides how many of the lines to show. The pictures are
+    // addressed through the tree's calendar token, because the caller's browser has no session and
+    // only the caller, who holds this app's key, is meant to follow the links.
+    const entries = await birthdaysForUser(user.id, days, Number.MAX_SAFE_INTEGER, (tree) => {
+        return `/api/calendar/${tree.calendarToken}/media`;
+    });
 
     const items = entries.map((entry) => ({
         id: entry.personId,

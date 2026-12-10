@@ -23,9 +23,11 @@ type Card = Awaited<ReturnType<typeof listPersonCards>>[number];
 
 /**
  * One card as the birthday lists read it. The picture is the small variant of the portrait, the
- * same route the tree cards use, so the access check of that route applies here too.
+ * same route the tree cards use, so the access check of that route applies here too. A caller
+ * without a session (see lib/api-keys.ts) passes `mediaBase` to point at the calendar-token route
+ * instead, which the person's API key or the tree's calendar token opens.
  */
-export function birthdayInput(card: Card, slug: string) {
+export function birthdayInput(card: Card, slug: string, mediaBase = `/api/trees/${slug}/media`) {
     return {
         personId: card.personId,
         name: card.fullName ?? "",
@@ -33,9 +35,7 @@ export function birthdayInput(card: Card, slug: string) {
         birthPrecision: card.birthPrecision,
         birthQualifier: card.birthQualifier,
         isLiving: card.isLiving,
-        photoUrl: card.portraitMediaId
-            ? `/api/trees/${slug}/media/${card.portraitMediaId}/thumb`
-            : null,
+        photoUrl: card.portraitMediaId ? `${mediaBase}/${card.portraitMediaId}/thumb` : null,
     };
 }
 
@@ -43,12 +43,19 @@ export async function birthdaysForUser(
     userId: string,
     withinDays = BIRTHDAY_DAYS,
     limit = 20,
+    /**
+     * How a caller without a session reaches a picture. Given a tree, it returns the address prefix
+     * of the media route (for example `/api/calendar/<token>/media`); without it, the session route
+     * is used.
+     */
+    mediaBaseFor?: (tree: { slug: string; calendarToken: string }) => string,
 ): Promise<UserBirthday[]> {
     const memberships = await db
         .select({
             treeId: schema.trees.id,
             slug: schema.trees.slug,
             title: schema.trees.title,
+            calendarToken: schema.trees.calendarToken,
         })
         .from(schema.treeMembers)
         .innerJoin(schema.trees, eq(schema.trees.id, schema.treeMembers.treeId))
@@ -58,8 +65,12 @@ export async function birthdaysForUser(
     const all: UserBirthday[] = [];
     for (const tree of memberships) {
         const cards = await listPersonCards(tree.treeId);
+        const mediaBase = mediaBaseFor?.({
+            slug: tree.slug,
+            calendarToken: tree.calendarToken,
+        });
         const entries = upcomingBirthdays(
-            cards.map((card) => birthdayInput(card, tree.slug)),
+            cards.map((card) => birthdayInput(card, tree.slug, mediaBase)),
             today,
             withinDays,
         );
