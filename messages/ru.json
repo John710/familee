@@ -8,6 +8,10 @@
         "githubTitle": "Открыть проект на GitHub",
         "skipToContent": "Перейти к содержимому"
     },
+    "github": {
+        "star": "Поставить звезду на GitHub",
+        "issue": "Сообщить о проблеме"
+    },
     "common": {
         "save": "Сохранить",
         "saving": "Сохранение…",

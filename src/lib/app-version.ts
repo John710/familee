@@ -15,6 +15,9 @@ export const REPOSITORY = "John710/familee";
 
 export const REPOSITORY_URL = `https://github.com/${REPOSITORY}`;
 
+/** Where a reader reports a problem; the profile menu links to it. */
+export const ISSUES_URL = `${REPOSITORY_URL}/issues`;
+
 /** The page of the newest release, which GitHub keeps at this address. */
 export const LATEST_RELEASE_URL = `${REPOSITORY_URL}/releases/latest`;
 

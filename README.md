@@ -62,6 +62,8 @@ The interface is in English by default and in Russian at `/ru`.
 - **Birthdays.** The birthdays of the next two weeks from all your trees: in the bell in the top bar,
   on the home page, on the tree page, and on the members and people pages. Only living people are
   counted, only those whose birth day is known exactly, and nobody older than 110.
+- **The project links.** The profile menu — the profile, the language and the sign-out — carries
+  "Star on GitHub" and "Report an issue": the repository and its issue list open in a new tab.
 - **GEDCOM.** You can import a GEDCOM file of up to 25 MB; the program reads its version from the
   header (5.5, 5.5.1 or 7.0). You see a preview first and confirm before anything is written. A
   person of the file is joined to a person already in the tree only when the surname, the given name

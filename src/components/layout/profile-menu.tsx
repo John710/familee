@@ -8,7 +8,7 @@
  * current code and opens on click), so a list of many languages does not unfold at once.
  */
 
-import { Check, ChevronDown, Languages, UserRound } from "lucide-react";
+import { Check, ChevronDown, CircleAlert, Languages, Star, UserRound } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useState, useTransition } from "react";
 
@@ -17,6 +17,7 @@ import { Tooltip } from "@/components/ui/tooltip";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import { rememberLocale } from "@/i18n/remember-locale";
 import { locales } from "@/i18n/routing";
+import { ISSUES_URL, REPOSITORY_URL } from "@/lib/app-version";
 import { useDismissable } from "@/lib/use-dismissable";
 import { cn } from "@/lib/utils";
 
@@ -83,6 +84,31 @@ export function ProfileMenu({
                                 />
                                 {t("profile.title")}
                             </Link>
+                        </li>
+                        <li>
+                            <a
+                                href={REPOSITORY_URL}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="rounded-field hover:bg-base-200 flex items-center gap-3 px-3 py-2 text-sm transition-colors"
+                            >
+                                <Star className="text-base-content/60 size-4" aria-hidden="true" />
+                                {t("github.star")}
+                            </a>
+                        </li>
+                        <li>
+                            <a
+                                href={ISSUES_URL}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="rounded-field hover:bg-base-200 flex items-center gap-3 px-3 py-2 text-sm transition-colors"
+                            >
+                                <CircleAlert
+                                    className="text-base-content/60 size-4"
+                                    aria-hidden="true"
+                                />
+                                {t("github.issue")}
+                            </a>
                         </li>
                         <li className="border-base-300 mt-1 border-t pt-1">
                             <button

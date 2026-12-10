@@ -7,7 +7,14 @@
     },
     "files": {
         "ignoreUnknown": true,
-        "includes": ["**", "!**/.next", "!**/node_modules", "!**/next-env.d.ts", "!**/data"]
+        "includes": [
+            "**",
+            "!**/.next",
+            "!**/node_modules",
+            "!**/next-env.d.ts",
+            "!**/data",
+            "!**/.dashboard"
+        ]
     },
     "formatter": {
         "enabled": true,

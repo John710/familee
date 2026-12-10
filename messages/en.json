@@ -8,6 +8,10 @@
         "githubTitle": "Open the project on GitHub",
         "skipToContent": "Skip to the content"
     },
+    "github": {
+        "star": "Star on GitHub",
+        "issue": "Have an issue?"
+    },
     "common": {
         "save": "Save",
         "saving": "Saving…",
