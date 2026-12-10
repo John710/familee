@@ -121,7 +121,7 @@ export const auth = betterAuth({
         /**
          * There is no mail server. The reset link is kept for an hour in Redis, and an
          * owner or an administrator of a tree takes it from the members page and hands
-         * it to the person (see src/lib/actions/reset.ts).
+         * it to the person (see src/lib/services/reset.ts).
          */
         sendResetPassword: async ({ user, url }) => {
             await redis.set(resetLinkKey(user.email), url, "EX", RESET_LINK_SECONDS);
@@ -184,7 +184,7 @@ export const auth = betterAuth({
         }),
     },
 
-    /** Lets server actions set the session cookie. */
+    /** Lets the route handlers set the session cookie. */
     plugins: [
         /** Sign-in by username as well as by e-mail; see the profile page. */
         username(),

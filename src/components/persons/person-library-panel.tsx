@@ -19,7 +19,7 @@ import {
     deleteNoteAction,
     saveCitationAction,
     saveNoteAction,
-} from "@/lib/actions/library";
+} from "@/lib/api/library";
 
 export type NoteRow = { id: string; title: string | null; body: string };
 export type CitationRow = {

@@ -5,7 +5,7 @@
  *
  * The "Check" button reads the file and shows what would be added, with the warnings; only
  * after that the "Import" button becomes active and writes it. The file never leaves the
- * browser except as the text sent to the server actions.
+ * browser except as the text sent to the server.
  */
 
 import { Check, FileUp } from "lucide-react";
@@ -13,8 +13,8 @@ import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 
 import { Link } from "@/i18n/navigation";
-import type { CommitResult, PreviewResult } from "@/lib/actions/gedcom";
-import { commitGedcomAction, previewGedcomAction } from "@/lib/actions/gedcom";
+import type { CommitResult, PreviewResult } from "@/lib/api/gedcom";
+import { commitGedcomAction, previewGedcomAction } from "@/lib/api/gedcom";
 import { GEDCOM_MAX_BYTES } from "@/lib/gedcom-text";
 
 type Fault = { xref: string; message: string };

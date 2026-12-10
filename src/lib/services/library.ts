@@ -1,10 +1,9 @@
-"use server";
-
 /**
  * Familee - places, sources, citations and notes (stories) of the archive
  *
- * Editors and above write; everybody in the tree reads (see lib/library.ts). Every write is
- * checked here, not only in the page, and goes to the audit log.
+ * Editors and above write; everybody in the tree reads (see lib/library.ts). Every write is checked
+ * here, not only in the page, and goes to the audit log. Called from the route handler POST
+ * src/app/api/trees/[slug]/library, which switches on the `action` in the body.
  */
 
 import { and, eq, isNull } from "drizzle-orm";
@@ -67,7 +66,7 @@ export type PlaceInput = {
     longitude: string;
 };
 
-export async function savePlaceAction(input: PlaceInput): Promise<LibraryResult> {
+export async function savePlace(input: PlaceInput): Promise<LibraryResult> {
     const access = await editorAccess(input.slug);
     if (!access.ok) return access;
     const name = input.name.trim();
@@ -145,10 +144,7 @@ export async function savePlaceAction(input: PlaceInput): Promise<LibraryResult>
     }
 }
 
-export async function deletePlaceAction(input: {
-    slug: string;
-    id: string;
-}): Promise<LibraryResult> {
+export async function deletePlace(input: { slug: string; id: string }): Promise<LibraryResult> {
     const access = await editorAccess(input.slug);
     if (!access.ok) return access;
     if (!UUID.test(input.id)) return { ok: false, error: "validation.required" };
@@ -179,7 +175,7 @@ export type SourceInput = {
     textExcerpt: string;
 };
 
-export async function saveSourceAction(input: SourceInput): Promise<LibraryResult> {
+export async function saveSource(input: SourceInput): Promise<LibraryResult> {
     const access = await editorAccess(input.slug);
     if (!access.ok) return access;
     const title = input.title.trim();
@@ -227,10 +223,7 @@ export async function saveSourceAction(input: SourceInput): Promise<LibraryResul
     return { ok: true, id: created.id };
 }
 
-export async function deleteSourceAction(input: {
-    slug: string;
-    id: string;
-}): Promise<LibraryResult> {
+export async function deleteSource(input: { slug: string; id: string }): Promise<LibraryResult> {
     const access = await editorAccess(input.slug);
     if (!access.ok) return access;
     if (!UUID.test(input.id)) return { ok: false, error: "validation.required" };
@@ -251,7 +244,7 @@ export async function deleteSourceAction(input: {
 
 // ─── citations: a source used for a person ───────────────────────────────────
 
-export async function saveCitationAction(input: {
+export async function saveCitation(input: {
     slug: string;
     personId: string;
     sourceId: string;
@@ -303,7 +296,7 @@ export async function saveCitationAction(input: {
     return { ok: true, id: created.id };
 }
 
-export async function deleteCitationAction(input: {
+export async function deleteCitation(input: {
     slug: string;
     personId: string;
     citationId: string;
@@ -356,7 +349,7 @@ export async function deleteCitationAction(input: {
  * caller says which one it is looking at, with exactly one of `personId` and `familyId`, so that a
  * marriage can be documented like a baptism without opening a way to cite an event of another tree.
  */
-export async function saveEventCitationAction(input: {
+export async function saveEventCitation(input: {
     slug: string;
     personId?: string;
     familyId?: string;
@@ -415,7 +408,7 @@ export async function saveEventCitationAction(input: {
     return { ok: true, id: created.id };
 }
 
-export async function deleteEventCitationAction(input: {
+export async function deleteEventCitation(input: {
     slug: string;
     personId?: string;
     familyId?: string;
@@ -458,7 +451,7 @@ export async function deleteEventCitationAction(input: {
 
 // ─── notes and stories about a person ────────────────────────────────────────
 
-export async function saveNoteAction(input: {
+export async function saveNote(input: {
     slug: string;
     personId: string;
     id: string | null;
@@ -525,7 +518,7 @@ export async function saveNoteAction(input: {
     return { ok: true, id: created.id };
 }
 
-export async function deleteNoteAction(input: {
+export async function deleteNote(input: {
     slug: string;
     personId: string;
     id: string;

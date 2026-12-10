@@ -1,7 +1,7 @@
 /**
  * Familee - the current user on the server
  *
- * Server components and server actions read the session from the request
+ * Server components and route handlers read the session from the request
  * headers (next/headers), never from the browser client. Pages that need a
  * signed-in person call requireUser(): it redirects to the sign-in page when
  * nobody is signed in, and returns the user otherwise.

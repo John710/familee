@@ -13,7 +13,7 @@ import { useTranslations } from "next-intl";
 import { type FormEvent, useState, useTransition } from "react";
 
 import { useRouter } from "@/i18n/navigation";
-import { deleteEventCitationAction, saveEventCitationAction } from "@/lib/actions/library";
+import { deleteEventCitationAction, saveEventCitationAction } from "@/lib/api/library";
 
 export type EventCitationRow = {
     id: string;

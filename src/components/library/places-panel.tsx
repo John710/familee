@@ -13,7 +13,7 @@ import { type FormEvent, useState, useTransition } from "react";
 
 import { useConfirm } from "@/components/providers/confirm-provider";
 import { useRouter } from "@/i18n/navigation";
-import { deletePlaceAction, type PlaceInput, savePlaceAction } from "@/lib/actions/library";
+import { deletePlaceAction, type PlaceInput, savePlaceAction } from "@/lib/api/library";
 
 export type PlaceRow = {
     id: string;

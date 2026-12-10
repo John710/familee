@@ -27,7 +27,7 @@ import {
     type EventInput,
     saveEventAction,
     saveNameAction,
-} from "@/lib/actions/records";
+} from "@/lib/api/records";
 
 export type AdditionalName = {
     id: string;

@@ -35,7 +35,7 @@ import {
     setPhotoCaptionAction,
     setPhotoDateAction,
     tagPhotoPeopleAction,
-} from "@/lib/actions/photos";
+} from "@/lib/api/photos";
 import { formatDay } from "@/lib/day";
 import { useFocusTrap } from "@/lib/focus-trap";
 import type { PhotoCrop } from "@/lib/photo-crop";

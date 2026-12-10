@@ -1,9 +1,9 @@
 /**
  * Familee - reading invitations
  *
- * Not a server action: these functions are called only from server components,
- * after the caller's role in the tree has been checked. Keeping them out of the
- * "use server" modules means the browser cannot call them directly.
+ * These functions are called only from server components and route handlers, after the caller's role
+ * in the tree has been checked. They are plain server modules, so the browser cannot call them
+ * directly.
  */
 
 import { and, eq, gt, inArray, isNull, sql } from "drizzle-orm";

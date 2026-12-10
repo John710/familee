@@ -21,7 +21,7 @@ import {
 
 import { photoUrl } from "@/components/media/lightbox";
 import { useRouter } from "@/i18n/navigation";
-import { setPortraitCropAction } from "@/lib/actions/photos";
+import { setPortraitCropAction } from "@/lib/api/photos";
 import { useEscapeLayer, useFocusTrap } from "@/lib/focus-trap";
 import { cropHeight, cropStyle, defaultCrop, maxCropWidth, type PhotoCrop } from "@/lib/photo-crop";
 

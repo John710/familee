@@ -6,7 +6,7 @@
  * events - and hands it over. It also answers the names, so the page can link each remark to the
  * cards it is about.
  *
- * Not a server action: called from the page after the caller's access to the tree has been checked.
+ * Called from the page after the caller's access to the tree has been checked.
  */
 
 import { and, eq, inArray, isNotNull, isNull, sql } from "drizzle-orm";

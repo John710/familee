@@ -1,11 +1,10 @@
-"use server";
-
 /**
- * Familee - server actions for persons
+ * Familee - persons
  *
- * Writing needs the editor role or higher in the tree (see src/lib/roles.ts). The
- * person's primary name and the primary birth and death events are edited here
- * as a single form; the rest (more names, other events, unions) comes later.
+ * Writing needs the editor role or higher in the tree (see src/lib/roles.ts). The person's primary
+ * name and the primary birth and death events are edited here as a single form; the rest (more
+ * names, other events, unions) lives in src/lib/services/records.ts and unions.ts. Called from the
+ * route handlers under src/app/api/trees/[slug]/persons.
  *
  * A death date is what makes a person deceased: the card shows the ribbon and
  * familee.derive_is_living() answers "not living". Nothing else is needed.
@@ -49,13 +48,13 @@ const SEXES = ["male", "female", "unknown"] as const;
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-export async function createPersonAction(
+export async function createPerson(
     input: Omit<PersonInput, "personId">,
 ): Promise<PersonResult<{ personId: string }>> {
     return savePerson(input, null);
 }
 
-export async function updatePersonAction(input: PersonInput): Promise<PersonResult> {
+export async function updatePerson(input: PersonInput): Promise<PersonResult> {
     if (!input.personId) return { ok: false, error: "person.notFound" };
     const result = await savePerson(input, input.personId);
     return result.ok ? { ok: true } : result;

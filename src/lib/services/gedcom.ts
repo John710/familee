@@ -1,15 +1,13 @@
-"use server";
-
 /**
- * Familee - server actions of the GEDCOM import
+ * Familee - the GEDCOM import
  *
- * The browser sends the bytes of the file (base64); the server decodes them by the
- * character set of the file (src/lib/gedcom-text.ts) and reads the records.
- * Two steps: the preview writes nothing; the import writes the same plan. Both need
- * the editor role or higher in the tree.
+ * The browser sends the bytes of the file (base64); the server decodes them by the character set of
+ * the file (src/lib/gedcom-text.ts) and reads the records. Two steps: the preview writes nothing;
+ * the import writes the same plan. Both need the editor role or higher in the tree. Called from the
+ * route handler POST src/app/api/trees/[slug]/gedcom, which switches on the `step` in the body.
  *
- * The body of the request is the base64 text, a third larger than the file: next.config.ts
- * lets server actions and the proxy take 35 MB, enough for a file of GEDCOM_MAX_BYTES.
+ * The body of the request is the base64 text, a third larger than the file: next.config.ts lets the
+ * proxy take 35 MB, enough for a file of GEDCOM_MAX_BYTES.
  */
 
 import { getTranslations } from "next-intl/server";
@@ -96,7 +94,7 @@ async function planOf(text: string): Promise<{ plan: ImportPlan } | { refused: R
     return { plan };
 }
 
-export async function previewGedcomAction(input: {
+export async function previewGedcom(input: {
     slug: string;
     bytes: string;
 }): Promise<PreviewResult> {
@@ -140,10 +138,7 @@ export async function previewGedcomAction(input: {
     };
 }
 
-export async function commitGedcomAction(input: {
-    slug: string;
-    bytes: string;
-}): Promise<CommitResult> {
+export async function commitGedcom(input: { slug: string; bytes: string }): Promise<CommitResult> {
     const check = await accessFor(input.slug);
     if (check.error !== undefined) return { ok: false, error: check.error };
 

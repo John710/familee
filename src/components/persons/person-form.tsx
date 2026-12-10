@@ -14,7 +14,7 @@ import { type FormEvent, useState, useTransition } from "react";
 
 import { DateField } from "@/components/date-field";
 import { useRouter } from "@/i18n/navigation";
-import { createPersonAction, updatePersonAction } from "@/lib/actions/persons";
+import { createPersonAction, updatePersonAction } from "@/lib/api/persons";
 
 export type PersonFormValues = {
     surname: string;

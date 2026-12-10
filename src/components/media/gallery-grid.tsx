@@ -14,7 +14,7 @@ import { Lightbox, photoUrl } from "@/components/media/lightbox";
 import { MediaIcon } from "@/components/media/media-icon";
 import { useConfirm } from "@/components/providers/confirm-provider";
 import { Link, useRouter } from "@/i18n/navigation";
-import { deleteLooseMediaAction } from "@/lib/actions/photos";
+import { deleteLooseMediaAction } from "@/lib/api/photos";
 import { formatDay } from "@/lib/day";
 
 export type GalleryPhoto = {

@@ -21,7 +21,6 @@ import { db, schema } from "@/db";
 import { Link } from "@/i18n/navigation";
 import { localizedPath } from "@/i18n/paths";
 import type { Locale } from "@/i18n/routing";
-import { listOtherEventTypes } from "@/lib/actions/records";
 import { relationPhrase, type Translator } from "@/lib/kinship-phrase";
 import {
     listEventCitations,
@@ -33,6 +32,7 @@ import {
 import { getPersonForEdit, listAdditionalNames, listOtherEvents } from "@/lib/people";
 import { listEventPhotos, listPersonPhotos, listPhotoPeople } from "@/lib/photos";
 import { atLeast } from "@/lib/roles";
+import { listOtherEventTypes } from "@/lib/services/records";
 import { requireUser } from "@/lib/session";
 import { getTreeAccess } from "@/lib/tree-access";
 import { loadFamilies, loadTreeView } from "@/lib/tree-view";

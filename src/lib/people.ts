@@ -1,7 +1,7 @@
 /**
  * Familee - reading persons
  *
- * Not a server action: called from server components after the caller's access
+ * Called from server components and route handlers after the caller's access
  * to the tree has been checked. The cards come from familee.person_cards, which
  * already computes the display name, the years and the living flag.
  */

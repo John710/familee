@@ -1,10 +1,10 @@
-"use server";
-
 /**
  * Familee - choosing the main photograph of a person and taking photographs off a person
  *
- * Both need the editor role or higher in the tree. The photograph must belong to the same
- * tree and be in the person's album; the checks are repeated here, not only in the page.
+ * Both need the editor role or higher in the tree. The photograph must belong to the same tree and
+ * be in the person's album; the checks are repeated here, not only in the page. Called from the
+ * route handler POST src/app/api/trees/[slug]/media/[mediaId], which switches on the `action` in
+ * the body.
  */
 
 import { writeAudit } from "@/lib/audit";
@@ -49,7 +49,7 @@ async function editorAccess(
  * volume go after it has committed, like in the purge of a person, so a failure never leaves a row
  * without its file.
  */
-export async function deleteLooseMediaAction(input: {
+export async function deleteLooseMedia(input: {
     slug: string;
     mediaId: string;
 }): Promise<PhotoResult> {
@@ -73,7 +73,7 @@ export async function deleteLooseMediaAction(input: {
     return { ok: true };
 }
 
-export async function setMainPhotoAction(input: {
+export async function setPersonMainPhoto(input: {
     slug: string;
     personId: string;
     mediaId: string;
@@ -93,7 +93,7 @@ export async function setMainPhotoAction(input: {
     return result.ok ? { ok: true } : { ok: false, error: result.error };
 }
 
-export async function removePersonPhotoAction(input: {
+export async function removePersonPhotoLink(input: {
     slug: string;
     personId: string;
     mediaId: string;
@@ -113,7 +113,7 @@ export async function removePersonPhotoAction(input: {
     return result.ok ? { ok: true } : { ok: false, error: result.error };
 }
 
-export async function removeEventPhotoAction(input: {
+export async function removeEventPhotoLink(input: {
     slug: string;
     eventId: string;
     mediaId: string;
@@ -134,7 +134,7 @@ export async function removeEventPhotoAction(input: {
 }
 
 /** The crop must lie inside the picture and keep the square the card shows; null clears it. */
-export async function setPortraitCropAction(input: {
+export async function setPersonPortraitCrop(input: {
     slug: string;
     personId: string;
     mediaId: string;
@@ -162,7 +162,7 @@ export async function setPortraitCropAction(input: {
 }
 
 /** Writes what stands under one photograph of an album; an empty line clears the caption. */
-export async function setPhotoCaptionAction(input: {
+export async function setPersonPhotoCaption(input: {
     slug: string;
     personId: string;
     mediaId: string;
@@ -185,7 +185,7 @@ export async function setPhotoCaptionAction(input: {
 }
 
 /** Moves one photograph of an album one place; the main one stays first. */
-export async function movePhotoAction(input: {
+export async function movePersonPhoto(input: {
     slug: string;
     personId: string;
     mediaId: string;
@@ -211,7 +211,7 @@ export async function movePhotoAction(input: {
 }
 
 /** Writes the day a photograph was taken; an empty value clears it. */
-export async function setPhotoDateAction(input: {
+export async function setMediaDate(input: {
     slug: string;
     mediaId: string;
     date: string | null;
@@ -233,7 +233,7 @@ export async function setPhotoDateAction(input: {
 }
 
 /** Sets who is in a photograph. The tags are replaced whole, so the caller sends them all. */
-export async function tagPhotoPeopleAction(input: {
+export async function tagMediaPeople(input: {
     slug: string;
     mediaId: string;
     personIds: string[];

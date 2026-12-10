@@ -14,7 +14,7 @@ import { Lightbox, photoUrl } from "@/components/media/lightbox";
 import { MediaIcon } from "@/components/media/media-icon";
 import { useConfirm } from "@/components/providers/confirm-provider";
 import { useRouter } from "@/i18n/navigation";
-import { removeEventPhotoAction } from "@/lib/actions/photos";
+import { removeEventPhotoAction } from "@/lib/api/photos";
 
 /** Photographs, documents, recordings and films: whatever a family keeps. */
 const ACCEPT =

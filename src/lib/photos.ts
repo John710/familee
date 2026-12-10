@@ -1,7 +1,7 @@
 /**
  * Familee - photographs: storing them, linking them to people and events, the main one
  *
- * Not a server action: called from the upload routes and from the server actions, after the
+ * Plain server module: called from the upload routes and the photo route handlers, after the
  * caller's role in the tree has been checked. A photograph is stored once per tree (by its
  * checksum) and can be linked to several people and events. Each person has at most one main
  * photograph: the one on the card in the tree (see familee.person_cards).

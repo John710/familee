@@ -1,12 +1,11 @@
-"use server";
-
 /**
  * Familee - additional names and the other events of a person
  *
  * The primary name and the birth and death are edited on the person's form (see
- * actions/persons.ts). Here: the additional names (married name, nickname, a name in
- * another script) and every other event (occupation, residence, baptism...). Editors and
- * above write; every change goes to the audit log with the fields that changed.
+ * src/lib/services/persons.ts). Here: the additional names (married name, nickname, a name in
+ * another script) and every other event (occupation, residence, baptism...). Editors and above
+ * write; every change goes to the audit log with the fields that changed. Called from the route
+ * handlers under src/app/api/trees/[slug]/persons/[personId].
  */
 
 import { and, asc, eq, isNull, notInArray } from "drizzle-orm";
@@ -75,7 +74,7 @@ const NAME_TYPES = [
     "legal",
 ] as const;
 
-export async function saveNameAction(input: NameInput): Promise<RecordResult<{ nameId: string }>> {
+export async function saveName(input: NameInput): Promise<RecordResult<{ nameId: string }>> {
     const access = await editorFor(input.slug, input.personId);
     if (!access.ok) return access;
     if (!(NAME_TYPES as readonly string[]).includes(input.type)) {
@@ -169,7 +168,7 @@ export async function saveNameAction(input: NameInput): Promise<RecordResult<{ n
     return { ok: true, nameId: created.id };
 }
 
-export async function deleteNameAction(input: {
+export async function deleteName(input: {
     slug: string;
     personId: string;
     nameId: string;
@@ -242,9 +241,7 @@ export async function listOtherEventTypes(): Promise<{ code: string; hasValue: b
         .orderBy(asc(schema.eventTypes.sortOrder), asc(schema.eventTypes.code));
 }
 
-export async function saveEventAction(
-    input: EventInput,
-): Promise<RecordResult<{ eventId: string }>> {
+export async function saveEvent(input: EventInput): Promise<RecordResult<{ eventId: string }>> {
     const access = await editorFor(input.slug, input.personId);
     if (!access.ok) return access;
 
@@ -346,7 +343,7 @@ export async function saveEventAction(
     return { ok: true, eventId: created.id };
 }
 
-export async function deleteEventAction(input: {
+export async function deleteEvent(input: {
     slug: string;
     personId: string;
     eventId: string;

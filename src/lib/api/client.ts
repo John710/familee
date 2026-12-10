@@ -3,7 +3,7 @@
  *
  * Every write and every client-side read goes through a route handler under src/app/api; this is the
  * one place that knows how to call one. It sends JSON and returns the parsed body, which carries the
- * same `{ ok, error }` result the callers used to get from a server action.
+ * same `{ ok, error }` result the callers expect.
  */
 
 export async function apiSend<T>(

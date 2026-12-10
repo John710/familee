@@ -1,7 +1,7 @@
 /**
  * Familee - reading places, sources, citations, notes and the search over the archive
  *
- * Not a server action: called from server components after the caller's access to the tree has
+ * Called from server components and route handlers after the caller's access to the tree has
  * been checked. Every query is limited to one tree.
  */
 
