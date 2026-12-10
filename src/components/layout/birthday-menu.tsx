@@ -5,17 +5,17 @@
  *
  * A disclosure, not a menu: a button that shows or hides a list of links (aria-expanded and
  * aria-controls), with no menu roles and no arrow-key navigation - Tab walks the links. It closes
- * on a click outside, on Escape and when the page changes. The list is computed on the server;
- * this part only shows it and keeps it open or shut.
+ * through `useDismissable` (a click outside, Escape, a change of page). The list is computed on
+ * the server; this part only shows it and keeps it open or shut.
  */
 
 import { Bell } from "lucide-react";
-import { usePathname } from "next/navigation";
-import { useEffect, useId, useRef, useState } from "react";
+import { useId } from "react";
 
 import { PersonThumb } from "@/components/persons/person-thumb";
+import { Tooltip } from "@/components/ui/tooltip";
 import { Link } from "@/i18n/navigation";
-import { useEscapeLayer } from "@/lib/focus-trap";
+import { useDismissable } from "@/lib/use-dismissable";
 
 export type BirthdayItem = {
     key: string;
@@ -38,47 +38,28 @@ export function BirthdayMenu({
     emptyLabel: string;
     items: BirthdayItem[];
 }) {
-    const [open, setOpen] = useState(false);
-    const rootRef = useRef<HTMLDivElement>(null);
     const listId = useId();
-    const pathname = usePathname();
-
-    // Going to another page closes the menu. The pathname is the trigger, not an input.
-    // biome-ignore lint/correctness/useExhaustiveDependencies: a change of page is what closes it
-    useEffect(() => {
-        setOpen(false);
-    }, [pathname]);
-
-    // A click outside the list closes it.
-    useEffect(() => {
-        if (!open) return;
-        const onPointer = (event: MouseEvent) => {
-            if (!rootRef.current?.contains(event.target as Node)) setOpen(false);
-        };
-        document.addEventListener("mousedown", onPointer);
-        return () => document.removeEventListener("mousedown", onPointer);
-    }, [open]);
-
-    // So does Escape, but not when a window lies over the page (the palette): that one goes first.
-    useEscapeLayer(open, () => setOpen(false));
+    const { open, toggle, ref } = useDismissable();
 
     return (
-        <div ref={rootRef} className="relative">
-            <button
-                type="button"
-                className="btn btn-ghost btn-sm btn-square relative"
-                aria-label={label}
-                aria-expanded={open}
-                aria-controls={listId}
-                onClick={() => setOpen((value) => !value)}
-            >
-                <Bell className="size-4" />
-                {items.length > 0 && (
-                    <span className="badge badge-primary badge-xs absolute -top-1 -right-1">
-                        {items.length}
-                    </span>
-                )}
-            </button>
+        <div ref={ref} className="relative">
+            <Tooltip label={label}>
+                <button
+                    type="button"
+                    className="btn btn-ghost btn-sm btn-square relative"
+                    aria-label={label}
+                    aria-expanded={open}
+                    aria-controls={listId}
+                    onClick={toggle}
+                >
+                    <Bell className="size-4" />
+                    {items.length > 0 && (
+                        <span className="badge badge-primary badge-xs absolute -top-1 -right-1">
+                            {items.length}
+                        </span>
+                    )}
+                </button>
+            </Tooltip>
 
             {open && (
                 <section

@@ -14,6 +14,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import type { ReactNode } from "react";
 import { SiteHeader } from "@/components/layout/site-header";
 import { VersionLine } from "@/components/layout/version-line";
+import { ConfirmProvider } from "@/components/providers/confirm-provider";
 import { ThemeProvider } from "@/components/providers/theme-provider";
 import { routing } from "@/i18n/routing";
 import "../globals.css";
@@ -104,34 +105,36 @@ export default async function LocaleLayout({
             <body className="flex min-h-dvh flex-col antialiased">
                 <NextIntlClientProvider>
                     <ThemeProvider>
-                        <a
-                            href="#content"
-                            className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:rounded-field focus:bg-base-100 focus:px-4 focus:py-2 focus:shadow-lg"
-                        >
-                            {t("skipToContent")}
-                        </a>
+                        <ConfirmProvider>
+                            <a
+                                href="#content"
+                                className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:rounded-field focus:bg-base-100 focus:px-4 focus:py-2 focus:shadow-lg"
+                            >
+                                {t("skipToContent")}
+                            </a>
 
-                        <SiteHeader />
+                            <SiteHeader />
 
-                        <main
-                            id="content"
-                            tabIndex={-1}
-                            className="mx-auto w-full max-w-6xl flex-1 px-4 py-8"
-                        >
-                            {children}
-                        </main>
+                            <main
+                                id="content"
+                                tabIndex={-1}
+                                className="mx-auto w-full max-w-6xl flex-1 px-4 py-8"
+                            >
+                                {children}
+                            </main>
 
-                        <footer className="border-base-300 border-t px-4 py-6 text-base-content/60 text-xs">
-                            {/*
-                                One line: the note about where the data lives, and the version at the
-                                right of it (a narrow screen simply puts the version after the note),
-                                so naming the version does not make the footer taller.
-                            */}
-                            <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-center gap-x-4 gap-y-1 text-center sm:justify-between sm:text-left">
-                                <p>{t("footer")}</p>
-                                <VersionLine />
-                            </div>
-                        </footer>
+                            <footer className="border-base-300 border-t px-4 py-6 text-base-content/60 text-xs">
+                                {/*
+                                    One line: the note about where the data lives, and the version at the
+                                    right of it (a narrow screen simply puts the version after the note),
+                                    so naming the version does not make the footer taller.
+                                */}
+                                <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-center gap-x-4 gap-y-1 text-center sm:justify-between sm:text-left">
+                                    <p>{t("footer")}</p>
+                                    <VersionLine />
+                                </div>
+                            </footer>
+                        </ConfirmProvider>
                     </ThemeProvider>
                 </NextIntlClientProvider>
             </body>

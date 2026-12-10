@@ -6,16 +6,18 @@
  * The list of languages comes from src/i18n/routing.ts, so a new language
  * appears here by itself, without editing this file.
  *
- * A client dropdown rather than a native <details>: the menu closes when the page
- * changes, when the person clicks elsewhere, and on Escape.
+ * A client dropdown rather than a native <details>: the menu closes through `useDismissable`
+ * (a click elsewhere, Escape, a change of page), and Escape returns the focus to the button.
  */
 
 import { Check, Languages } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import { useEffect, useRef, useState, useTransition } from "react";
+import { useRef, useTransition } from "react";
 
+import { Tooltip } from "@/components/ui/tooltip";
 import { usePathname, useRouter } from "@/i18n/navigation";
 import { localeCookieName, locales } from "@/i18n/routing";
+import { useDismissable } from "@/lib/use-dismissable";
 import { cn } from "@/lib/utils";
 
 /** The part of the Cookie Store API used here: the browser type may be missing from the lib. */
@@ -58,38 +60,13 @@ export function LocaleSwitcher({ labels }: { labels: Record<string, string> }) {
     const activeLocale = useLocale();
     const router = useRouter();
     const currentPath = usePathname();
-    const [open, setOpen] = useState(false);
     const [isPending, startTransition] = useTransition();
-    const rootRef = useRef<HTMLDivElement>(null);
     // Escape puts the focus back where it was, as a menu should.
     const buttonRef = useRef<HTMLButtonElement>(null);
-
-    // biome-ignore lint/correctness/useExhaustiveDependencies: the menu closes on each pathname change; the body does not read it
-    useEffect(() => {
-        setOpen(false);
-    }, [currentPath]);
-
-    useEffect(() => {
-        if (!open) return;
-        function onPointer(event: MouseEvent) {
-            if (rootRef.current && !rootRef.current.contains(event.target as Node)) setOpen(false);
-        }
-        function onKey(event: KeyboardEvent) {
-            if (event.key === "Escape") {
-                setOpen(false);
-                buttonRef.current?.focus();
-            }
-        }
-        document.addEventListener("mousedown", onPointer);
-        document.addEventListener("keydown", onKey);
-        return () => {
-            document.removeEventListener("mousedown", onPointer);
-            document.removeEventListener("keydown", onKey);
-        };
-    }, [open]);
+    const { open, toggle, close, ref } = useDismissable(() => buttonRef.current?.focus());
 
     async function switchTo(locale: (typeof locales)[number]) {
-        setOpen(false);
+        close();
         if (locale === activeLocale) return;
 
         // The cookie has to land before the navigation below: the unprefixed address of the
@@ -104,22 +81,23 @@ export function LocaleSwitcher({ labels }: { labels: Record<string, string> }) {
     }
 
     return (
-        <div ref={rootRef} className="relative">
-            <button
-                ref={buttonRef}
-                type="button"
-                className={cn("btn btn-ghost btn-sm gap-2", isPending && "pointer-events-none")}
-                aria-label={t("label")}
-                aria-expanded={open}
-                aria-controls={open ? "locale-menu" : undefined}
-                title={t("label")}
-                onClick={() => setOpen((value) => !value)}
-            >
-                <Languages className="size-4" />
-                <span className="hidden font-medium text-xs uppercase tracking-wide sm:inline">
-                    {activeLocale}
-                </span>
-            </button>
+        <div ref={ref} className="relative">
+            <Tooltip label={t("label")}>
+                <button
+                    ref={buttonRef}
+                    type="button"
+                    className={cn("btn btn-ghost btn-sm gap-2", isPending && "pointer-events-none")}
+                    aria-label={t("label")}
+                    aria-expanded={open}
+                    aria-controls={open ? "locale-menu" : undefined}
+                    onClick={toggle}
+                >
+                    <Languages className="size-4" />
+                    <span className="hidden font-medium text-xs uppercase tracking-wide sm:inline">
+                        {activeLocale}
+                    </span>
+                </button>
+            </Tooltip>
 
             {open && (
                 <ul

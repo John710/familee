@@ -6,18 +6,16 @@
  * Three states: light, dark and "same as the system". Before mounting the
  * real theme is unknown (the next-themes script sets it), so the icon
  * appears only after hydration - otherwise the server and the browser
- * would draw different icons.
- *
- * A client dropdown, like the language switcher: it closes on navigation, on a
- * click elsewhere, and on Escape.
+ * would draw different icons. The dropdown closes through `useDismissable`.
  */
 
 import { Monitor, Moon, Sun } from "lucide-react";
-import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useTheme } from "next-themes";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 
+import { Tooltip } from "@/components/ui/tooltip";
+import { useDismissable } from "@/lib/use-dismissable";
 import { cn } from "@/lib/utils";
 
 const options = [
@@ -30,49 +28,27 @@ export function ThemeToggle() {
     const t = useTranslations("theme");
     const { theme, setTheme, resolvedTheme } = useTheme();
     const [mounted, setMounted] = useState(false);
-    const [open, setOpen] = useState(false);
-    const currentPath = usePathname();
-    const rootRef = useRef<HTMLDivElement>(null);
+    const { open, toggle, close, ref } = useDismissable();
 
     useEffect(() => {
         setMounted(true);
     }, []);
 
-    // biome-ignore lint/correctness/useExhaustiveDependencies: the menu closes on each pathname change; the body does not read it
-    useEffect(() => {
-        setOpen(false);
-    }, [currentPath]);
-
-    useEffect(() => {
-        if (!open) return;
-        function onPointer(event: MouseEvent) {
-            if (rootRef.current && !rootRef.current.contains(event.target as Node)) setOpen(false);
-        }
-        function onKey(event: KeyboardEvent) {
-            if (event.key === "Escape") setOpen(false);
-        }
-        document.addEventListener("mousedown", onPointer);
-        document.addEventListener("keydown", onKey);
-        return () => {
-            document.removeEventListener("mousedown", onPointer);
-            document.removeEventListener("keydown", onKey);
-        };
-    }, [open]);
-
     const CurrentIcon = resolvedTheme === "dark" ? Moon : Sun;
 
     return (
-        <div ref={rootRef} className="relative">
-            <button
-                type="button"
-                className="btn btn-ghost btn-sm btn-circle"
-                aria-label={t("label")}
-                aria-expanded={open}
-                title={t("label")}
-                onClick={() => setOpen((value) => !value)}
-            >
-                {mounted ? <CurrentIcon className="size-4" /> : <span className="size-4" />}
-            </button>
+        <div ref={ref} className="relative">
+            <Tooltip label={t("label")}>
+                <button
+                    type="button"
+                    className="btn btn-ghost btn-sm btn-circle"
+                    aria-label={t("label")}
+                    aria-expanded={open}
+                    onClick={toggle}
+                >
+                    {mounted ? <CurrentIcon className="size-4" /> : <span className="size-4" />}
+                </button>
+            </Tooltip>
 
             {open && (
                 <ul className="menu absolute right-0 z-30 mt-2 w-48 rounded-box bg-base-100 p-2 shadow-lg ring-1 ring-base-300">
@@ -81,7 +57,7 @@ export function ThemeToggle() {
                             <button
                                 type="button"
                                 onClick={() => {
-                                    setOpen(false);
+                                    close();
                                     setTheme(value);
                                 }}
                                 className={cn(
