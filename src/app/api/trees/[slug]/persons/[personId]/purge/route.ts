@@ -4,6 +4,7 @@
  * The browser calls it with `DELETE /api/trees/<slug>/persons/<personId>/purge` (see src/lib/api).
  */
 
+import { apiResult } from "@/i18n/server-messages";
 import { purgePerson } from "@/lib/services/removal";
 
 export async function DELETE(
@@ -11,5 +12,5 @@ export async function DELETE(
     { params }: { params: Promise<{ slug: string; personId: string }> },
 ) {
     const { slug, personId } = await params;
-    return Response.json(await purgePerson({ slug, personId }));
+    return apiResult(await purgePerson({ slug, personId }));
 }

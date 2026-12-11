@@ -5,6 +5,7 @@
  * `DELETE` on the same address to remove the member (see src/lib/api).
  */
 
+import { apiResult } from "@/i18n/server-messages";
 import { changeMemberRole, removeMember } from "@/lib/services/members";
 
 export async function PATCH(
@@ -13,7 +14,7 @@ export async function PATCH(
 ) {
     const { slug, userId } = await params;
     const body = (await request.json()) as { role?: string };
-    return Response.json(await changeMemberRole({ slug, userId, role: body.role ?? "" }));
+    return apiResult(await changeMemberRole({ slug, userId, role: body.role ?? "" }));
 }
 
 export async function DELETE(
@@ -21,5 +22,5 @@ export async function DELETE(
     { params }: { params: Promise<{ slug: string; userId: string }> },
 ) {
     const { slug, userId } = await params;
-    return Response.json(await removeMember({ slug, userId }));
+    return apiResult(await removeMember({ slug, userId }));
 }

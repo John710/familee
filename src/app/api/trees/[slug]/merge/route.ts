@@ -5,6 +5,7 @@
  * (see src/lib/api).
  */
 
+import { apiResult } from "@/i18n/server-messages";
 import { mergePersons, mergeRecord } from "@/lib/services/merge";
 
 export async function POST(request: Request, { params }: { params: Promise<{ slug: string }> }) {
@@ -16,8 +17,8 @@ export async function POST(request: Request, { params }: { params: Promise<{ slu
     };
     const input = { slug, keepId: body.keepId ?? "", dropId: body.dropId ?? "" };
 
-    if (body.kind === "person") return Response.json(await mergePersons(input));
-    if (body.kind === "place") return Response.json(await mergeRecord("place", input));
-    if (body.kind === "source") return Response.json(await mergeRecord("source", input));
-    return Response.json({ ok: false, error: "errors.generic" });
+    if (body.kind === "person") return apiResult(await mergePersons(input));
+    if (body.kind === "place") return apiResult(await mergeRecord("place", input));
+    if (body.kind === "source") return apiResult(await mergeRecord("source", input));
+    return apiResult({ ok: false, error: "errors.generic" });
 }

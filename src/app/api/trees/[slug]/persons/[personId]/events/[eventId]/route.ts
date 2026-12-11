@@ -5,6 +5,7 @@
  * (see src/lib/api).
  */
 
+import { apiResult } from "@/i18n/server-messages";
 import { deleteEvent } from "@/lib/services/records";
 
 export async function DELETE(
@@ -12,5 +13,5 @@ export async function DELETE(
     { params }: { params: Promise<{ slug: string; personId: string; eventId: string }> },
 ) {
     const { slug, personId, eventId } = await params;
-    return Response.json(await deleteEvent({ slug, personId, eventId }));
+    return apiResult(await deleteEvent({ slug, personId, eventId }));
 }

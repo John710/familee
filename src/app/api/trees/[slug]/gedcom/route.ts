@@ -8,6 +8,7 @@
  * carries the file as base64 (see src/lib/api). Both need the editor role or higher.
  */
 
+import { apiResult } from "@/i18n/server-messages";
 import { APP_VERSION } from "@/lib/app-version";
 import { loadTreeForExport } from "@/lib/gedcom-data";
 import { writeGedcom7 } from "@/lib/gedcom-export";
@@ -50,7 +51,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ slu
     const body = (await request.json()) as { step?: string; bytes?: string };
     const bytes = body.bytes ?? "";
 
-    if (body.step === "commit") return Response.json(await commitGedcom({ slug, bytes }));
-    if (body.step === "preview") return Response.json(await previewGedcom({ slug, bytes }));
-    return Response.json({ ok: false, error: "errors.generic" });
+    if (body.step === "commit") return apiResult(await commitGedcom({ slug, bytes }));
+    if (body.step === "preview") return apiResult(await previewGedcom({ slug, bytes }));
+    return apiResult({ ok: false, error: "errors.generic" });
 }

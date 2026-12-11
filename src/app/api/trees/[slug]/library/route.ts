@@ -5,6 +5,7 @@
  * it with `POST /api/trees/<slug>/library` (see src/lib/api). The checks live in the service.
  */
 
+import { apiResult } from "@/i18n/server-messages";
 import {
     deleteCitation,
     deleteEventCitation,
@@ -51,7 +52,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ slu
 
     switch (body.action) {
         case "savePlace":
-            return Response.json(
+            return apiResult(
                 await savePlace({
                     slug,
                     id: body.id ?? null,
@@ -64,9 +65,9 @@ export async function POST(request: Request, { params }: { params: Promise<{ slu
                 }),
             );
         case "deletePlace":
-            return Response.json(await deletePlace({ slug, id: body.id ?? "" }));
+            return apiResult(await deletePlace({ slug, id: body.id ?? "" }));
         case "saveSource":
-            return Response.json(
+            return apiResult(
                 await saveSource({
                     slug,
                     id: body.id ?? null,
@@ -78,9 +79,9 @@ export async function POST(request: Request, { params }: { params: Promise<{ slu
                 }),
             );
         case "deleteSource":
-            return Response.json(await deleteSource({ slug, id: body.id ?? "" }));
+            return apiResult(await deleteSource({ slug, id: body.id ?? "" }));
         case "saveCitation":
-            return Response.json(
+            return apiResult(
                 await saveCitation({
                     slug,
                     personId: body.personId ?? "",
@@ -90,7 +91,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ slu
                 }),
             );
         case "deleteCitation":
-            return Response.json(
+            return apiResult(
                 await deleteCitation({
                     slug,
                     personId: body.personId ?? "",
@@ -98,7 +99,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ slu
                 }),
             );
         case "saveEventCitation":
-            return Response.json(
+            return apiResult(
                 await saveEventCitation({
                     slug,
                     personId: body.personId,
@@ -110,7 +111,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ slu
                 }),
             );
         case "deleteEventCitation":
-            return Response.json(
+            return apiResult(
                 await deleteEventCitation({
                     slug,
                     personId: body.personId,
@@ -119,7 +120,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ slu
                 }),
             );
         case "saveNote":
-            return Response.json(
+            return apiResult(
                 await saveNote({
                     slug,
                     personId: body.personId ?? "",
@@ -129,7 +130,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ slu
                 }),
             );
         case "deleteNote":
-            return Response.json(
+            return apiResult(
                 await deleteNote({
                     slug,
                     personId: body.personId ?? "",
@@ -137,6 +138,6 @@ export async function POST(request: Request, { params }: { params: Promise<{ slu
                 }),
             );
         default:
-            return Response.json({ ok: false, error: "errors.generic" });
+            return apiResult({ ok: false, error: "errors.generic" });
     }
 }

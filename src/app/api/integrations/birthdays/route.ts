@@ -7,6 +7,7 @@
  * The links are absolute, because the caller does not know this archive's origin.
  */
 
+import { apiResult } from "@/i18n/server-messages";
 import { authenticateApiKey } from "@/lib/api-keys";
 import { birthdaysForUser } from "@/lib/birthdays";
 import { env } from "@/lib/env";
@@ -42,7 +43,7 @@ const NO_STORE = { "Cache-Control": "no-store", "X-Robots-Tag": "noindex" };
 export async function GET(request: Request) {
     const user = await authenticateApiKey(request);
     if (!user) {
-        return Response.json(
+        return apiResult(
             { ok: false, error: "auth.needSignIn" },
             { status: 401, headers: NO_STORE },
         );

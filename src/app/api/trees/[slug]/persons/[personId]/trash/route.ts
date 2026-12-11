@@ -5,6 +5,7 @@
  * `DELETE` on the same address to bring him back (see src/lib/api).
  */
 
+import { apiResult } from "@/i18n/server-messages";
 import { deletePerson, restorePerson } from "@/lib/services/removal";
 
 export async function POST(
@@ -12,7 +13,7 @@ export async function POST(
     { params }: { params: Promise<{ slug: string; personId: string }> },
 ) {
     const { slug, personId } = await params;
-    return Response.json(await deletePerson({ slug, personId }));
+    return apiResult(await deletePerson({ slug, personId }));
 }
 
 export async function DELETE(
@@ -20,5 +21,5 @@ export async function DELETE(
     { params }: { params: Promise<{ slug: string; personId: string }> },
 ) {
     const { slug, personId } = await params;
-    return Response.json(await restorePerson({ slug, personId }));
+    return apiResult(await restorePerson({ slug, personId }));
 }

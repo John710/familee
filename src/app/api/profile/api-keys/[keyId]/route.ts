@@ -5,6 +5,7 @@
  * person is answered like one that does not exist.
  */
 
+import { apiResult } from "@/i18n/server-messages";
 import { revokeApiKey } from "@/lib/services/api-keys";
 import { getCurrentUser } from "@/lib/session";
 
@@ -13,8 +14,8 @@ export async function DELETE(
     { params }: { params: Promise<{ keyId: string }> },
 ) {
     const user = await getCurrentUser();
-    if (!user) return Response.json({ ok: false, error: "auth.needSignIn" });
+    if (!user) return apiResult({ ok: false, error: "auth.needSignIn" });
 
     const { keyId } = await params;
-    return Response.json(await revokeApiKey({ userId: user.id, keyId }));
+    return apiResult(await revokeApiKey({ userId: user.id, keyId }));
 }

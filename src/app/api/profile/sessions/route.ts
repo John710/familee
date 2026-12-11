@@ -5,8 +5,9 @@
  * fetch (see src/lib/api).
  */
 
+import { apiResult } from "@/i18n/server-messages";
 import { revokeOtherSessions } from "@/lib/services/sessions";
 
 export async function DELETE() {
-    return Response.json(await revokeOtherSessions());
+    return apiResult(await revokeOtherSessions());
 }

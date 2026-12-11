@@ -4,6 +4,7 @@
  * The browser calls it with `POST /api/trees/<slug>/persons/<personId>/events` (see src/lib/api).
  */
 
+import { apiResult } from "@/i18n/server-messages";
 import { saveEvent } from "@/lib/services/records";
 
 export async function POST(
@@ -19,7 +20,7 @@ export async function POST(
         date?: string;
         placeId?: string | null;
     };
-    return Response.json(
+    return apiResult(
         await saveEvent({
             slug,
             personId,

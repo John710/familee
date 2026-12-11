@@ -6,6 +6,7 @@
  * service; the photograph must belong to this tree.
  */
 
+import { apiResult } from "@/i18n/server-messages";
 import type { PhotoCrop } from "@/lib/photo-crop";
 import {
     deleteLooseMedia,
@@ -39,21 +40,21 @@ export async function POST(
 
     switch (body.action) {
         case "deleteLoose":
-            return Response.json(await deleteLooseMedia({ slug, mediaId }));
+            return apiResult(await deleteLooseMedia({ slug, mediaId }));
         case "setMain":
-            return Response.json(
+            return apiResult(
                 await setPersonMainPhoto({ slug, personId: body.personId ?? "", mediaId }),
             );
         case "removePerson":
-            return Response.json(
+            return apiResult(
                 await removePersonPhotoLink({ slug, personId: body.personId ?? "", mediaId }),
             );
         case "removeEvent":
-            return Response.json(
+            return apiResult(
                 await removeEventPhotoLink({ slug, eventId: body.eventId ?? "", mediaId }),
             );
         case "portraitCrop":
-            return Response.json(
+            return apiResult(
                 await setPersonPortraitCrop({
                     slug,
                     personId: body.personId ?? "",
@@ -62,7 +63,7 @@ export async function POST(
                 }),
             );
         case "caption":
-            return Response.json(
+            return apiResult(
                 await setPersonPhotoCaption({
                     slug,
                     personId: body.personId ?? "",
@@ -71,7 +72,7 @@ export async function POST(
                 }),
             );
         case "move":
-            return Response.json(
+            return apiResult(
                 await movePersonPhoto({
                     slug,
                     personId: body.personId ?? "",
@@ -80,12 +81,12 @@ export async function POST(
                 }),
             );
         case "date":
-            return Response.json(await setMediaDate({ slug, mediaId, date: body.date ?? null }));
+            return apiResult(await setMediaDate({ slug, mediaId, date: body.date ?? null }));
         case "tags":
-            return Response.json(
+            return apiResult(
                 await tagMediaPeople({ slug, mediaId, personIds: body.personIds ?? [] }),
             );
         default:
-            return Response.json({ ok: false, error: "media.errors.failed" });
+            return apiResult({ ok: false, error: "media.errors.failed" });
     }
 }

@@ -4,6 +4,7 @@
  * The browser calls it with `POST /api/trees/<slug>/persons/<personId>/names` (see src/lib/api).
  */
 
+import { apiResult } from "@/i18n/server-messages";
 import { saveName } from "@/lib/services/records";
 
 export async function POST(
@@ -19,7 +20,7 @@ export async function POST(
         patronymic?: string;
         nickname?: string;
     };
-    return Response.json(
+    return apiResult(
         await saveName({
             slug,
             personId,

@@ -4,12 +4,13 @@
  * The browser calls it with `POST /api/trees/<slug>/persons` (see src/lib/api).
  */
 
+import { apiResult } from "@/i18n/server-messages";
 import { createPerson } from "@/lib/services/persons";
 
 export async function POST(request: Request, { params }: { params: Promise<{ slug: string }> }) {
     const { slug } = await params;
     const body = (await request.json()) as Record<string, unknown>;
-    return Response.json(
+    return apiResult(
         await createPerson({
             slug,
             surname: String(body.surname ?? ""),

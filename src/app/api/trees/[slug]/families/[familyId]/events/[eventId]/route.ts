@@ -5,6 +5,7 @@
  * (see src/lib/api).
  */
 
+import { apiResult } from "@/i18n/server-messages";
 import { deleteFamilyEvent } from "@/lib/services/family-events";
 
 export async function DELETE(
@@ -12,5 +13,5 @@ export async function DELETE(
     { params }: { params: Promise<{ slug: string; familyId: string; eventId: string }> },
 ) {
     const { slug, familyId, eventId } = await params;
-    return Response.json(await deleteFamilyEvent({ slug, familyId, eventId }));
+    return apiResult(await deleteFamilyEvent({ slug, familyId, eventId }));
 }

@@ -127,11 +127,12 @@ export function PhotoAlbum({
         if (response.ok) return null;
         const data = (await response.json().catch(() => null)) as {
             error?: string;
+            message?: string;
             limit?: number;
         } | null;
-        return translate(data?.error ?? "media.errors.failed", {
-            limit: `${data?.limit ?? ""} MB`,
-        });
+        return (
+            data?.message ?? translate("media.errors.failed", { limit: `${data?.limit ?? ""} MB` })
+        );
     }
 
     async function onFiles(files: FileList | File[] | null) {

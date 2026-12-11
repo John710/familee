@@ -62,10 +62,11 @@ export function EventPhotos({
                     if (!response.ok) {
                         const data = (await response.json().catch(() => null)) as {
                             error?: string;
+                            message?: string;
                             limit?: number;
                         } | null;
                         failures.push(
-                            `${file.name}: ${t((data?.error ?? "media.errors.failed") as Parameters<typeof t>[0], { limit: `${data?.limit ?? ""} MB` })}`,
+                            `${file.name}: ${data?.message ?? t("media.errors.failed", { limit: `${data?.limit ?? ""} MB` })}`,
                         );
                     }
                 } catch {

@@ -4,6 +4,7 @@
  * The browser calls it with `POST /api/trees/<slug>/unions` (see src/lib/api).
  */
 
+import { apiResult } from "@/i18n/server-messages";
 import { createUnion } from "@/lib/services/unions";
 
 export async function POST(request: Request, { params }: { params: Promise<{ slug: string }> }) {
@@ -13,7 +14,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ slu
         partnerId?: string | null;
         type?: string;
     };
-    return Response.json(
+    return apiResult(
         await createUnion({
             slug,
             personId: body.personId ?? "",

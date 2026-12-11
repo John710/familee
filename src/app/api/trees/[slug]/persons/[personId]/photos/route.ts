@@ -8,6 +8,7 @@
  * the right language.
  */
 
+import { codeForKey, localizedMessage } from "@/i18n/server-messages";
 import { addPersonPhoto, type PhotoError } from "@/lib/photos";
 import { atLeast } from "@/lib/roles";
 import { getCurrentUser } from "@/lib/session";
@@ -26,8 +27,21 @@ const STATUS: Record<PhotoError, number> = {
     "event.notFound": 404,
 };
 
-function reply(status: number, error: string, extra: Record<string, unknown> = {}): Response {
-    return Response.json({ ok: false, error, ...extra }, { status });
+async function reply(
+    status: number,
+    error: string,
+    extra: Record<string, unknown> = {},
+): Promise<Response> {
+    const values = typeof extra.limit === "number" ? { limit: `${extra.limit} MB` } : undefined;
+    return Response.json(
+        {
+            ok: false,
+            error: codeForKey(error),
+            message: await localizedMessage(error, values),
+            ...extra,
+        },
+        { status },
+    );
 }
 
 export async function POST(
@@ -36,14 +50,14 @@ export async function POST(
 ) {
     const { slug, personId } = await params;
     // The id comes from the address: it is checked before it reaches the database.
-    if (!UUID.test(personId)) return reply(404, "person.notFound");
+    if (!UUID.test(personId)) return await reply(404, "person.notFound");
 
     const user = await getCurrentUser();
-    if (!user) return reply(401, "auth.needSignIn");
+    if (!user) return await reply(401, "auth.needSignIn");
 
     const access = await getTreeAccess(slug, user.id);
-    if (!access) return reply(404, "auth.noPermission");
-    if (!atLeast(access.role, "editor")) return reply(403, "auth.noPermission");
+    if (!access) return await reply(404, "auth.noPermission");
+    if (!atLeast(access.role, "editor")) return await reply(403, "auth.noPermission");
 
     const { limitMb, maxBytes } = uploadLimit();
 
@@ -51,19 +65,20 @@ export async function POST(
     // declares nothing is refused too: request.formData() buffers all of it, so an undeclared body
     // has no bound.
     const declared = declaredUpload(request.headers.get("content-length"), maxBytes);
-    if (declared === "missing") return reply(411, "media.errors.failed");
-    if (declared === "tooLarge") return reply(413, "media.errors.tooLarge", { limit: limitMb });
+    if (declared === "missing") return await reply(411, "media.errors.failed");
+    if (declared === "tooLarge")
+        return await reply(413, "media.errors.tooLarge", { limit: limitMb });
 
     let form: FormData;
     try {
         form = await request.formData();
     } catch {
-        return reply(400, "media.errors.failed");
+        return await reply(400, "media.errors.failed");
     }
 
     const file = form.get("file");
-    if (!(file instanceof File)) return reply(400, "media.errors.failed");
-    if (file.size > maxBytes) return reply(413, "media.errors.tooLarge", { limit: limitMb });
+    if (!(file instanceof File)) return await reply(400, "media.errors.failed");
+    if (file.size > maxBytes) return await reply(413, "media.errors.tooLarge", { limit: limitMb });
 
     const result = await addPersonPhoto({
         treeId: access.treeId,
@@ -74,6 +89,6 @@ export async function POST(
         declaredType: file.type || null,
     });
 
-    if (!result.ok) return reply(STATUS[result.error], result.error);
+    if (!result.ok) return await reply(STATUS[result.error], result.error);
     return Response.json({ ok: true, mediaId: result.mediaId });
 }
