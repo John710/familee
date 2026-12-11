@@ -12,7 +12,7 @@
 import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
 import { env } from "@/lib/env";
-import * as schema from "./schema";
+import * as schema from "./schema/index.ts";
 
 type Client = ReturnType<typeof postgres>;
 
@@ -62,5 +62,5 @@ export const db = drizzle(client, {
 
 export type Database = typeof db;
 
-export * from "./schema";
+export * from "./schema/index.ts";
 export { schema };
