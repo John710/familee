@@ -116,7 +116,9 @@ A person can also give another app on the home network an **API key** (migration
 creates a key, shows its token once and revokes it. A request sends it as
 `Authorization: Bearer <key>`; it authenticates `GET /api/integrations/birthdays?days=14` (default
 14, clamped to 1..90), which returns the key owner's upcoming birthdays across every tree they belong
-to, with absolute `photoUrl` and `href`.
+to, with absolute `photoUrl` and `href`. This is the feed the
+[HomeHub](https://github.com/John710/homehub) dashboard's birthdays widget reads — no browser
+session, just the key.
 
 ## Server requirements
 
