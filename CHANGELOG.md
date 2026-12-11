@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.10.0] - 2026-12-12
+
 ### Added
 
 - OIDC sign-in (genericOAuth) with the suite's first-user choke point and verified-email
