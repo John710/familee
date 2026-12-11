@@ -35,7 +35,7 @@ export function CalendarTokenButton({ slug }: { slug: string }) {
         startTransition(async () => {
             const result = await rotateCalendarTokenAction({ slug });
             if (!result.ok) {
-                setError(t(result.error as Parameters<typeof t>[0]));
+                setError(result.message ?? t(result.error as Parameters<typeof t>[0]));
                 return;
             }
             router.refresh();

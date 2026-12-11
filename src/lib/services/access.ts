@@ -18,7 +18,7 @@ import { normalizeEmail, validateName, validatePassword } from "@/lib/validation
 
 export type AccessResult =
     | { ok: true; email: string; slug?: string }
-    | { ok: false; error: string };
+    | { ok: false; error: string; message?: string };
 
 export async function setup(input: {
     name: string;

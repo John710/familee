@@ -18,7 +18,9 @@ import { atLeast, type MemberRole } from "@/lib/roles";
 import { getCurrentUser } from "@/lib/session";
 import { getTreeAccess } from "@/lib/tree-access";
 
-export type LibraryResult = { ok: true; id?: string } | { ok: false; error: string };
+export type LibraryResult =
+    | { ok: true; id?: string }
+    | { ok: false; error: string; message?: string };
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 

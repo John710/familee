@@ -20,8 +20,10 @@ export type ApiKeyListRow = {
     lastUsedAt: Date | null;
 };
 
-export type ApiKeyCreateResult = { ok: true; token: string } | { ok: false; error: string };
-export type ApiKeyRevokeResult = { ok: true } | { ok: false; error: string };
+export type ApiKeyCreateResult =
+    | { ok: true; token: string }
+    | { ok: false; error: string; message?: string };
+export type ApiKeyRevokeResult = { ok: true } | { ok: false; error: string; message?: string };
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 

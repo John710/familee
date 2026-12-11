@@ -51,7 +51,7 @@ export function MembersPanel({
         startTransition(async () => {
             const result = await createInvitationAction({ slug, email, role });
             if (!result.ok) {
-                setError(t(result.error as Parameters<typeof t>[0]));
+                setError(result.message ?? t(result.error as Parameters<typeof t>[0]));
                 return;
             }
             setLink({ url: result.url, expiresAt: result.expiresAt });
@@ -64,7 +64,7 @@ export function MembersPanel({
         startTransition(async () => {
             const result = await revokeInvitationAction({ slug, invitationId });
             if (!result.ok) {
-                setError(t(result.error as Parameters<typeof t>[0]));
+                setError(result.message ?? t(result.error as Parameters<typeof t>[0]));
                 return;
             }
             router.refresh();

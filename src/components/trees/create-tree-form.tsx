@@ -30,7 +30,7 @@ export function CreateTreeForm() {
         startTransition(async () => {
             const result = await createTreeAction({ title, slug });
             if (!result.ok) {
-                setError(t(result.error as Parameters<typeof t>[0]));
+                setError(result.message ?? t(result.error as Parameters<typeof t>[0]));
                 return;
             }
             router.push(`/trees/${result.slug}/members`);

@@ -96,7 +96,7 @@ export function PersonForm({
             if (personId) {
                 const result = await updatePersonAction({ slug, personId, ...values });
                 if (!result.ok) {
-                    setError(t(result.error as Parameters<typeof t>[0]));
+                    setError(result.message ?? t(result.error as Parameters<typeof t>[0]));
                     return;
                 }
                 setSaved(true);
@@ -107,7 +107,7 @@ export function PersonForm({
 
             const result = await createPersonAction({ slug, ...values });
             if (!result.ok) {
-                setError(t(result.error as Parameters<typeof t>[0]));
+                setError(result.message ?? t(result.error as Parameters<typeof t>[0]));
                 return;
             }
             router.push(`/trees/${slug}/persons/${result.personId}`);

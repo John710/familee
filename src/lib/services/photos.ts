@@ -26,13 +26,15 @@ import { atLeast, type MemberRole } from "@/lib/roles";
 import { getCurrentUser } from "@/lib/session";
 import { getTreeAccess } from "@/lib/tree-access";
 
-export type PhotoResult = { ok: true } | { ok: false; error: string };
+export type PhotoResult = { ok: true } | { ok: false; error: string; message?: string };
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 async function editorAccess(
     slug: string,
-): Promise<{ ok: true; treeId: string; userId: string } | { ok: false; error: string }> {
+): Promise<
+    { ok: true; treeId: string; userId: string } | { ok: false; error: string; message?: string }
+> {
     const user = await getCurrentUser();
     if (!user) return { ok: false, error: "auth.needSignIn" };
 

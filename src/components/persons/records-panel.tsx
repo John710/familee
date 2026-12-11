@@ -96,9 +96,9 @@ export function RecordsPanel({
 
     const translate = (key: string) => t(key as Parameters<typeof t>[0]);
 
-    function finish(result: { ok: true } | { ok: false; error: string }) {
+    function finish(result: { ok: true } | { ok: false; error: string; message?: string }) {
         if (!result.ok) {
-            setError(translate(result.error));
+            setError(result.message ?? translate(result.error));
             return false;
         }
         setEditing(null);

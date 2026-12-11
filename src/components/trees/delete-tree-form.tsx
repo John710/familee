@@ -45,7 +45,7 @@ export function DeleteTreeForm({
         startTransition(async () => {
             const result = await deleteTreeAction({ slug, confirmSlug: typed.trim() });
             if (!result.ok) {
-                setError(t(result.error as Parameters<typeof t>[0]));
+                setError(result.message ?? t(result.error as Parameters<typeof t>[0]));
                 return;
             }
             router.push("/trees");

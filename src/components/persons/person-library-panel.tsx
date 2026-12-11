@@ -53,9 +53,12 @@ export function PersonLibraryPanel({
     const [error, setError] = useState<string | null>(null);
     const [pending, startTransition] = useTransition();
 
-    function finish(result: { ok: true } | { ok: false; error: string }, done?: () => void) {
+    function finish(
+        result: { ok: true } | { ok: false; error: string; message?: string },
+        done?: () => void,
+    ) {
         if (!result.ok) {
-            setError(t(result.error as Parameters<typeof t>[0]));
+            setError(result.message ?? t(result.error as Parameters<typeof t>[0]));
             return;
         }
         done?.();

@@ -77,7 +77,7 @@ export function RecordDuplicateList({
                         ? await mergePlacesAction({ slug, keepId: keep.id, dropId: entry.id })
                         : await mergeSourcesAction({ slug, keepId: keep.id, dropId: entry.id });
                 if (!result.ok) {
-                    setError(t(result.error as Parameters<typeof t>[0]));
+                    setError(result.message ?? t(result.error as Parameters<typeof t>[0]));
                     return;
                 }
                 records += 1;

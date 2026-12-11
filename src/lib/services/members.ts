@@ -17,7 +17,7 @@ import { atLeast, INVITABLE_ROLES, type InvitableRole, type MemberRole } from "@
 import { getCurrentUser } from "@/lib/session";
 import { getTreeAccess } from "@/lib/tree-access";
 
-export type MemberResult = { ok: true } | { ok: false; error: string };
+export type MemberResult = { ok: true } | { ok: false; error: string; message?: string };
 
 type Target = { treeId: string; actorId: string; role: MemberRole };
 
@@ -25,7 +25,7 @@ type Target = { treeId: string; actorId: string; role: MemberRole };
 async function findManageableMember(
     slug: string,
     targetUserId: string,
-): Promise<{ ok: true; target: Target } | { ok: false; error: string }> {
+): Promise<{ ok: true; target: Target } | { ok: false; error: string; message?: string }> {
     const user = await getCurrentUser();
     if (!user) return { ok: false, error: "auth.needSignIn" };
 

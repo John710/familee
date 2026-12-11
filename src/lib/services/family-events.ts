@@ -21,7 +21,9 @@ import { getCurrentUser } from "@/lib/session";
 import { getTreeAccess } from "@/lib/tree-access";
 import { listFamilyEventTypes } from "@/lib/unions";
 
-export type FamilyEventResult<T = object> = ({ ok: true } & T) | { ok: false; error: string };
+export type FamilyEventResult<T = object> =
+    | ({ ok: true } & T)
+    | { ok: false; error: string; message?: string };
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 

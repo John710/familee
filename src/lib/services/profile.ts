@@ -15,7 +15,7 @@ import { isUniqueViolation } from "@/lib/db-errors";
 import { getCurrentUser } from "@/lib/session";
 import { getTreeAccess } from "@/lib/tree-access";
 
-export type ProfileResult = { ok: true } | { ok: false; error: string };
+export type ProfileResult = { ok: true } | { ok: false; error: string; message?: string };
 
 export async function setSelfPerson(input: {
     slug: string;

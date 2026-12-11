@@ -93,7 +93,7 @@ export function EventPhotos({
         const result = await removeEventPhotoAction({ slug, eventId, mediaId });
         setBusy(false);
         if (!result.ok) {
-            setError(t(result.error as Parameters<typeof t>[0]));
+            setError(result.message ?? t(result.error as Parameters<typeof t>[0]));
             return;
         }
         setViewing(null);

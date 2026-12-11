@@ -20,7 +20,7 @@ import { getTreeAccess } from "@/lib/tree-access";
 
 export type MergeResult =
     | { ok: true; names: number; events: number; photos: number; unions: number }
-    | { ok: false; error: string };
+    | { ok: false; error: string; message?: string };
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -38,7 +38,9 @@ type MergeSummary = {
     children?: number;
 };
 
-export type RecordMergeResult = { ok: true; moved: number } | { ok: false; error: string };
+export type RecordMergeResult =
+    | { ok: true; moved: number }
+    | { ok: false; error: string; message?: string };
 
 /**
  * Runs one merge function and writes its line in the history in one transaction: a merge is never

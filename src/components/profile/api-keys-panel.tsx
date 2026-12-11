@@ -42,7 +42,7 @@ export function ApiKeysPanel({ keys }: { keys: ApiKeyRow[] }) {
         startTransition(async () => {
             const result = await createApiKeyAction({ name });
             if (!result.ok) {
-                setError(t(result.error as Parameters<typeof t>[0]));
+                setError(result.message ?? t(result.error as Parameters<typeof t>[0]));
                 return;
             }
             setCreated(result.token);
@@ -64,7 +64,7 @@ export function ApiKeysPanel({ keys }: { keys: ApiKeyRow[] }) {
         startTransition(async () => {
             const result = await revokeApiKeyAction({ keyId: key.id });
             if (!result.ok) {
-                setError(t(result.error as Parameters<typeof t>[0]));
+                setError(result.message ?? t(result.error as Parameters<typeof t>[0]));
                 return;
             }
             router.refresh();

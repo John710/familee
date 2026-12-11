@@ -58,7 +58,7 @@ export function EventCitations({
                 textExcerpt: String(form.get("textExcerpt") ?? ""),
             });
             if (!result.ok) {
-                setError(t(result.error as Parameters<typeof t>[0]));
+                setError(result.message ?? t(result.error as Parameters<typeof t>[0]));
                 return;
             }
             setAdding(false);
@@ -71,7 +71,7 @@ export function EventCitations({
         startTransition(async () => {
             const result = await deleteEventCitationAction({ slug, ...owner, citationId });
             if (!result.ok) {
-                setError(t(result.error as Parameters<typeof t>[0]));
+                setError(result.message ?? t(result.error as Parameters<typeof t>[0]));
                 return;
             }
             router.refresh();

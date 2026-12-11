@@ -45,7 +45,7 @@ export function TrashList({
         startTransition(async () => {
             const result = await restorePersonAction({ slug, personId });
             if (!result.ok) {
-                setError(t(result.error as Parameters<typeof t>[0]));
+                setError(result.message ?? t(result.error as Parameters<typeof t>[0]));
                 return;
             }
             router.refresh();
@@ -64,7 +64,7 @@ export function TrashList({
         startTransition(async () => {
             const result = await purgePersonAction({ slug, personId: row.personId });
             if (!result.ok) {
-                setError(t(result.error as Parameters<typeof t>[0]));
+                setError(result.message ?? t(result.error as Parameters<typeof t>[0]));
                 return;
             }
             router.refresh();

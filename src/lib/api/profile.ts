@@ -6,7 +6,7 @@
 
 import { apiSend } from "@/lib/api/client";
 
-export type ProfileResult = { ok: true } | { ok: false; error: string };
+export type ProfileResult = { ok: true } | { ok: false; error: string; message?: string };
 
 export function setSelfPersonAction(input: {
     slug: string;

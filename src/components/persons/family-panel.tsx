@@ -110,7 +110,7 @@ export function FamilyPanel({
                 type,
             });
             if (!result.ok) {
-                setError(t(result.error as Parameters<typeof t>[0]));
+                setError(result.message ?? t(result.error as Parameters<typeof t>[0]));
                 return;
             }
             formElement.reset();
@@ -130,7 +130,7 @@ export function FamilyPanel({
         startTransition(async () => {
             const result = await addChildAction({ slug, familyId, childId, relation });
             if (!result.ok) {
-                setError(t(result.error as Parameters<typeof t>[0]));
+                setError(result.message ?? t(result.error as Parameters<typeof t>[0]));
                 return;
             }
             formElement.reset();
@@ -158,7 +158,7 @@ export function FamilyPanel({
                 placeId: String(form.get("placeId") ?? "") || null,
             });
             if (!result.ok) {
-                setError(t(result.error as Parameters<typeof t>[0]));
+                setError(result.message ?? t(result.error as Parameters<typeof t>[0]));
                 return;
             }
             setEditing(null);
@@ -178,7 +178,7 @@ export function FamilyPanel({
         startTransition(async () => {
             const result = await deleteFamilyEventAction({ slug, familyId, eventId });
             if (!result.ok) {
-                setError(t(result.error as Parameters<typeof t>[0]));
+                setError(result.message ?? t(result.error as Parameters<typeof t>[0]));
                 return;
             }
             router.refresh();

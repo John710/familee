@@ -133,7 +133,7 @@ export function CropDialog({
                 crop: next,
             });
             if (!result.ok) {
-                setError(t(result.error as Parameters<typeof t>[0]));
+                setError(result.message ?? t(result.error as Parameters<typeof t>[0]));
                 return;
             }
             // The window stays open with the confirmation; the card behind is refreshed now.

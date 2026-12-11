@@ -34,7 +34,7 @@ export function SessionsList({ devices }: { devices: SignedInDevice[] }) {
         startTransition(async () => {
             const result = await revokeSessionAction({ sessionId });
             if (!result.ok) {
-                setError(t(result.error as Parameters<typeof t>[0]));
+                setError(result.message ?? t(result.error as Parameters<typeof t>[0]));
                 return;
             }
             router.refresh();
@@ -46,7 +46,7 @@ export function SessionsList({ devices }: { devices: SignedInDevice[] }) {
         startTransition(async () => {
             const result = await revokeOtherSessionsAction();
             if (!result.ok) {
-                setError(t(result.error as Parameters<typeof t>[0]));
+                setError(result.message ?? t(result.error as Parameters<typeof t>[0]));
                 return;
             }
             router.refresh();

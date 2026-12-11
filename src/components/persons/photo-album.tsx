@@ -162,7 +162,7 @@ export function PhotoAlbum({
         startTransition(async () => {
             const result = await setMainPhotoAction({ slug, personId, mediaId });
             if (!result.ok) {
-                setError(translate(result.error));
+                setError(result.message ?? translate(result.error));
                 return;
             }
             router.refresh();
@@ -177,7 +177,7 @@ export function PhotoAlbum({
         startTransition(async () => {
             const result = await setPhotoCaptionAction({ slug, personId, mediaId, caption });
             if (!result.ok) {
-                setError(translate(result.error));
+                setError(result.message ?? translate(result.error));
                 return;
             }
             router.refresh();
@@ -196,7 +196,7 @@ export function PhotoAlbum({
         startTransition(async () => {
             const result = await setPhotoDateAction({ slug, mediaId, date });
             if (!result.ok) {
-                setError(translate(result.error));
+                setError(result.message ?? translate(result.error));
                 return;
             }
             router.refresh();
@@ -208,7 +208,7 @@ export function PhotoAlbum({
         startTransition(async () => {
             const result = await movePhotoAction({ slug, personId, mediaId, delta });
             if (!result.ok) {
-                setError(translate(result.error));
+                setError(result.message ?? translate(result.error));
                 return;
             }
             router.refresh();
@@ -233,7 +233,7 @@ export function PhotoAlbum({
                 personIds: tagDraft,
             });
             if (!result.ok) {
-                setError(translate(result.error));
+                setError(result.message ?? translate(result.error));
                 return;
             }
             router.refresh();
@@ -252,7 +252,7 @@ export function PhotoAlbum({
         startTransition(async () => {
             const result = await removePersonPhotoAction({ slug, personId, mediaId });
             if (!result.ok) {
-                setError(translate(result.error));
+                setError(result.message ?? translate(result.error));
                 return;
             }
             // The photograph may have been the one open in the window.

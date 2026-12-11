@@ -38,7 +38,7 @@ export function SetupForm({ next }: { next: string }) {
         startTransition(async () => {
             const result = await setupAction({ name, email, password });
             if (!result.ok) {
-                setError(t(result.error as Parameters<typeof t>[0]));
+                setError(result.message ?? t(result.error as Parameters<typeof t>[0]));
                 return;
             }
 

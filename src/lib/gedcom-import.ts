@@ -30,7 +30,7 @@ export type ImportResult =
           /** The people of the file who were joined to a person already in the tree. */
           joined: number;
       }
-    | { ok: false; error: string };
+    | { ok: false; error: string; message?: string };
 
 type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
 

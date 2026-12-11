@@ -44,7 +44,9 @@ export type ParsedDate = {
     original: string;
 };
 
-export type DateParseResult = { ok: true; value: ParsedDate | null } | { ok: false; error: string };
+export type DateParseResult =
+    | { ok: true; value: ParsedDate | null }
+    | { ok: false; error: string; message?: string };
 
 /** The words the parser knows, per meaning. Each list holds the alternatives of one word. */
 export type DateWords = {

@@ -18,7 +18,7 @@ import { getTreeAccess } from "@/lib/tree-access";
 
 export type UnionResult<T extends object = object> =
     | ({ ok: true } & T)
-    | { ok: false; error: string };
+    | { ok: false; error: string; message?: string };
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 

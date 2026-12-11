@@ -21,7 +21,9 @@ import { getCurrentUser } from "@/lib/session";
 import { getTreeAccess } from "@/lib/tree-access";
 import { normalizeEmail } from "@/lib/validation";
 
-export type ResetResult = { ok: true; url: string } | { ok: false; error: string };
+export type ResetResult =
+    | { ok: true; url: string }
+    | { ok: false; error: string; message?: string };
 
 export async function issueResetLink(input: { slug: string; email: string }): Promise<ResetResult> {
     const user = await getCurrentUser();

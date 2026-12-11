@@ -79,7 +79,7 @@ export function PlacesPanel({
         startTransition(async () => {
             const result = await savePlaceAction(input);
             if (!result.ok) {
-                setError(t(result.error as Parameters<typeof t>[0]));
+                setError(result.message ?? t(result.error as Parameters<typeof t>[0]));
                 return;
             }
             setEditing(null);
@@ -98,7 +98,7 @@ export function PlacesPanel({
         startTransition(async () => {
             const result = await deletePlaceAction({ slug, id: place.id });
             if (!result.ok) {
-                setError(t(result.error as Parameters<typeof t>[0]));
+                setError(result.message ?? t(result.error as Parameters<typeof t>[0]));
                 return;
             }
             router.refresh();

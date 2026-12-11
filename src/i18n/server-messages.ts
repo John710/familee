@@ -76,10 +76,25 @@ export function codeForKey(key: string): string {
 }
 
 /**
- * A service result as an API response, in the uniform envelope: successes pass through
- * unchanged; a failure keeps its extra fields and gains the code and the localized message
- * next to the `ok: false` flag. The HTTP status stays 200 for service results, as before —
- * the routes with proper statuses (the photo uploads) use their own reply() instead.
+ * The HTTP status of a service error key (the suite's strict envelope):
+ * need-sign-in 401, no-permission 403, any `*notFound` 404, validation 400,
+ * the generic catch-all 500, everything else 400.
+ */
+export function statusForErrorKey(key: string): number {
+    if (key === "auth.needSignIn") return 401;
+    if (key === "auth.noPermission") return 403;
+    if (key.toLowerCase().endsWith("notfound")) return 404;
+    if (key === "errors.generic") return 500;
+    return 400;
+}
+
+/**
+ * A service result as an API response, in the suite's strict envelope
+ * `{error: "CODE", message}` (as in HomeHub/FinApp): successes pass through
+ * unchanged; a failure keeps its extra fields, drops the internal `ok` flag,
+ * and carries the code plus the localized message at a real HTTP status
+ * (derived from the error key unless the route pins one). The browser client
+ * (lib/api/client.ts) puts `ok: false` back on for the components' sake.
  */
 export async function apiResult(
     result: {
@@ -94,11 +109,10 @@ export async function apiResult(
     const key = typeof error === "string" ? error : "errors.generic";
     return Response.json(
         {
-            ok: false,
             error: codeForKey(key),
             message: await localizedMessage(key),
             ...rest,
         },
-        init,
+        { ...init, status: init?.status ?? statusForErrorKey(key) },
     );
 }

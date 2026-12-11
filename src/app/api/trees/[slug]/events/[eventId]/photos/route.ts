@@ -33,7 +33,6 @@ async function reply(
     const values = typeof extra.limit === "number" ? { limit: `${extra.limit} MB` } : undefined;
     return Response.json(
         {
-            ok: false,
             error: codeForKey(error),
             message: await localizedMessage(error, values),
             ...extra,

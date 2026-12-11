@@ -56,7 +56,7 @@ export function SourcesPanel({
         startTransition(async () => {
             const result = await saveSourceAction(input);
             if (!result.ok) {
-                setError(t(result.error as Parameters<typeof t>[0]));
+                setError(result.message ?? t(result.error as Parameters<typeof t>[0]));
                 return;
             }
             setEditing(null);
@@ -75,7 +75,7 @@ export function SourcesPanel({
         startTransition(async () => {
             const result = await deleteSourceAction({ slug, id: source.id });
             if (!result.ok) {
-                setError(t(result.error as Parameters<typeof t>[0]));
+                setError(result.message ?? t(result.error as Parameters<typeof t>[0]));
                 return;
             }
             router.refresh();

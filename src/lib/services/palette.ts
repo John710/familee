@@ -31,7 +31,7 @@ export type PaletteResult =
           commands: { key: PaletteCommandKey; href: string }[];
           hits: PaletteHit[];
       }
-    | { ok: false; error: string };
+    | { ok: false; error: string; message?: string };
 
 export async function searchPalette(input: {
     slug: string | null;

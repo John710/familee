@@ -26,7 +26,7 @@ export function ResetLinkButton({ slug, email }: { slug: string; email: string }
             const result = await issueResetLinkAction({ slug, email });
             if (!result.ok) {
                 setUrl(null);
-                setError(t(result.error as Parameters<typeof t>[0]));
+                setError(result.message ?? t(result.error as Parameters<typeof t>[0]));
                 return;
             }
             setUrl(result.url);

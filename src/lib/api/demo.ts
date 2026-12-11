@@ -6,7 +6,7 @@
 
 import { apiSend } from "@/lib/api/client";
 
-export type DemoResult = { ok: true } | { ok: false; error: string };
+export type DemoResult = { ok: true } | { ok: false; error: string; message?: string };
 
 export function createDemoTreeAction(): Promise<DemoResult> {
     return apiSend<DemoResult>("/api/demo-tree", "POST");

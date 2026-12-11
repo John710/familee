@@ -36,7 +36,7 @@ export function SelfPersonSelect({
                 personId: value === "" ? null : value,
             });
             if (!result.ok) {
-                setError(t(result.error as Parameters<typeof t>[0]));
+                setError(result.message ?? t(result.error as Parameters<typeof t>[0]));
                 return;
             }
             router.refresh();

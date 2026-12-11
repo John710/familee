@@ -14,7 +14,7 @@ import { db, schema } from "@/db";
 import { auth } from "@/lib/auth";
 import { getCurrentUser } from "@/lib/session";
 
-export type SessionResult = { ok: true } | { ok: false; error: string };
+export type SessionResult = { ok: true } | { ok: false; error: string; message?: string };
 
 export async function revokeSession(input: { sessionId: string }): Promise<SessionResult> {
     const user = await getCurrentUser();

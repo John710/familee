@@ -33,7 +33,10 @@ export function DemoDataButton() {
         startTransition(async () => {
             const result = await createDemoTreeAction();
             if (!result.ok) {
-                setMessage({ ok: false, text: t(result.error as Parameters<typeof t>[0]) });
+                setMessage({
+                    ok: false,
+                    text: result.message ?? t(result.error as Parameters<typeof t>[0]),
+                });
                 return;
             }
             setMessage({ ok: true, text: t("profile.demo.done") });

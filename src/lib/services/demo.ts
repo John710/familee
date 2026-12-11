@@ -22,7 +22,7 @@ import { removeTreeFiles } from "@/lib/media-storage";
 import { getCurrentUser } from "@/lib/session";
 import { DEMO_SLUG } from "@/lib/validation";
 
-export type DemoResult = { ok: true } | { ok: false; error: string };
+export type DemoResult = { ok: true } | { ok: false; error: string; message?: string };
 
 /** The id db/seed.sql gives the demo tree; a "demo" tree with any other id is not the seed's. */
 const DEMO_TREE_ID = "11111111-1111-4111-8111-111111111111";

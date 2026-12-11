@@ -21,7 +21,7 @@ import { isReservedSlug, normalizeEmail, validateName, validateSlug } from "@/li
 
 export type TreeResult<T extends object = object> =
     | ({ ok: true } & T)
-    | { ok: false; error: string };
+    | { ok: false; error: string; message?: string };
 
 /** Creates a tree; the caller becomes its owner. */
 export async function createTree(input: {
