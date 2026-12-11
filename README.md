@@ -17,7 +17,7 @@
 
 Familee keeps your family's archive: people, marriages and children, life events with places, sources, notes and photographs. The tree is drawn as cards; a click opens a person for editing.
 
-It runs on your server against the Postgres and Redis containers already there (it starts none of its own); reach it by IP and port, or behind Traefik over HTTPS. The interface is English by default, Russian at `/ru`.
+It runs on your server against the Postgres container already there (it starts none of its own); reach it by IP and port, or behind Traefik over HTTPS. The interface is English by default, Russian at `/ru`.
 
 ## What it does
 
@@ -48,7 +48,7 @@ It runs on your server against the Postgres and Redis containers already there (
 
 ## Under the hood
 
-TypeScript on Next.js 16 + React 19, Postgres via Drizzle, better-auth sessions in Postgres, Redis cache, Tailwind + daisyUI, next-intl, the tree drawn with @xyflow/react (our own layout), photo previews by sharp.
+TypeScript on Next.js 16 + React 19, Postgres via Drizzle, better-auth sessions in Postgres, Tailwind + daisyUI, next-intl, the tree drawn with @xyflow/react (our own layout), photo previews by sharp.
 
 The browser talks to route handlers under `src/app/api` via `fetch` (no server actions); most need a session. Two endpoints serve other machines on the home network with the tree's calendar token instead: the iCalendar feed (`/api/calendar/<token>`) and the birthdays JSON (`/api/calendar/<token>/birthdays`); an unknown token answers as a nonexistent tree.
 
@@ -57,10 +57,10 @@ A person can also issue an **API key** (only its SHA-256 hash and last four char
 ## Server requirements
 
 - Docker with the compose plugin.
-- Postgres and Redis already running on the server. The Postgres server needs the `pgcrypto`,
+- Postgres already running on the server. The Postgres server needs the `pgcrypto`,
   `pg_trgm` and `btree_gin` extensions available.
-- The Postgres and Redis containers must be reachable by name from one Docker network, the one set
-  as `DATA_NETWORK`. The application joins that network and connects to them by name.
+- The Postgres container must be reachable by name from one Docker network, the one set
+  as `DATA_NETWORK`. The application joins that network and connects to it by name.
 - Optional: Traefik, if you want HTTPS on a domain. Without it the archive is reached by IP address.
 - Optional: a way out to `api.github.com`, so that the footer can announce a newer release. The
   server asks for it, once every six hours at most; without a way out the footer shows its version
@@ -98,7 +98,7 @@ its own `familee` schema. In that case the role needs the `create` privilege on 
 `DATABASE_URL` points at the existing database name.
 
 **2. Configuration.** Copy `.env.example` to `.env`, set its permissions to `600` and fill it in. You
-must set `DATABASE_URL`, `REDIS_URL`, `DATA_NETWORK` and `BETTER_AUTH_SECRET`. For the secret, run
+must set `DATABASE_URL`, `DATA_NETWORK` and `BETTER_AUTH_SECRET`. For the secret, run
 `openssl rand -base64 48`.
 
 **3. How the archive is reached.** Choose one of two ways in `.env`:
@@ -310,14 +310,14 @@ not a backup.
 
 ## Monitoring
 
-The container's healthcheck asks `/api/ready`, which answers 200 only when both Postgres and Redis
-answer and names the one that is down otherwise. `docker ps` therefore shows a container whose
+The container's healthcheck asks `/api/ready`, which answers 200 only when Postgres
+answers. `docker ps` therefore shows a container whose
 database is gone as unhealthy instead of as working. The same address serves an external monitor
 (Uptime Kuma, Gatus, a `curl` from cron):
 
 ```bash
 curl -fsS https://familee.example.com/api/ready
-# {"status":"ready","checks":{"database":true,"redis":true},"time":"..."}
+# {"status":"ready","checks":{"database":true},"time":"..."}
 ```
 
 `/api/health` stays as the cheap liveness check - the process answers, the database is not asked -

@@ -44,10 +44,9 @@ services:
         # of the list: what the container gets is visible in one place.
         environment:
             TZ: ${APP_TIME_ZONE:-Asia/Vladivostok}
-            # Postgres and Redis, already running (see the header).
+            # Postgres, already running (see the header).
             DATABASE_URL: ${DATABASE_URL}
             DATABASE_POOL_MAX: ${DATABASE_POOL_MAX:-10}
-            REDIS_URL: ${REDIS_URL}
             # Sign-in: the address the browser uses and the secret that signs the sessions.
             BETTER_AUTH_URL: ${BETTER_AUTH_URL}
             BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET}
@@ -121,7 +120,7 @@ services:
         restart: "no"
 
 networks:
-    # The network postgres and redis run in.
+    # The network postgres runs in.
     data:
         external: true
         name: ${DATA_NETWORK:-postgres}

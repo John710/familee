@@ -4,8 +4,8 @@
  * The one place that knows the variable names: server modules read settings from here instead
  * of reaching for process.env themselves, and a malformed value fails the boot with the
  * variable's name (never its value). Defaults mirror what the call sites used before this
- * module existed, so behavior does not change; the missing-value messages of the database and
- * Redis connections are kept verbatim. The unit-test loader (tests/loader.mjs) provides dummies,
+ * module existed, so behavior does not change; the missing-value message of the database
+ * connection is kept verbatim. The unit-test loader (tests/loader.mjs) provides dummies,
  * as in HomeHub. MEDIA_ROOT and MEDIA_MAX_UPLOAD_MB stay live reads (getters below): their
  * consumers and tests set them at runtime, per call.
  *
@@ -28,9 +28,6 @@ const envSchema = z.object({
             1,
             "DATABASE_URL is not set. Example: postgres://familee:password@postgres:5432/familee",
         ),
-    REDIS_URL: z
-        .string({ error: "REDIS_URL is not set. Example: redis://redis:6379/3" })
-        .min(1, "REDIS_URL is not set. Example: redis://redis:6379/3"),
     BETTER_AUTH_SECRET: z.string().min(1, "BETTER_AUTH_SECRET is not set (see .env.example)"),
     BETTER_AUTH_URL: z.string().url().optional(),
     TRUSTED_PROXIES: z.string().default(""),

@@ -6,14 +6,13 @@
  * the test runner loads this file (`node --import ./tests/loader.mjs --test tests/`).
  */
 
-import { existsSync } from "node:fs";
+import { statSync } from "node:fs";
 import { registerHooks } from "node:module";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 // Environment variables for tests: lib/env.ts reads them on import.
 process.env.DATABASE_URL ??= "postgres://familee:familee@localhost:5432/familee";
-process.env.REDIS_URL ??= "redis://localhost:6379/3";
 process.env.BETTER_AUTH_SECRET ??= "test-secret-0123456789abcdef0123456789";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -24,8 +23,12 @@ registerHooks({
 
         const base = path.join(root, "src", specifier.slice(2));
         for (const candidate of [base, `${base}.ts`, `${base}.tsx`, path.join(base, "index.ts")]) {
-            if (existsSync(candidate)) {
-                return { url: pathToFileURL(candidate).href, shortCircuit: true };
+            try {
+                if (statSync(candidate).isFile()) {
+                    return { url: pathToFileURL(candidate).href, shortCircuit: true };
+                }
+            } catch {
+                // not there - try the next candidate
             }
         }
         return nextResolve(specifier, context);
