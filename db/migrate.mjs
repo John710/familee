@@ -146,7 +146,9 @@ async function migrateSqlite() {
     try {
         const files = migrationFiles(path.join(here, "migrations-sqlite"));
         const [journalTable] = db
-            .prepare("SELECT name FROM sqlite_master WHERE type='table' AND name='schema_migrations'")
+            .prepare(
+                "SELECT name FROM sqlite_master WHERE type='table' AND name='schema_migrations'",
+            )
             .all();
         const applied = journalTable
             ? new Set(
