@@ -12,11 +12,12 @@ import { setRequestLocale } from "next-intl/server";
 import { SignInForm } from "@/components/auth/sign-in-form";
 import { localizedPath } from "@/i18n/paths";
 import { routing } from "@/i18n/routing";
+import { oidcEnabled, oidcProviderName } from "@/lib/env";
 import { safeNextPath } from "@/lib/safe-path";
 import { getCurrentUser } from "@/lib/session";
 
 type Params = { locale: string };
-type SearchParams = { next?: string };
+type SearchParams = { next?: string; error?: string };
 
 export default async function SignInPage({
     params,
@@ -29,7 +30,7 @@ export default async function SignInPage({
     if (!hasLocale(routing.locales, locale)) notFound();
     setRequestLocale(locale);
 
-    const { next } = await searchParams;
+    const { next, error } = await searchParams;
     const target = safeNextPath(next);
 
     if (await getCurrentUser()) {
@@ -38,7 +39,11 @@ export default async function SignInPage({
 
     return (
         <div className="flex justify-center py-10">
-            <SignInForm next={localizedPath(locale, target)} />
+            <SignInForm
+                next={localizedPath(locale, target)}
+                oidcProviderName={oidcEnabled ? oidcProviderName : undefined}
+                oidcFailed={error !== undefined}
+            />
         </div>
     );
 }

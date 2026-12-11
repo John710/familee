@@ -14,12 +14,16 @@ import { hasLocale } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { type ApiKeyRow, ApiKeysPanel } from "@/components/profile/api-keys-panel";
 import { DemoDataButton } from "@/components/profile/demo-data-button";
+import { LinkedAccountSection } from "@/components/profile/linked-account";
 import { ProfileForm } from "@/components/profile/profile-form";
 import { SelfPersonSelect } from "@/components/profile/self-person-select";
 import { SessionsList, type SignedInDevice } from "@/components/profile/sessions-list";
+import { TwoFactorSection } from "@/components/profile/two-factor-section";
 import { db, schema } from "@/db";
 import { routing } from "@/i18n/routing";
 import { auth } from "@/lib/auth";
+import { oidcEnabled, oidcProviderName } from "@/lib/env";
+import { linkedAccountInfo } from "@/lib/oidc";
 import { profileCover } from "@/lib/profile-cover";
 import { listApiKeys } from "@/lib/services/api-keys";
 import { requireUser } from "@/lib/session";
@@ -49,6 +53,17 @@ export default async function ProfilePage({ params }: { params: Promise<Params> 
         .from(schema.users)
         .where(eq(schema.users.id, user.id))
         .limit(1);
+
+    const [security] = await db
+        .select({ twoFactorEnabled: schema.users.twoFactorEnabled })
+        .from(schema.users)
+        .where(eq(schema.users.id, user.id))
+        .limit(1);
+    const linkedAccounts = await db
+        .select({ id: schema.accounts.id, providerId: schema.accounts.providerId })
+        .from(schema.accounts)
+        .where(eq(schema.accounts.userId, user.id));
+    const linked = linkedAccountInfo(linkedAccounts);
 
     // The token itself never leaves the server: the list carries only the row id.
     const current = await auth.api.getSession({ headers: await headers() });
@@ -140,6 +155,23 @@ export default async function ProfilePage({ params }: { params: Promise<Params> 
                 <p className="text-base-content/60 text-sm">{t("profile.sessionsHint")}</p>
                 <SessionsList devices={devices} />
             </section>
+
+            <section className="flex min-w-0 flex-col gap-4 lg:col-span-2">
+                <TwoFactorSection
+                    enabled={security?.twoFactorEnabled ?? false}
+                    hasPassword={linked.hasPassword}
+                />
+            </section>
+
+            {oidcEnabled && (
+                <section className="flex min-w-0 flex-col gap-4 lg:col-span-2">
+                    <LinkedAccountSection
+                        providerName={oidcProviderName}
+                        linkedAccountId={linked.oidcLinkedAccountId}
+                        hasPassword={linked.hasPassword}
+                    />
+                </section>
+            )}
 
             <section className="flex min-w-0 flex-col gap-4 lg:col-span-2">
                 <h2 className="text-lg font-semibold">{t("profile.apiKeys.title")}</h2>

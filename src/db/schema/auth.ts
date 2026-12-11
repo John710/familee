@@ -10,7 +10,16 @@
  */
 
 import { sql } from "drizzle-orm";
-import { boolean, check, index, text, timestamp, unique, uniqueIndex } from "drizzle-orm/pg-core";
+import {
+    boolean,
+    check,
+    index,
+    integer,
+    text,
+    timestamp,
+    unique,
+    uniqueIndex,
+} from "drizzle-orm/pg-core";
 
 import { appRoleEnum, familee } from "./enums";
 
@@ -33,6 +42,9 @@ export const users = familee.table(
 
         /** The interface language: the key of a messages/<locale>.json file. */
         locale: text("locale").notNull().default("ru"),
+
+        /** The two-factor plugin's switch on the user row (see lib/auth.ts). */
+        twoFactorEnabled: boolean("two_factor_enabled").default(false),
 
         banned: boolean("banned").notNull().default(false),
         banReason: text("ban_reason"),
@@ -140,6 +152,27 @@ export const verifications = familee.table(
     (t) => [index("verifications_identifier_idx").on(t.identifier)],
 );
 
+/**
+ * The two-factor plugin's table (model: twoFactor, pluralised by the adapter
+ * to twoFactors): the TOTP secret and the backup codes of one user. Created
+ * by migration 0021.
+ */
+export const twoFactors = familee.table(
+    "two_factor",
+    {
+        id: text("id").primaryKey(),
+        secret: text("secret").notNull(),
+        backupCodes: text("backup_codes").notNull(),
+        userId: text("user_id")
+            .notNull()
+            .references(() => users.id, { onDelete: "cascade" }),
+        verified: boolean("verified").default(true),
+        failedVerificationCount: integer("failed_verification_count").default(0),
+        lockedUntil: timestamp("locked_until", { withTimezone: true, mode: "date" }),
+    },
+    (t) => [index("twoFactor_secret_idx").on(t.secret), index("twoFactor_userId_idx").on(t.userId)],
+);
+
 export type User = typeof users.$inferSelect;
 export type NewUser = typeof users.$inferInsert;
 export type Session = typeof sessions.$inferSelect;
@@ -148,3 +181,5 @@ export type Account = typeof accounts.$inferSelect;
 export type NewAccount = typeof accounts.$inferInsert;
 export type Verification = typeof verifications.$inferSelect;
 export type NewVerification = typeof verifications.$inferInsert;
+export type TwoFactor = typeof twoFactors.$inferSelect;
+export type NewTwoFactor = typeof twoFactors.$inferInsert;

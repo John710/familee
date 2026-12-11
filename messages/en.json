@@ -110,7 +110,17 @@
         "resetSubtitle": "The link you received is valid for one hour and works once.",
         "resetSubmit": "Save the new password",
         "resetInvalid": "This reset link is not valid or has expired. Ask an administrator for a new one.",
-        "newPassword": "New password"
+        "newPassword": "New password",
+        "oidcWithProvider": "Continue with {provider}",
+        "oidcFailed": "Could not sign in through the provider. Try again or sign in with a password.",
+        "twoFactorTitle": "Verification code",
+        "twoFactorCode": "Code from the app",
+        "twoFactorBackupCode": "Backup code",
+        "twoFactorUseCode": "Use an app code",
+        "twoFactorUseBackup": "Use a backup code",
+        "twoFactorVerify": "Verify",
+        "twoFactorTrustDevice": "Trust this device for 30 days",
+        "twoFactorFailed": "Invalid code. Try again."
     },
     "profile": {
         "title": "Profile",
@@ -163,7 +173,27 @@
             "revokeTitle": "Revoke the key",
             "revokeConfirm": "The key \"{name}\" is revoked. Any app that uses it stops working at once.",
             "nameRequired": "Give the key a name"
-        }
+        },
+        "twoFactor": "Two-factor authentication",
+        "twoFactorHint": "Signing in with email and password will additionally ask for a code from an authenticator app. Provider sign-in is protected by the provider's own login.",
+        "twoFactorEnabled": "Two-factor authentication is enabled.",
+        "enableTwoFactor": "Enable 2FA",
+        "disableTwoFactor": "Disable 2FA",
+        "regenerateBackupCodes": "Generate new backup codes",
+        "backupCodesHint": "Keep the backup codes somewhere safe: each can be used once if the app is lost.",
+        "copied": "Copied",
+        "enterSecret": "Enter this secret in an authenticator app:",
+        "verifyCode": "Code from the app",
+        "verifyAndEnable": "Verify and enable",
+        "twoFactorPassword": "Your current password",
+        "twoFactorFailed": "Could not complete the 2FA operation. Check the password and code.",
+        "signInMethod": "Provider sign-in",
+        "signInLinked": "Sign-in through {provider} is linked to this account.",
+        "signInNotLinked": "Sign-in through {provider} is not linked. Link it to sign in to this account through the provider.",
+        "linkSignIn": "Link {provider}",
+        "unlinkSignIn": "Unlink",
+        "unlinkSignInTitle": "Unlink provider sign-in?",
+        "unlinkSignInDescription": "Sign-in through {provider} will stop working for this account. Password sign-in remains available."
     },
     "logo": {
         "invalid": "Choose a PNG, JPEG or WebP picture",

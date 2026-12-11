@@ -18,11 +18,12 @@ import { drizzleAdapter } from "@better-auth/drizzle-adapter";
 import { betterAuth } from "better-auth";
 import { APIError, createAuthMiddleware } from "better-auth/api";
 import { nextCookies } from "better-auth/next-js";
-import { username } from "better-auth/plugins";
-import { eq } from "drizzle-orm";
+import { genericOAuth, twoFactor, username } from "better-auth/plugins";
+import { count, eq } from "drizzle-orm";
 
 import { db, schema } from "@/db";
-import { env } from "@/lib/env";
+import { env, oidcEnabled } from "@/lib/env";
+import { canOidcCreateAccount, oidcDiscoveryUrl, oidcProfileName } from "@/lib/oidc";
 import { storeResetLink } from "@/lib/reset-link-store";
 import {
     clearSignInAttempts,
@@ -72,6 +73,33 @@ async function signInCounterKey(path: string, body: unknown): Promise<string | n
  * address in it; with it, the proxies are skipped and the client is the first address that is
  * not one of them. Empty in the address-and-port mode, where there is no proxy.
  */
+const { OIDC_ISSUER, OIDC_CLIENT_ID, OIDC_CLIENT_SECRET } = env;
+
+const oidcPlugin =
+    oidcEnabled && OIDC_ISSUER && OIDC_CLIENT_ID && OIDC_CLIENT_SECRET
+        ? genericOAuth({
+              config: [
+                  {
+                      providerId: "oidc",
+                      name: "OIDC",
+                      // OIDC_ISSUER is the provider's base issuer URL; better-auth wants
+                      // the discovery document URL, derived in lib/oidc.ts. The callback
+                      // to register at the provider is `<BETTER_AUTH_URL>/api/auth/callback/oidc`.
+                      discoveryUrl: oidcDiscoveryUrl(OIDC_ISSUER),
+                      clientId: OIDC_CLIENT_ID,
+                      clientSecret: OIDC_CLIENT_SECRET,
+                      scopes: ["openid", "profile", "email"],
+                      // The user name is mandatory locally, but providers vary in which
+                      // profile claims they send; fall back like the suite does.
+                      mapProfileToUser: (profile) => {
+                          const name = oidcProfileName(profile);
+                          return name ? { name } : {};
+                      },
+                  },
+              ],
+          })
+        : undefined;
+
 function trustedProxies(): string[] {
     return (env.TRUSTED_PROXIES ?? "")
         .split(",")
@@ -125,6 +153,42 @@ export const auth = betterAuth({
         storeSessionInDatabase: true,
     },
 
+    account: {
+        accountLinking: {
+            enabled: true,
+            // Local accounts are created by invitation, without local email
+            // verification, so requiring it would block every invited user's
+            // first provider sign-in. Implicit linking instead trusts the
+            // provider's `email_verified` claim alone.
+            requireLocalEmailVerified: false,
+        },
+    },
+
+    /**
+     * The choke point for accounts the adapter creates (the provider callback):
+     * only the very first user may arrive that way and becomes the
+     * administrator. Setup and invitation accounts are written by
+     * src/lib/accounts.ts directly and never pass this hook; signing in to an
+     * existing account never reaches it either.
+     */
+    databaseHooks: {
+        user: {
+            create: {
+                before: async (userRecord) => {
+                    const [row] = await db.select({ value: count() }).from(schema.users);
+                    const userCount = row?.value ?? 0;
+                    if (!canOidcCreateAccount(userCount)) {
+                        throw APIError.from("FORBIDDEN", {
+                            code: "REGISTRATION_CLOSED",
+                            message: "Registration is closed: an invitation is required",
+                        });
+                    }
+                    return { data: { ...userRecord, role: "admin" as const } };
+                },
+            },
+        },
+    },
+
     /**
      * better-auth's own limiter counts by address. Its default for sign-in is three attempts in
      * ten seconds, which is too strict for a family archive where several people sign in at
@@ -172,6 +236,12 @@ export const auth = betterAuth({
     plugins: [
         /** Sign-in by username as well as by e-mail; see the profile page. */
         username(),
+        // TOTP second factor for password sign-ins. The plugin challenges only
+        // the credential sign-in endpoints, so provider sign-ins rely on the
+        // provider's own login instead; allowPasswordless lets a provider-only
+        // account manage 2FA without a password it does not have.
+        twoFactor({ issuer: "Familee", allowPasswordless: true }),
+        ...(oidcPlugin ? [oidcPlugin] : []),
         nextCookies(),
     ],
 });

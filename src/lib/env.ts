@@ -31,6 +31,11 @@ const envSchema = z.object({
     BETTER_AUTH_SECRET: z.string().min(1, "BETTER_AUTH_SECRET is not set (see .env.example)"),
     BETTER_AUTH_URL: z.string().url().optional(),
     TRUSTED_PROXIES: z.string().default(""),
+    /** OIDC sign-in (genericOAuth): the whole trio must be set together, or none. */
+    OIDC_ISSUER: z.string().optional(),
+    OIDC_CLIENT_ID: z.string().optional(),
+    OIDC_CLIENT_SECRET: z.string().optional(),
+    OIDC_PROVIDER_NAME: z.string().optional(),
     APP_TIME_ZONE: z.string().optional(),
     TZ: z.string().optional(),
     DATABASE_POOL_MAX: z
@@ -60,6 +65,22 @@ if (!parsed.success) {
 }
 
 export const env = parsed.data;
+
+/** OIDC is on only when the whole trio is set; a partial set is a misconfiguration. */
+const oidcSetCount = [env.OIDC_ISSUER, env.OIDC_CLIENT_ID, env.OIDC_CLIENT_SECRET].filter(
+    (value) => value !== undefined && value !== "",
+).length;
+if (oidcSetCount !== 0 && oidcSetCount !== 3) {
+    throw new Error(
+        "[env] OIDC_ISSUER, OIDC_CLIENT_ID and OIDC_CLIENT_SECRET must be set together (or none)",
+    );
+}
+
+/** Whether the identity provider sign-in is configured. */
+export const oidcEnabled = oidcSetCount === 3;
+
+/** The provider name shown on the OIDC button. */
+export const oidcProviderName = env.OIDC_PROVIDER_NAME || "OIDC";
 
 // Live reads, WITHOUT the startup freeze above: mediaRoot() and uploadLimit() are called per
 // request and their tests set these variables between calls, so a frozen startup value would
