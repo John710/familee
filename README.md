@@ -91,9 +91,9 @@ The interface is in English by default and in Russian at `/ru`.
 
 <table>
   <tr>
-    <td><img src="screenshots/tree.png" alt="The family tree" width="300"></td>
-    <td><img src="screenshots/tree_card.png" alt="A card in the tree and its panel" width="300"></td>
-    <td><img src="screenshots/person.png" alt="A person page: the timeline and the age" width="300"></td>
+    <td><img src="docs/images/tree.png" alt="The family tree" width="300"></td>
+    <td><img src="docs/images/tree_card.png" alt="A card in the tree and its panel" width="300"></td>
+    <td><img src="docs/images/person.png" alt="A person page: the timeline and the age" width="300"></td>
   </tr>
 </table>
 

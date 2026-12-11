@@ -87,9 +87,9 @@ Familee — это место, где можно хранить семейный
 
 <table>
   <tr>
-    <td><img src="screenshots/tree.png" alt="Древо семьи" width="300"></td>
-    <td><img src="screenshots/tree_card.png" alt="Карточка в древе и её панель" width="300"></td>
-    <td><img src="screenshots/person.png" alt="Страница человека: хронология и возраст" width="300"></td>
+    <td><img src="docs/images/tree.png" alt="Древо семьи" width="300"></td>
+    <td><img src="docs/images/tree_card.png" alt="Карточка в древе и её панель" width="300"></td>
+    <td><img src="docs/images/person.png" alt="Страница человека: хронология и возраст" width="300"></td>
   </tr>
 </table>
 
