@@ -11,6 +11,7 @@ import { TreeDeciduous } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { BirthdayBell } from "@/components/layout/birthday-bell";
 import { CommandPalette, CommandPaletteButton } from "@/components/layout/command-palette";
+import { NotificationBell } from "@/components/layout/notification-bell";
 import { ProfileMenu } from "@/components/layout/profile-menu";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { localeNames } from "@/i18n/locale-names";
@@ -45,6 +46,7 @@ export async function SiteHeader() {
                 <div className="ml-auto flex shrink-0 items-center gap-1">
                     {user && <CommandPaletteButton />}
                     {user && <BirthdayBell />}
+                    {user && <NotificationBell />}
                     {user ? (
                         <ProfileMenu title={user.name || user.email} localeLabels={names} />
                     ) : (

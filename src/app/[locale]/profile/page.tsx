@@ -15,6 +15,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { type ApiKeyRow, ApiKeysPanel } from "@/components/profile/api-keys-panel";
 import { DemoDataButton } from "@/components/profile/demo-data-button";
 import { LinkedAccountSection } from "@/components/profile/linked-account";
+import { NotificationPrefsSection } from "@/components/profile/notification-prefs-section";
 import { ProfileForm } from "@/components/profile/profile-form";
 import { SelfPersonSelect } from "@/components/profile/self-person-select";
 import { SessionsList, type SignedInDevice } from "@/components/profile/sessions-list";
@@ -172,6 +173,10 @@ export default async function ProfilePage({ params }: { params: Promise<Params> 
                     />
                 </section>
             )}
+
+            <section className="flex min-w-0 flex-col gap-4 lg:col-span-2">
+                <NotificationPrefsSection />
+            </section>
 
             <section className="flex min-w-0 flex-col gap-4 lg:col-span-2">
                 <h2 className="text-lg font-semibold">{t("profile.apiKeys.title")}</h2>

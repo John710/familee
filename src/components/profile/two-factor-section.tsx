@@ -105,10 +105,10 @@ export function TwoFactorSection({
 
     const backupList = backupCodes.length > 0 && (
         <div className="flex flex-col gap-2">
-            <p className="text-sm text-base-content/70">{t("profile.backupCodesHint")}</p>
+            <p className="text-base-content/70 text-sm">{t("profile.backupCodesHint")}</p>
             <ul className="grid grid-cols-2 gap-1 font-mono text-sm">
                 {backupCodes.map((backupCode) => (
-                    <li key={backupCode} className="rounded bg-base-200 px-2 py-1">
+                    <li key={backupCode} className="bg-base-200 rounded px-2 py-1">
                         {backupCode}
                     </li>
                 ))}
@@ -141,7 +141,7 @@ export function TwoFactorSection({
 
             {enabled ? (
                 <>
-                    <p className="text-sm text-success">{t("profile.twoFactorEnabled")}</p>
+                    <p className="text-success text-sm">{t("profile.twoFactorEnabled")}</p>
                     {backupList}
                     <div className="flex flex-wrap items-end gap-2">
                         {passwordField}
@@ -165,8 +165,8 @@ export function TwoFactorSection({
                 </>
             ) : totpUri ? (
                 <>
-                    <p className="text-sm text-base-content/70">{t("profile.enterSecret")}</p>
-                    {secret && <code className="break-all font-mono text-sm">{secret}</code>}
+                    <p className="text-base-content/70 text-sm">{t("profile.enterSecret")}</p>
+                    {secret && <code className="font-mono text-sm break-all">{secret}</code>}
                     {backupList}
                     <form className="flex flex-wrap items-end gap-2" onSubmit={onVerify}>
                         <label className="flex flex-col gap-1 text-sm">

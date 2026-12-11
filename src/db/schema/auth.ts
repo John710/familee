@@ -46,6 +46,9 @@ export const users = familee.table(
         /** The two-factor plugin's switch on the user row (see lib/auth.ts). */
         twoFactorEnabled: boolean("two_factor_enabled").default(false),
 
+        /** Per-type notification switches as JSON (see lib/notify-types.ts); null = all on. */
+        notificationPrefs: text("notification_prefs"),
+
         banned: boolean("banned").notNull().default(false),
         banReason: text("ban_reason"),
         banExpires: timestamp("ban_expires", { withTimezone: true, mode: "date" }),

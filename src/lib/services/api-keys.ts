@@ -6,7 +6,7 @@
  * from the route handlers under src/app/api/profile/api-keys.
  */
 
-import { and, desc, eq } from "drizzle-orm";
+import { desc, eq } from "drizzle-orm";
 
 import { db, schema } from "@/db";
 import { deleteReturning } from "@/db/helpers";

@@ -193,7 +193,34 @@
         "linkSignIn": "Link {provider}",
         "unlinkSignIn": "Unlink",
         "unlinkSignInTitle": "Unlink provider sign-in?",
-        "unlinkSignInDescription": "Sign-in through {provider} will stop working for this account. Password sign-in remains available."
+        "unlinkSignInDescription": "Sign-in through {provider} will stop working for this account. Password sign-in remains available.",
+        "notificationsPrefsTitle": "Notifications",
+        "notificationsPrefsHint": "Choose which events notify you. New sources are on by default.",
+        "notifGroups": {
+            "people": "People",
+            "photos": "Photographs",
+            "members": "The tree"
+        },
+        "notifSources": {
+            "person_created": "Person added",
+            "person_updated": "Person edited",
+            "person_deleted": "Person deleted",
+            "person_restored": "Person restored",
+            "person_merged": "Duplicates merged",
+            "photo_added": "Photograph added",
+            "member_joined": "Member joined",
+            "gedcom_imported": "GEDCOM imported"
+        },
+        "notifHints": {
+            "person_created": "When somebody adds a person to the tree",
+            "person_updated": "When somebody edits a person's card",
+            "person_deleted": "When somebody moves a person to the trash",
+            "person_restored": "When somebody restores a person from the trash",
+            "person_merged": "When duplicate persons are merged into one",
+            "photo_added": "When a photograph is added to an album",
+            "member_joined": "When a new member joins the tree",
+            "gedcom_imported": "When a GEDCOM file is imported into the tree"
+        }
     },
     "logo": {
         "invalid": "Choose a PNG, JPEG or WebP picture",
@@ -1204,5 +1231,18 @@
         "cause_of_death": "Cause of death",
         "probate": "Probate",
         "will": "Will"
+    },
+    "notifications": {
+        "title": "Notifications",
+        "empty": "Nothing yet",
+        "markAll": "Mark all read",
+        "person_created": "{actor} added a person",
+        "person_updated": "{actor} edited a person",
+        "person_deleted": "{actor} moved a person to the trash",
+        "person_restored": "{actor} restored a person",
+        "person_merged": "{actor} merged duplicate persons",
+        "photo_added": "{actor} added a photograph",
+        "member_joined": "{actor} joined the tree",
+        "gedcom_imported": "{actor} imported a GEDCOM file"
     }
 }

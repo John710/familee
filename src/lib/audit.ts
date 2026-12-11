@@ -7,6 +7,7 @@
  */
 
 import { db, schema } from "@/db";
+import { notifyTreeActivity } from "@/lib/notify";
 
 export type AuditAction = (typeof schema.auditActionEnum.enumValues)[number];
 export type AuditChanges = Record<string, { from: unknown; to: unknown }>;
@@ -27,6 +28,14 @@ export async function writeAudit(entry: {
         entityId: entry.entityId,
         changes: entry.changes ?? null,
     });
+
+    // The other members of the tree hear about the write (lib/notify.ts). A notification
+    // problem must never break the write itself, so failures are only logged.
+    try {
+        await notifyTreeActivity(entry);
+    } catch (error) {
+        console.warn("notifyTreeActivity failed", error);
+    }
 }
 
 /**

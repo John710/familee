@@ -77,11 +77,11 @@ export function LinkedAccountSection({
             <div>
                 <h2 className="text-lg font-semibold">{t("profile.signInMethod")}</h2>
                 {linkedAccountId ? (
-                    <p className="text-sm text-base-content/70">
+                    <p className="text-base-content/70 text-sm">
                         {t("profile.signInLinked", { provider: providerName })}
                     </p>
                 ) : (
-                    <p className="text-sm text-base-content/70">
+                    <p className="text-base-content/70 text-sm">
                         {t("profile.signInNotLinked", { provider: providerName })}
                     </p>
                 )}

@@ -193,7 +193,34 @@
         "linkSignIn": "Привязать {provider}",
         "unlinkSignIn": "Отвязать",
         "unlinkSignInTitle": "Отвязать вход через провайдера?",
-        "unlinkSignInDescription": "Вход через {provider} перестанет работать для этого аккаунта. Вход по паролю останется доступен."
+        "unlinkSignInDescription": "Вход через {provider} перестанет работать для этого аккаунта. Вход по паролю останется доступен.",
+        "notificationsPrefsTitle": "Уведомления",
+        "notificationsPrefsHint": "Выберите, о чём уведомлять. Новые источники включены по умолчанию.",
+        "notifGroups": {
+            "people": "Люди",
+            "photos": "Фотографии",
+            "members": "Дерево"
+        },
+        "notifSources": {
+            "person_created": "Человек добавлен",
+            "person_updated": "Человек изменён",
+            "person_deleted": "Человек удалён",
+            "person_restored": "Человек восстановлен",
+            "person_merged": "Дубли объединены",
+            "photo_added": "Фотография добавлена",
+            "member_joined": "Участник присоединился",
+            "gedcom_imported": "GEDCOM импортирован"
+        },
+        "notifHints": {
+            "person_created": "Когда кто-то добавляет человека в дерево",
+            "person_updated": "Когда кто-то меняет карточку человека",
+            "person_deleted": "Когда кто-то перемещает человека в корзину",
+            "person_restored": "Когда кто-то восстанавливает человека из корзины",
+            "person_merged": "Когда дубливающиеся карточки объединяют в одну",
+            "photo_added": "Когда в альбом добавляют фотографию",
+            "member_joined": "Когда в дерево вступает новый участник",
+            "gedcom_imported": "Когда в дерево импортируют файл GEDCOM"
+        }
     },
     "logo": {
         "invalid": "Выберите картинку PNG, JPEG или WebP",
@@ -1204,5 +1231,18 @@
         "cause_of_death": "Причина смерти",
         "probate": "Утверждение завещания",
         "will": "Завещание"
+    },
+    "notifications": {
+        "title": "Уведомления",
+        "empty": "Пока пусто",
+        "markAll": "Отметить все прочитанными",
+        "person_created": "{actor} добавил человека",
+        "person_updated": "{actor} изменил карточку человека",
+        "person_deleted": "{actor} переместил человека в корзину",
+        "person_restored": "{actor} восстановил человека",
+        "person_merged": "{actor} объединил дублирующихся людей",
+        "photo_added": "{actor} добавил фотографию",
+        "member_joined": "{actor} присоединился к дереву",
+        "gedcom_imported": "{actor} импортировал файл GEDCOM"
     }
 }
