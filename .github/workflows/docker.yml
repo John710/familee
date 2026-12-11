@@ -57,9 +57,10 @@ jobs:
                     --health-retries 30
         steps:
             # The Node image carries no git (checkout needs it) and no psql (the seed and the smoke
-            # tests are written for psql). libc6-compat is what sharp wants on musl.
+            # tests are written for psql). libc6-compat is what sharp wants on musl; python3, make
+            # and g++ compile better-sqlite3 when no prebuild matches this image.
             - name: The tools the later steps need
-              run: apk add --no-cache bash git libc6-compat postgresql-client
+              run: apk add --no-cache bash git libc6-compat postgresql-client python3 make g++
 
             - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
               with:
