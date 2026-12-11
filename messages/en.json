@@ -772,7 +772,8 @@
             "import": "Import a GEDCOM file",
             "members": "Members and access",
             "history": "History of the tree"
-        }
+        },
+        "recents": "Recent"
     },
     "home": {
         "greeting": "Family archive",

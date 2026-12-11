@@ -43,6 +43,56 @@ type Item = {
     href: string;
 };
 
+/** Where the recent picks of the window live in the browser (per device, like HomeHub). */
+const RECENTS_KEY = "familee:palette-recents";
+const RECENTS_MAX = 6;
+
+function loadRecents(): Item[] {
+    try {
+        const raw = localStorage.getItem(RECENTS_KEY);
+        if (!raw) return [];
+        const parsed = JSON.parse(raw) as unknown;
+        if (!Array.isArray(parsed)) return [];
+        return parsed.filter(
+            (entry): entry is Item =>
+                entry !== null &&
+                typeof entry === "object" &&
+                typeof (entry as Item).key === "string" &&
+                typeof (entry as Item).href === "string" &&
+                typeof (entry as Item).label === "string",
+        );
+    } catch {
+        return [];
+    }
+}
+
+function saveRecent(item: Item): void {
+    try {
+        const next = [item, ...loadRecents().filter((one) => one.key !== item.key)].slice(
+            0,
+            RECENTS_MAX,
+        );
+        localStorage.setItem(RECENTS_KEY, JSON.stringify(next));
+    } catch {
+        // Private mode and friends: recents are a nicety, never a blocker.
+    }
+}
+
+/** The label with the typed fragment marked, when it occurs in it literally. */
+function highlighted(label: string, query: string) {
+    const at = label.toLowerCase().indexOf(query);
+    if (at < 0) return label;
+    return (
+        <>
+            {label.slice(0, at)}
+            <mark className="bg-transparent font-bold text-inherit underline decoration-2 underline-offset-2">
+                {label.slice(at, at + query.length)}
+            </mark>
+            {label.slice(at + query.length)}
+        </>
+    );
+}
+
 export function CommandPalette() {
     const t = useTranslations("palette");
     const tr = useTranslations();
@@ -55,6 +105,7 @@ export function CommandPalette() {
     const [result, setResult] = useState<PaletteResult | null>(null);
     const [pending, setPending] = useState(false);
     const [index, setIndex] = useState(0);
+    const [recents, setRecents] = useState<Item[]>([]);
 
     const boxRef = useRef<HTMLDivElement>(null);
     const inputRef = useRef<HTMLInputElement>(null);
@@ -86,11 +137,12 @@ export function CommandPalette() {
         setOpen(false);
     }, [pathname]);
 
-    // Opening starts from an empty query, with the cursor in the field.
+    // Opening starts from an empty query, fresh recents and the cursor in the field.
     useEffect(() => {
         if (!open) return;
         setQuery("");
         setIndex(0);
+        setRecents(loadRecents());
         inputRef.current?.focus();
     }, [open]);
 
@@ -119,8 +171,12 @@ export function CommandPalette() {
 
     const trimmed = query.trim().toLowerCase();
 
-    // The pages whose name matches what has been typed, then what the search found.
-    const items: Item[] = (result?.ok ? result.commands : [])
+    // Recent picks first (empty query only), then the pages whose name matches what has been
+    // typed, then what the search found.
+    const items: Item[] = [
+        ...(trimmed === "" ? recents.map((recent) => ({ ...recent, group: t("recents") })) : []),
+    ];
+    const commandItems: Item[] = (result?.ok ? result.commands : [])
         .filter(
             (command) =>
                 trimmed === "" ||
@@ -135,6 +191,7 @@ export function CommandPalette() {
             detail: result?.ok ? (result.treeTitle ?? "") : "",
             href: command.href,
         }));
+    items.push(...commandItems);
 
     for (const hit of result?.ok ? result.hits : []) {
         const day =
@@ -159,6 +216,8 @@ export function CommandPalette() {
         result?.ok && trimmed !== "" && items.length === 0 && !pending && result.hits.length === 0;
 
     function go(href: string) {
+        const item = items.find((one) => one.href === href);
+        if (item) saveRecent({ ...item, group: item.group });
         setOpen(false);
         router.push(href);
     }
@@ -262,7 +321,10 @@ export function CommandPalette() {
                                     )}
                                     <Link
                                         href={item.href}
-                                        onClick={() => setOpen(false)}
+                                        onClick={() => {
+                                            saveRecent(item);
+                                            setOpen(false);
+                                        }}
                                         onMouseEnter={() =>
                                             setIndex(items.findIndex((one) => one.key === item.key))
                                         }
@@ -271,7 +333,9 @@ export function CommandPalette() {
                                         }`}
                                     >
                                         <span className="truncate text-sm font-medium">
-                                            {item.label}
+                                            {trimmed === ""
+                                                ? item.label
+                                                : highlighted(item.label, trimmed)}
                                         </span>
                                         {item.detail && (
                                             <span className="text-base-content/60 truncate text-xs">

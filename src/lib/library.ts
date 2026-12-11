@@ -21,6 +21,7 @@ import {
 
 import { db, schema } from "@/db";
 import { groupByText } from "@/lib/duplicates";
+import { bestScore } from "@/lib/search";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -368,17 +369,22 @@ export async function searchTree(treeId: string, query: string): Promise<SearchH
     const pattern = `%${needle.replace(/[\\%_]/g, (char) => `\\${char}`)}%`;
     const limit = 30;
 
+    // People, places and sources are matched in TypeScript (lib/search.ts): every row of the
+    // tree is a candidate, ranked exact > prefix > substring > subsequence, so a loose query
+    // like "ivnov" still finds "Ivanov". Notes, events and photographs keep the SQL prefilter
+    // (their text is unbounded) and are ranked by the same rules afterwards.
     const people = await db
         .select({
             personId: schema.personCards.personId,
             name: schema.personCards.fullName,
+            surname: schema.personCards.surname,
+            given: schema.personCards.given,
+            patronymic: schema.personCards.patronymic,
             birthYear: schema.personCards.birthYear,
         })
         .from(schema.personCards)
-        .where(
-            and(eq(schema.personCards.treeId, treeId), ilike(schema.personCards.fullName, pattern)),
-        )
-        .limit(limit);
+        .where(eq(schema.personCards.treeId, treeId))
+        .limit(5000);
 
     const places = await db
         .select({
@@ -387,13 +393,8 @@ export async function searchTree(treeId: string, query: string): Promise<SearchH
             fullName: schema.places.fullName,
         })
         .from(schema.places)
-        .where(
-            and(
-                eq(schema.places.treeId, treeId),
-                or(ilike(schema.places.name, pattern), ilike(schema.places.fullName, pattern)),
-            ),
-        )
-        .limit(limit);
+        .where(eq(schema.places.treeId, treeId))
+        .limit(5000);
 
     const sources = await db
         .select({
@@ -402,13 +403,8 @@ export async function searchTree(treeId: string, query: string): Promise<SearchH
             author: schema.sources.author,
         })
         .from(schema.sources)
-        .where(
-            and(
-                eq(schema.sources.treeId, treeId),
-                or(ilike(schema.sources.title, pattern), ilike(schema.sources.author, pattern)),
-            ),
-        )
-        .limit(limit);
+        .where(eq(schema.sources.treeId, treeId))
+        .limit(5000);
 
     const notes = await db
         .select({
@@ -476,8 +472,31 @@ export async function searchTree(treeId: string, query: string): Promise<SearchH
         )
         .limit(limit);
 
+    // Ranked per kind (exact first), capped per kind, groups kept in a stable order.
+    const ranked = <T>(
+        rows: readonly T[],
+        texts: (row: T) => (string | null | undefined)[],
+        cap: number,
+    ) =>
+        rows
+            .map((row) => ({
+                row,
+                score: bestScore(
+                    texts(row).filter((text): text is string => typeof text === "string"),
+                    needle,
+                ),
+            }))
+            .filter((entry) => entry.score !== null)
+            .sort((a, b) => (a.score as number) - (b.score as number))
+            .slice(0, cap)
+            .map((entry) => entry.row);
+
     const hits: SearchHit[] = [];
-    for (const person of people) {
+    for (const person of ranked(
+        people,
+        (row) => [row.name, row.surname, row.given, row.patronymic],
+        8,
+    )) {
         hits.push({
             kind: "person",
             id: person.personId,
@@ -486,7 +505,7 @@ export async function searchTree(treeId: string, query: string): Promise<SearchH
             detail: person.birthYear ? String(person.birthYear) : "",
         });
     }
-    for (const place of places) {
+    for (const place of ranked(places, (row) => [row.name, row.fullName], 6)) {
         hits.push({
             kind: "place",
             id: place.id,
@@ -495,7 +514,7 @@ export async function searchTree(treeId: string, query: string): Promise<SearchH
             detail: place.fullName ?? "",
         });
     }
-    for (const source of sources) {
+    for (const source of ranked(sources, (row) => [row.title, row.author], 6)) {
         hits.push({
             kind: "source",
             id: source.id,
@@ -504,7 +523,7 @@ export async function searchTree(treeId: string, query: string): Promise<SearchH
             detail: source.author ?? "",
         });
     }
-    for (const note of notes) {
+    for (const note of ranked(notes, (row) => [row.title, row.body], 6)) {
         hits.push({
             kind: "note",
             id: note.id,
@@ -513,7 +532,7 @@ export async function searchTree(treeId: string, query: string): Promise<SearchH
             detail: note.body.slice(0, 120),
         });
     }
-    for (const event of events) {
+    for (const event of ranked(events, (row) => [row.value, row.description], 6)) {
         hits.push({
             kind: "event",
             id: event.id,
@@ -544,7 +563,7 @@ export async function searchTree(treeId: string, query: string): Promise<SearchH
         if (!hit.detail && detail) hit.detail = detail;
         if (!hit.personId && owner) hit.personId = owner;
     }
-    hits.push(...photoHits.values());
+    hits.push(...ranked([...photoHits.values()], (row) => [row.title, row.detail], 6));
     return hits;
 }
 
@@ -579,7 +598,6 @@ export type TreeSearchHit = {
 export async function searchAcrossTrees(userId: string, query: string): Promise<TreeSearchHit[]> {
     const needle = query.trim();
     if (needle.length < 2) return [];
-    const pattern = `%${needle.replace(/[\\%_]/g, (char) => `\\${char}`)}%`;
 
     const trees = await db
         .select({ id: schema.trees.id, slug: schema.trees.slug, title: schema.trees.title })
@@ -590,7 +608,7 @@ export async function searchAcrossTrees(userId: string, query: string): Promise<
     const hits: TreeSearchHit[] = [];
     for (const tree of trees) {
         // A tree of the reader whose own title matches: the window moves between trees too.
-        if (tree.title.toLowerCase().includes(needle.toLowerCase())) {
+        if (bestScore([tree.title], needle) !== null) {
             hits.push({
                 kind: "tree",
                 id: tree.id,
@@ -606,17 +624,28 @@ export async function searchAcrossTrees(userId: string, query: string): Promise<
             .select({
                 personId: schema.personCards.personId,
                 name: schema.personCards.fullName,
+                surname: schema.personCards.surname,
+                given: schema.personCards.given,
+                patronymic: schema.personCards.patronymic,
                 birthYear: schema.personCards.birthYear,
             })
             .from(schema.personCards)
-            .where(
-                and(
-                    eq(schema.personCards.treeId, tree.id),
-                    ilike(schema.personCards.fullName, pattern),
+            .where(eq(schema.personCards.treeId, tree.id))
+            .limit(5000);
+        const rankedPeople = people
+            .map((person) => ({
+                person,
+                score: bestScore(
+                    [person.name, person.surname, person.given, person.patronymic].filter(
+                        (text): text is string => typeof text === "string",
+                    ),
+                    needle,
                 ),
-            )
-            .limit(10);
-        for (const person of people) {
+            }))
+            .filter((entry) => entry.score !== null)
+            .sort((a, b) => (a.score as number) - (b.score as number))
+            .slice(0, 5);
+        for (const { person } of rankedPeople) {
             hits.push({
                 kind: "person",
                 id: person.personId,
