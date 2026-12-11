@@ -1,8 +1,8 @@
 /**
  * Familee - the browser side of the GEDCOM import
  *
- * Runs in the browser and calls the route handler POST /api/trees/<slug>/gedcom, naming the step
- * (`preview` or `commit`).
+ * Runs in the browser and calls the route handlers
+ * POST /api/trees/<slug>/gedcom/preview and POST /api/trees/<slug>/gedcom/commit.
  */
 
 import { apiSend } from "@/lib/api/client";
@@ -14,15 +14,13 @@ export function previewGedcomAction(input: {
     slug: string;
     bytes: string;
 }): Promise<PreviewResult> {
-    return apiSend<PreviewResult>(`/api/trees/${input.slug}/gedcom`, "POST", {
-        step: "preview",
+    return apiSend<PreviewResult>(`/api/trees/${input.slug}/gedcom/preview`, "POST", {
         bytes: input.bytes,
     });
 }
 
 export function commitGedcomAction(input: { slug: string; bytes: string }): Promise<CommitResult> {
-    return apiSend<CommitResult>(`/api/trees/${input.slug}/gedcom`, "POST", {
-        step: "commit",
+    return apiSend<CommitResult>(`/api/trees/${input.slug}/gedcom/commit`, "POST", {
         bytes: input.bytes,
     });
 }

@@ -69,7 +69,7 @@ export function EventCitations({
     function onRemove(citationId: string) {
         setError(null);
         startTransition(async () => {
-            const result = await deleteEventCitationAction({ slug, ...owner, citationId });
+            const result = await deleteEventCitationAction({ slug, ...owner, eventId, citationId });
             if (!result.ok) {
                 setError(result.message ?? t(result.error as Parameters<typeof t>[0]));
                 return;

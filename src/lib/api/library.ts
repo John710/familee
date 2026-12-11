@@ -1,8 +1,8 @@
 /**
  * Familee - the browser side of the library (places, sources, citations, notes)
  *
- * Runs in the browser and calls the route handler POST /api/trees/<slug>/library, naming the
- * operation with the `action` field.
+ * Runs in the browser and calls the granular route handlers under src/app/api/trees/<slug>
+ * (places, sources, persons/<id>/citations, persons|families events citations, notes).
  */
 
 import { apiSend } from "@/lib/api/client";
@@ -10,24 +10,22 @@ import type { LibraryResult, PlaceInput, SourceInput } from "@/lib/services/libr
 
 export type { LibraryResult, PlaceInput, SourceInput };
 
-function library(slug: string, body: Record<string, unknown>): Promise<LibraryResult> {
-    return apiSend<LibraryResult>(`/api/trees/${slug}/library`, "POST", body);
-}
-
 export function savePlaceAction(input: PlaceInput): Promise<LibraryResult> {
-    return library(input.slug, { action: "savePlace", ...input });
+    const { slug, ...body } = input;
+    return apiSend<LibraryResult>(`/api/trees/${slug}/places`, "POST", body);
 }
 
 export function deletePlaceAction(input: { slug: string; id: string }): Promise<LibraryResult> {
-    return library(input.slug, { action: "deletePlace", id: input.id });
+    return apiSend<LibraryResult>(`/api/trees/${input.slug}/places/${input.id}`, "DELETE");
 }
 
 export function saveSourceAction(input: SourceInput): Promise<LibraryResult> {
-    return library(input.slug, { action: "saveSource", ...input });
+    const { slug, ...body } = input;
+    return apiSend<LibraryResult>(`/api/trees/${slug}/sources`, "POST", body);
 }
 
 export function deleteSourceAction(input: { slug: string; id: string }): Promise<LibraryResult> {
-    return library(input.slug, { action: "deleteSource", id: input.id });
+    return apiSend<LibraryResult>(`/api/trees/${input.slug}/sources/${input.id}`, "DELETE");
 }
 
 export function saveCitationAction(input: {
@@ -37,7 +35,11 @@ export function saveCitationAction(input: {
     page: string;
     textExcerpt: string;
 }): Promise<LibraryResult> {
-    return library(input.slug, { action: "saveCitation", ...input });
+    return apiSend<LibraryResult>(
+        `/api/trees/${input.slug}/persons/${input.personId}/citations`,
+        "POST",
+        { sourceId: input.sourceId, page: input.page, textExcerpt: input.textExcerpt },
+    );
 }
 
 export function deleteCitationAction(input: {
@@ -45,7 +47,10 @@ export function deleteCitationAction(input: {
     personId: string;
     citationId: string;
 }): Promise<LibraryResult> {
-    return library(input.slug, { action: "deleteCitation", ...input });
+    return apiSend<LibraryResult>(
+        `/api/trees/${input.slug}/persons/${input.personId}/citations/${input.citationId}`,
+        "DELETE",
+    );
 }
 
 export function saveEventCitationAction(input: {
@@ -57,16 +62,26 @@ export function saveEventCitationAction(input: {
     page: string;
     textExcerpt: string;
 }): Promise<LibraryResult> {
-    return library(input.slug, { action: "saveEventCitation", ...input });
+    const owner = input.familyId ? `families/${input.familyId}` : `persons/${input.personId}`;
+    return apiSend<LibraryResult>(
+        `/api/trees/${input.slug}/${owner}/events/${input.eventId}/citations`,
+        "POST",
+        { sourceId: input.sourceId, page: input.page, textExcerpt: input.textExcerpt },
+    );
 }
 
 export function deleteEventCitationAction(input: {
     slug: string;
     personId?: string;
     familyId?: string;
+    eventId: string;
     citationId: string;
 }): Promise<LibraryResult> {
-    return library(input.slug, { action: "deleteEventCitation", ...input });
+    const owner = input.familyId ? `families/${input.familyId}` : `persons/${input.personId}`;
+    return apiSend<LibraryResult>(
+        `/api/trees/${input.slug}/${owner}/events/${input.eventId}/citations/${input.citationId}`,
+        "DELETE",
+    );
 }
 
 export function saveNoteAction(input: {
@@ -76,7 +91,11 @@ export function saveNoteAction(input: {
     title: string;
     body: string;
 }): Promise<LibraryResult> {
-    return library(input.slug, { action: "saveNote", ...input });
+    return apiSend<LibraryResult>(
+        `/api/trees/${input.slug}/persons/${input.personId}/notes`,
+        "POST",
+        { id: input.id, title: input.title, body: input.body },
+    );
 }
 
 export function deleteNoteAction(input: {
@@ -84,5 +103,8 @@ export function deleteNoteAction(input: {
     personId: string;
     id: string;
 }): Promise<LibraryResult> {
-    return library(input.slug, { action: "deleteNote", ...input });
+    return apiSend<LibraryResult>(
+        `/api/trees/${input.slug}/persons/${input.personId}/notes/${input.id}`,
+        "DELETE",
+    );
 }
