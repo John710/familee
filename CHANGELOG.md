@@ -2,6 +2,17 @@
 
 ## [Unreleased]
 
+### Added
+
+- OIDC sign-in (genericOAuth) with the suite's first-user choke point and verified-email
+  account linking; the provider button appears on the sign-in page when configured.
+- TOTP two-factor authentication with backup codes, managed from the profile with a
+  verification-code challenge at password sign-in.
+- Notifications about tree activity (people, photographs, members, GEDCOM imports) raised
+  from the audit log, with a bell in the top bar and per-type switches in the profile.
+- Ranked archive search (exact > prefix > substring > subsequence) shared by the Ctrl+K
+  palette and tree search, with recent picks and match highlighting in the palette.
+
 ### Removed
 
 - Redis dependency: sessions live in the database, the sign-in attempt counter is in-process,
