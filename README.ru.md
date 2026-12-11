@@ -1,6 +1,6 @@
 <div align="center">
 <p align="center">
-  <img src="public/logo.svg" alt="Familee" width="420">
+  <img src="src/app/icon.svg" alt="Familee" width="180">
 </p>
 
 **Семейный архив на вашем сервере: люди, события, места, источники и фотографии.**
