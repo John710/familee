@@ -13,6 +13,7 @@ import { db, schema } from "@/db";
 import { updateReturning } from "@/db/helpers";
 import { AccountExistsError, createAccount, hasAnyAccount, SetupClosedError } from "@/lib/accounts";
 import { writeAudit } from "@/lib/audit";
+import { isUniqueViolation } from "@/lib/db-errors";
 import { hashInvitationToken } from "@/lib/invitation-token";
 import { getCurrentUser } from "@/lib/session";
 import { normalizeEmail, validateName, validatePassword } from "@/lib/validation";
@@ -136,14 +137,16 @@ export async function acceptInvitation(input: {
     const claimed = claimedRow !== undefined;
 
     if (claimed) {
-        await db
-            .insert(schema.treeMembers)
-            .values({
+        try {
+            await db.insert(schema.treeMembers).values({
                 treeId: invitation.treeId,
                 userId,
                 role: invitation.role,
-            })
-            .onConflictDoNothing();
+            });
+        } catch (error) {
+            // Already a member (the claim above is the real guard; this is the backstop).
+            if (!isUniqueViolation(error)) throw error;
+        }
     }
 
     if (!claimed) return { ok: false, error: "auth.invitationUsed" };

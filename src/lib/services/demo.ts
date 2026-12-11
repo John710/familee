@@ -38,6 +38,9 @@ export async function createDemoTree(): Promise<DemoResult> {
         .limit(1);
     if (account?.role !== "admin") return { ok: false, error: "auth.noPermission" };
 
+    // The seed script is PostgreSQL SQL; on the other dialects there is no demo button.
+    if (!client) return { ok: false, error: "profile.demo.failed" };
+
     const [old] = await db
         .select({ id: schema.trees.id })
         .from(schema.trees)

@@ -1,0 +1,4191 @@
+{
+    "version": "5",
+    "dialect": "mysql",
+    "id": "4991780d-4317-490f-b62a-c62308d8ded3",
+    "prevId": "00000000-0000-0000-0000-000000000000",
+    "tables": {
+        "api_key": {
+            "name": "api_key",
+            "columns": {
+                "id": {
+                    "name": "id",
+                    "type": "varchar(64)",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false
+                },
+                "user_id": {
+                    "name": "user_id",
+                    "type": "text",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false
+                },
+                "name": {
+                    "name": "name",
+                    "type": "text",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false
+                },
+                "token_hash": {
+                    "name": "token_hash",
+                    "type": "text",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false
+                },
+                "last4": {
+                    "name": "last4",
+                    "type": "text",
+                    "primaryKey": false,
+                    "notNull": false,
+                    "autoincrement": false
+                },
+                "created_at": {
+                    "name": "created_at",
+                    "type": "datetime",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false,
+                    "default": "CURRENT_TIMESTAMP"
+                },
+                "last_used_at": {
+                    "name": "last_used_at",
+                    "type": "datetime",
+                    "primaryKey": false,
+                    "notNull": false,
+                    "autoincrement": false
+                }
+            },
+            "indexes": {
+                "api_key_token_hash_key": {
+                    "name": "api_key_token_hash_key",
+                    "columns": ["token_hash"],
+                    "isUnique": true
+                },
+                "api_key_user_idx": {
+                    "name": "api_key_user_idx",
+                    "columns": ["user_id"],
+                    "isUnique": false
+                }
+            },
+            "foreignKeys": {
+                "api_key_user_id_users_id_fk": {
+                    "name": "api_key_user_id_users_id_fk",
+                    "tableFrom": "api_key",
+                    "tableTo": "users",
+                    "columnsFrom": ["user_id"],
+                    "columnsTo": ["id"],
+                    "onDelete": "cascade",
+                    "onUpdate": "no action"
+                }
+            },
+            "compositePrimaryKeys": {
+                "api_key_id": {
+                    "name": "api_key_id",
+                    "columns": ["id"]
+                }
+            },
+            "uniqueConstraints": {},
+            "checkConstraint": {}
+        },
+        "audit_log": {
+            "name": "audit_log",
+            "columns": {
+                "id": {
+                    "name": "id",
+                    "type": "bigint",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": true
+                },
+                "tree_id": {
+                    "name": "tree_id",
+                    "type": "varchar(64)",
+                    "primaryKey": false,
+                    "notNull": false,
+                    "autoincrement": false
+                },
+                "user_id": {
+                    "name": "user_id",
+                    "type": "text",
+                    "primaryKey": false,
+                    "notNull": false,
+                    "autoincrement": false
+                },
+                "action": {
+                    "name": "action",
+                    "type": "enum('create','update','delete','restore','merge','import','export')",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false
+                },
+                "entity_type": {
+                    "name": "entity_type",
+                    "type": "text",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false
+                },
+                "entity_id": {
+                    "name": "entity_id",
+                    "type": "text",
+                    "primaryKey": false,
+                    "notNull": false,
+                    "autoincrement": false
+                },
+                "changes": {
+                    "name": "changes",
+                    "type": "json",
+                    "primaryKey": false,
+                    "notNull": false,
+                    "autoincrement": false
+                },
+                "ip_address": {
+                    "name": "ip_address",
+                    "type": "text",
+                    "primaryKey": false,
+                    "notNull": false,
+                    "autoincrement": false
+                },
+                "created_at": {
+                    "name": "created_at",
+                    "type": "datetime",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false,
+                    "default": "CURRENT_TIMESTAMP"
+                }
+            },
+            "indexes": {
+                "audit_log_tree_created_idx": {
+                    "name": "audit_log_tree_created_idx",
+                    "columns": ["tree_id", "created_at"],
+                    "isUnique": false
+                },
+                "audit_log_entity_idx": {
+                    "name": "audit_log_entity_idx",
+                    "columns": ["entity_type", "entity_id"],
+                    "isUnique": false
+                },
+                "audit_log_user_idx": {
+                    "name": "audit_log_user_idx",
+                    "columns": ["user_id", "created_at"],
+                    "isUnique": false
+                }
+            },
+            "foreignKeys": {
+                "audit_log_tree_id_trees_id_fk": {
+                    "name": "audit_log_tree_id_trees_id_fk",
+                    "tableFrom": "audit_log",
+                    "tableTo": "trees",
+                    "columnsFrom": ["tree_id"],
+                    "columnsTo": ["id"],
+                    "onDelete": "cascade",
+                    "onUpdate": "no action"
+                },
+                "audit_log_user_id_users_id_fk": {
+                    "name": "audit_log_user_id_users_id_fk",
+                    "tableFrom": "audit_log",
+                    "tableTo": "users",
+                    "columnsFrom": ["user_id"],
+                    "columnsTo": ["id"],
+                    "onDelete": "set null",
+                    "onUpdate": "no action"
+                }
+            },
+            "compositePrimaryKeys": {
+                "audit_log_id": {
+                    "name": "audit_log_id",
+                    "columns": ["id"]
+                }
+            },
+            "uniqueConstraints": {},
+            "checkConstraint": {}
+        },
+        "accounts": {
+            "name": "accounts",
+            "columns": {
+                "id": {
+                    "name": "id",
+                    "type": "text",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false
+                },
+                "account_id": {
+                    "name": "account_id",
+                    "type": "text",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false
+                },
+                "provider_id": {
+                    "name": "provider_id",
+                    "type": "text",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false
+                },
+                "user_id": {
+                    "name": "user_id",
+                    "type": "text",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false
+                },
+                "access_token": {
+                    "name": "access_token",
+                    "type": "text",
+                    "primaryKey": false,
+                    "notNull": false,
+                    "autoincrement": false
+                },
+                "refresh_token": {
+                    "name": "refresh_token",
+                    "type": "text",
+                    "primaryKey": false,
+                    "notNull": false,
+                    "autoincrement": false
+                },
+                "id_token": {
+                    "name": "id_token",
+                    "type": "text",
+                    "primaryKey": false,
+                    "notNull": false,
+                    "autoincrement": false
+                },
+                "access_token_expires_at": {
+                    "name": "access_token_expires_at",
+                    "type": "datetime",
+                    "primaryKey": false,
+                    "notNull": false,
+                    "autoincrement": false
+                },
+                "refresh_token_expires_at": {
+                    "name": "refresh_token_expires_at",
+                    "type": "datetime",
+                    "primaryKey": false,
+                    "notNull": false,
+                    "autoincrement": false
+                },
+                "scope": {
+                    "name": "scope",
+                    "type": "text",
+                    "primaryKey": false,
+                    "notNull": false,
+                    "autoincrement": false
+                },
+                "password": {
+                    "name": "password",
+                    "type": "text",
+                    "primaryKey": false,
+                    "notNull": false,
+                    "autoincrement": false
+                },
+                "created_at": {
+                    "name": "created_at",
+                    "type": "datetime",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false,
+                    "default": "CURRENT_TIMESTAMP"
+                },
+                "updated_at": {
+                    "name": "updated_at",
+                    "type": "datetime",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false,
+                    "default": "CURRENT_TIMESTAMP"
+                }
+            },
+            "indexes": {
+                "accounts_user_id_idx": {
+                    "name": "accounts_user_id_idx",
+                    "columns": ["user_id"],
+                    "isUnique": false
+                }
+            },
+            "foreignKeys": {
+                "accounts_user_id_users_id_fk": {
+                    "name": "accounts_user_id_users_id_fk",
+                    "tableFrom": "accounts",
+                    "tableTo": "users",
+                    "columnsFrom": ["user_id"],
+                    "columnsTo": ["id"],
+                    "onDelete": "cascade",
+                    "onUpdate": "no action"
+                }
+            },
+            "compositePrimaryKeys": {
+                "accounts_id": {
+                    "name": "accounts_id",
+                    "columns": ["id"]
+                }
+            },
+            "uniqueConstraints": {
+                "accounts_provider_account_key": {
+                    "name": "accounts_provider_account_key",
+                    "columns": ["provider_id", "account_id"]
+                }
+            },
+            "checkConstraint": {}
+        },
+        "sessions": {
+            "name": "sessions",
+            "columns": {
+                "id": {
+                    "name": "id",
+                    "type": "text",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false
+                },
+                "token": {
+                    "name": "token",
+                    "type": "text",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false
+                },
+                "user_id": {
+                    "name": "user_id",
+                    "type": "text",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false
+                },
+                "expires_at": {
+                    "name": "expires_at",
+                    "type": "datetime",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false
+                },
+                "ip_address": {
+                    "name": "ip_address",
+                    "type": "text",
+                    "primaryKey": false,
+                    "notNull": false,
+                    "autoincrement": false
+                },
+                "user_agent": {
+                    "name": "user_agent",
+                    "type": "text",
+                    "primaryKey": false,
+                    "notNull": false,
+                    "autoincrement": false
+                },
+                "created_at": {
+                    "name": "created_at",
+                    "type": "datetime",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false,
+                    "default": "CURRENT_TIMESTAMP"
+                },
+                "updated_at": {
+                    "name": "updated_at",
+                    "type": "datetime",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false,
+                    "default": "CURRENT_TIMESTAMP"
+                }
+            },
+            "indexes": {
+                "sessions_user_id_idx": {
+                    "name": "sessions_user_id_idx",
+                    "columns": ["user_id"],
+                    "isUnique": false
+                },
+                "sessions_expires_at_idx": {
+                    "name": "sessions_expires_at_idx",
+                    "columns": ["expires_at"],
+                    "isUnique": false
+                }
+            },
+            "foreignKeys": {
+                "sessions_user_id_users_id_fk": {
+                    "name": "sessions_user_id_users_id_fk",
+                    "tableFrom": "sessions",
+                    "tableTo": "users",
+                    "columnsFrom": ["user_id"],
+                    "columnsTo": ["id"],
+                    "onDelete": "cascade",
+                    "onUpdate": "no action"
+                }
+            },
+            "compositePrimaryKeys": {
+                "sessions_id": {
+                    "name": "sessions_id",
+                    "columns": ["id"]
+                }
+            },
+            "uniqueConstraints": {
+                "sessions_token_key": {
+                    "name": "sessions_token_key",
+                    "columns": ["token"]
+                }
+            },
+            "checkConstraint": {}
+        },
+        "two_factor": {
+            "name": "two_factor",
+            "columns": {
+                "id": {
+                    "name": "id",
+                    "type": "text",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false
+                },
+                "secret": {
+                    "name": "secret",
+                    "type": "text",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false
+                },
+                "backup_codes": {
+                    "name": "backup_codes",
+                    "type": "text",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false
+                },
+                "user_id": {
+                    "name": "user_id",
+                    "type": "text",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false
+                },
+                "verified": {
+                    "name": "verified",
+                    "type": "boolean",
+                    "primaryKey": false,
+                    "notNull": false,
+                    "autoincrement": false,
+                    "default": true
+                },
+                "failed_verification_count": {
+                    "name": "failed_verification_count",
+                    "type": "int",
+                    "primaryKey": false,
+                    "notNull": false,
+                    "autoincrement": false,
+                    "default": 0
+                },
+                "locked_until": {
+                    "name": "locked_until",
+                    "type": "datetime",
+                    "primaryKey": false,
+                    "notNull": false,
+                    "autoincrement": false
+                }
+            },
+            "indexes": {
+                "twoFactor_secret_idx": {
+                    "name": "twoFactor_secret_idx",
+                    "columns": ["secret"],
+                    "isUnique": false
+                },
+                "twoFactor_userId_idx": {
+                    "name": "twoFactor_userId_idx",
+                    "columns": ["user_id"],
+                    "isUnique": false
+                }
+            },
+            "foreignKeys": {
+                "two_factor_user_id_users_id_fk": {
+                    "name": "two_factor_user_id_users_id_fk",
+                    "tableFrom": "two_factor",
+                    "tableTo": "users",
+                    "columnsFrom": ["user_id"],
+                    "columnsTo": ["id"],
+                    "onDelete": "cascade",
+                    "onUpdate": "no action"
+                }
+            },
+            "compositePrimaryKeys": {
+                "two_factor_id": {
+                    "name": "two_factor_id",
+                    "columns": ["id"]
+                }
+            },
+            "uniqueConstraints": {},
+            "checkConstraint": {}
+        },
+        "users": {
+            "name": "users",
+            "columns": {
+                "id": {
+                    "name": "id",
+                    "type": "text",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false
+                },
+                "name": {
+                    "name": "name",
+                    "type": "text",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false,
+                    "default": "('')"
+                },
+                "email": {
+                    "name": "email",
+                    "type": "text",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false
+                },
+                "email_verified": {
+                    "name": "email_verified",
+                    "type": "boolean",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false,
+                    "default": false
+                },
+                "image": {
+                    "name": "image",
+                    "type": "text",
+                    "primaryKey": false,
+                    "notNull": false,
+                    "autoincrement": false
+                },
+                "username": {
+                    "name": "username",
+                    "type": "text",
+                    "primaryKey": false,
+                    "notNull": false,
+                    "autoincrement": false
+                },
+                "display_username": {
+                    "name": "display_username",
+                    "type": "text",
+                    "primaryKey": false,
+                    "notNull": false,
+                    "autoincrement": false
+                },
+                "role": {
+                    "name": "role",
+                    "type": "enum('admin','editor','viewer')",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false,
+                    "default": "'viewer'"
+                },
+                "locale": {
+                    "name": "locale",
+                    "type": "text",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false,
+                    "default": "('ru')"
+                },
+                "two_factor_enabled": {
+                    "name": "two_factor_enabled",
+                    "type": "boolean",
+                    "primaryKey": false,
+                    "notNull": false,
+                    "autoincrement": false,
+                    "default": false
+                },
+                "notification_prefs": {
+                    "name": "notification_prefs",
+                    "type": "text",
+                    "primaryKey": false,
+                    "notNull": false,
+                    "autoincrement": false
+                },
+                "banned": {
+                    "name": "banned",
+                    "type": "boolean",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false,
+                    "default": false
+                },
+                "ban_reason": {
+                    "name": "ban_reason",
+                    "type": "text",
+                    "primaryKey": false,
+                    "notNull": false,
+                    "autoincrement": false
+                },
+                "ban_expires": {
+                    "name": "ban_expires",
+                    "type": "datetime",
+                    "primaryKey": false,
+                    "notNull": false,
+                    "autoincrement": false
+                },
+                "created_at": {
+                    "name": "created_at",
+                    "type": "datetime",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false,
+                    "default": "CURRENT_TIMESTAMP"
+                },
+                "updated_at": {
+                    "name": "updated_at",
+                    "type": "datetime",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false,
+                    "default": "CURRENT_TIMESTAMP"
+                }
+            },
+            "indexes": {
+                "users_username_key": {
+                    "name": "users_username_key",
+                    "columns": ["username"],
+                    "isUnique": true
+                }
+            },
+            "foreignKeys": {},
+            "compositePrimaryKeys": {
+                "users_id": {
+                    "name": "users_id",
+                    "columns": ["id"]
+                }
+            },
+            "uniqueConstraints": {
+                "users_email_key": {
+                    "name": "users_email_key",
+                    "columns": ["email"]
+                }
+            },
+            "checkConstraint": {}
+        },
+        "verifications": {
+            "name": "verifications",
+            "columns": {
+                "id": {
+                    "name": "id",
+                    "type": "text",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false
+                },
+                "identifier": {
+                    "name": "identifier",
+                    "type": "text",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false
+                },
+                "value": {
+                    "name": "value",
+                    "type": "text",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false
+                },
+                "expires_at": {
+                    "name": "expires_at",
+                    "type": "datetime",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false
+                },
+                "created_at": {
+                    "name": "created_at",
+                    "type": "datetime",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false,
+                    "default": "CURRENT_TIMESTAMP"
+                },
+                "updated_at": {
+                    "name": "updated_at",
+                    "type": "datetime",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false,
+                    "default": "CURRENT_TIMESTAMP"
+                }
+            },
+            "indexes": {
+                "verifications_identifier_idx": {
+                    "name": "verifications_identifier_idx",
+                    "columns": ["identifier"],
+                    "isUnique": false
+                }
+            },
+            "foreignKeys": {},
+            "compositePrimaryKeys": {
+                "verifications_id": {
+                    "name": "verifications_id",
+                    "columns": ["id"]
+                }
+            },
+            "uniqueConstraints": {},
+            "checkConstraint": {}
+        },
+        "event_types": {
+            "name": "event_types",
+            "columns": {
+                "code": {
+                    "name": "code",
+                    "type": "text",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false
+                },
+                "applies_to": {
+                    "name": "applies_to",
+                    "type": "enum('person','family','both')",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false,
+                    "default": "'person'"
+                },
+                "has_value": {
+                    "name": "has_value",
+                    "type": "boolean",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false,
+                    "default": false
+                },
+                "is_vital": {
+                    "name": "is_vital",
+                    "type": "boolean",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false,
+                    "default": false
+                },
+                "gedcom_tag": {
+                    "name": "gedcom_tag",
+                    "type": "text",
+                    "primaryKey": false,
+                    "notNull": false,
+                    "autoincrement": false
+                },
+                "sort_order": {
+                    "name": "sort_order",
+                    "type": "smallint",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false,
+                    "default": 100
+                },
+                "is_custom": {
+                    "name": "is_custom",
+                    "type": "boolean",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false,
+                    "default": false
+                },
+                "label_fallback": {
+                    "name": "label_fallback",
+                    "type": "text",
+                    "primaryKey": false,
+                    "notNull": false,
+                    "autoincrement": false
+                },
+                "created_at": {
+                    "name": "created_at",
+                    "type": "datetime",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false,
+                    "default": "CURRENT_TIMESTAMP"
+                }
+            },
+            "indexes": {},
+            "foreignKeys": {},
+            "compositePrimaryKeys": {
+                "event_types_code": {
+                    "name": "event_types_code",
+                    "columns": ["code"]
+                }
+            },
+            "uniqueConstraints": {},
+            "checkConstraint": {}
+        },
+        "events": {
+            "name": "events",
+            "columns": {
+                "id": {
+                    "name": "id",
+                    "type": "varchar(64)",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false
+                },
+                "tree_id": {
+                    "name": "tree_id",
+                    "type": "varchar(64)",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false
+                },
+                "type_code": {
+                    "name": "type_code",
+                    "type": "text",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false
+                },
+                "person_id": {
+                    "name": "person_id",
+                    "type": "varchar(64)",
+                    "primaryKey": false,
+                    "notNull": false,
+                    "autoincrement": false
+                },
+                "family_id": {
+                    "name": "family_id",
+                    "type": "varchar(64)",
+                    "primaryKey": false,
+                    "notNull": false,
+                    "autoincrement": false
+                },
+                "place_id": {
+                    "name": "place_id",
+                    "type": "varchar(64)",
+                    "primaryKey": false,
+                    "notNull": false,
+                    "autoincrement": false
+                },
+                "value": {
+                    "name": "value",
+                    "type": "text",
+                    "primaryKey": false,
+                    "notNull": false,
+                    "autoincrement": false
+                },
+                "description": {
+                    "name": "description",
+                    "type": "text",
+                    "primaryKey": false,
+                    "notNull": false,
+                    "autoincrement": false
+                },
+                "age_text": {
+                    "name": "age_text",
+                    "type": "text",
+                    "primaryKey": false,
+                    "notNull": false,
+                    "autoincrement": false
+                },
+                "date_qualifier": {
+                    "name": "date_qualifier",
+                    "type": "enum('exact','about','before','after','between','from_to','estimated','calculated','unknown')",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false,
+                    "default": "'exact'"
+                },
+                "date_precision": {
+                    "name": "date_precision",
+                    "type": "enum('day','month','year','decade','century')",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false,
+                    "default": "'day'"
+                },
+                "calendar": {
+                    "name": "calendar",
+                    "type": "enum('gregorian','julian','hebrew','french_republican','unknown')",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false,
+                    "default": "'gregorian'"
+                },
+                "date_start": {
+                    "name": "date_start",
+                    "type": "date",
+                    "primaryKey": false,
+                    "notNull": false,
+                    "autoincrement": false
+                },
+                "date_end": {
+                    "name": "date_end",
+                    "type": "date",
+                    "primaryKey": false,
+                    "notNull": false,
+                    "autoincrement": false
+                },
+                "date_original": {
+                    "name": "date_original",
+                    "type": "text",
+                    "primaryKey": false,
+                    "notNull": false,
+                    "autoincrement": false
+                },
+                "sort_date": {
+                    "name": "sort_date",
+                    "type": "date",
+                    "primaryKey": false,
+                    "notNull": false,
+                    "autoincrement": false,
+                    "generated": {
+                        "as": "coalesce(date_start, date_end)",
+                        "type": "virtual"
+                    }
+                },
+                "is_primary": {
+                    "name": "is_primary",
+                    "type": "boolean",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false,
+                    "default": false
+                },
+                "created_by": {
+                    "name": "created_by",
+                    "type": "text",
+                    "primaryKey": false,
+                    "notNull": false,
+                    "autoincrement": false
+                },
+                "updated_by": {
+                    "name": "updated_by",
+                    "type": "text",
+                    "primaryKey": false,
+                    "notNull": false,
+                    "autoincrement": false
+                },
+                "created_at": {
+                    "name": "created_at",
+                    "type": "datetime",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false,
+                    "default": "CURRENT_TIMESTAMP"
+                },
+                "updated_at": {
+                    "name": "updated_at",
+                    "type": "datetime",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false,
+                    "default": "CURRENT_TIMESTAMP"
+                }
+            },
+            "indexes": {
+                "events_person_type_idx": {
+                    "name": "events_person_type_idx",
+                    "columns": ["person_id", "type_code"],
+                    "isUnique": false
+                },
+                "events_family_type_idx": {
+                    "name": "events_family_type_idx",
+                    "columns": ["family_id", "type_code"],
+                    "isUnique": false
+                },
+                "events_tree_sort_date_idx": {
+                    "name": "events_tree_sort_date_idx",
+                    "columns": ["tree_id", "sort_date"],
+                    "isUnique": false
+                },
+                "events_place_idx": {
+                    "name": "events_place_idx",
+                    "columns": ["place_id"],
+                    "isUnique": false
+                }
+            },
+            "foreignKeys": {
+                "events_tree_id_trees_id_fk": {
+                    "name": "events_tree_id_trees_id_fk",
+                    "tableFrom": "events",
+                    "tableTo": "trees",
+                    "columnsFrom": ["tree_id"],
+                    "columnsTo": ["id"],
+                    "onDelete": "cascade",
+                    "onUpdate": "no action"
+                },
+                "events_type_code_event_types_code_fk": {
+                    "name": "events_type_code_event_types_code_fk",
+                    "tableFrom": "events",
+                    "tableTo": "event_types",
+                    "columnsFrom": ["type_code"],
+                    "columnsTo": ["code"],
+                    "onDelete": "no action",
+                    "onUpdate": "cascade"
+                },
+                "events_place_id_places_id_fk": {
+                    "name": "events_place_id_places_id_fk",
+                    "tableFrom": "events",
+                    "tableTo": "places",
+                    "columnsFrom": ["place_id"],
+                    "columnsTo": ["id"],
+                    "onDelete": "set null",
+                    "onUpdate": "no action"
+                },
+                "events_created_by_users_id_fk": {
+                    "name": "events_created_by_users_id_fk",
+                    "tableFrom": "events",
+                    "tableTo": "users",
+                    "columnsFrom": ["created_by"],
+                    "columnsTo": ["id"],
+                    "onDelete": "set null",
+                    "onUpdate": "no action"
+                },
+                "events_updated_by_users_id_fk": {
+                    "name": "events_updated_by_users_id_fk",
+                    "tableFrom": "events",
+                    "tableTo": "users",
+                    "columnsFrom": ["updated_by"],
+                    "columnsTo": ["id"],
+                    "onDelete": "set null",
+                    "onUpdate": "no action"
+                },
+                "events_person_fk": {
+                    "name": "events_person_fk",
+                    "tableFrom": "events",
+                    "tableTo": "persons",
+                    "columnsFrom": ["tree_id", "person_id"],
+                    "columnsTo": ["tree_id", "id"],
+                    "onDelete": "cascade",
+                    "onUpdate": "no action"
+                },
+                "events_family_fk": {
+                    "name": "events_family_fk",
+                    "tableFrom": "events",
+                    "tableTo": "families",
+                    "columnsFrom": ["tree_id", "family_id"],
+                    "columnsTo": ["tree_id", "id"],
+                    "onDelete": "cascade",
+                    "onUpdate": "no action"
+                }
+            },
+            "compositePrimaryKeys": {
+                "events_id": {
+                    "name": "events_id",
+                    "columns": ["id"]
+                }
+            },
+            "uniqueConstraints": {},
+            "checkConstraint": {
+                "events_subject_xor": {
+                    "name": "events_subject_xor",
+                    "value": "(`events`.`person_id` is not null)::int + (`events`.`family_id` is not null)::int = 1"
+                },
+                "events_date_order": {
+                    "name": "events_date_order",
+                    "value": "`events`.`date_start` is null or `events`.`date_end` is null or `events`.`date_start` <= `events`.`date_end`"
+                },
+                "events_between_needs_range": {
+                    "name": "events_between_needs_range",
+                    "value": "`events`.`date_qualifier` <> 'between' or (`events`.`date_start` is not null and `events`.`date_end` is not null)"
+                },
+                "events_from_to_needs_range": {
+                    "name": "events_from_to_needs_range",
+                    "value": "`events`.`date_qualifier` <> 'from_to' or `events`.`date_start` is not null"
+                },
+                "events_unknown_has_no_date": {
+                    "name": "events_unknown_has_no_date",
+                    "value": "`events`.`date_qualifier` <> 'unknown' or (`events`.`date_start` is null and `events`.`date_end` is null)"
+                }
+            }
+        },
+        "families": {
+            "name": "families",
+            "columns": {
+                "id": {
+                    "name": "id",
+                    "type": "varchar(64)",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false
+                },
+                "tree_id": {
+                    "name": "tree_id",
+                    "type": "varchar(64)",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false
+                },
+                "type": {
+                    "name": "type",
+                    "type": "enum('marriage','partnership','civil_union','single_parent','unknown')",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false,
+                    "default": "'marriage'"
+                },
+                "status": {
+                    "name": "status",
+                    "type": "enum('active','divorced','annulled','widowed','separated','unknown')",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false,
+                    "default": "'unknown'"
+                },
+                "notes": {
+                    "name": "notes",
+                    "type": "text",
+                    "primaryKey": false,
+                    "notNull": false,
+                    "autoincrement": false
+                },
+                "gedcom_xref": {
+                    "name": "gedcom_xref",
+                    "type": "text",
+                    "primaryKey": false,
+                    "notNull": false,
+                    "autoincrement": false
+                },
+                "created_by": {
+                    "name": "created_by",
+                    "type": "text",
+                    "primaryKey": false,
+                    "notNull": false,
+                    "autoincrement": false
+                },
+                "updated_by": {
+                    "name": "updated_by",
+                    "type": "text",
+                    "primaryKey": false,
+                    "notNull": false,
+                    "autoincrement": false
+                },
+                "created_at": {
+                    "name": "created_at",
+                    "type": "datetime",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false,
+                    "default": "CURRENT_TIMESTAMP"
+                },
+                "updated_at": {
+                    "name": "updated_at",
+                    "type": "datetime",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false,
+                    "default": "CURRENT_TIMESTAMP"
+                }
+            },
+            "indexes": {
+                "families_tree_id_idx": {
+                    "name": "families_tree_id_idx",
+                    "columns": ["tree_id"],
+                    "isUnique": false
+                }
+            },
+            "foreignKeys": {
+                "families_tree_id_trees_id_fk": {
+                    "name": "families_tree_id_trees_id_fk",
+                    "tableFrom": "families",
+                    "tableTo": "trees",
+                    "columnsFrom": ["tree_id"],
+                    "columnsTo": ["id"],
+                    "onDelete": "cascade",
+                    "onUpdate": "no action"
+                },
+                "families_created_by_users_id_fk": {
+                    "name": "families_created_by_users_id_fk",
+                    "tableFrom": "families",
+                    "tableTo": "users",
+                    "columnsFrom": ["created_by"],
+                    "columnsTo": ["id"],
+                    "onDelete": "set null",
+                    "onUpdate": "no action"
+                },
+                "families_updated_by_users_id_fk": {
+                    "name": "families_updated_by_users_id_fk",
+                    "tableFrom": "families",
+                    "tableTo": "users",
+                    "columnsFrom": ["updated_by"],
+                    "columnsTo": ["id"],
+                    "onDelete": "set null",
+                    "onUpdate": "no action"
+                }
+            },
+            "compositePrimaryKeys": {
+                "families_id": {
+                    "name": "families_id",
+                    "columns": ["id"]
+                }
+            },
+            "uniqueConstraints": {
+                "families_tree_id_id_key": {
+                    "name": "families_tree_id_id_key",
+                    "columns": ["tree_id", "id"]
+                },
+                "families_gedcom_xref_key": {
+                    "name": "families_gedcom_xref_key",
+                    "columns": ["tree_id", "gedcom_xref"]
+                }
+            },
+            "checkConstraint": {}
+        },
+        "family_children": {
+            "name": "family_children",
+            "columns": {
+                "tree_id": {
+                    "name": "tree_id",
+                    "type": "varchar(64)",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false
+                },
+                "family_id": {
+                    "name": "family_id",
+                    "type": "varchar(64)",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false
+                },
+                "person_id": {
+                    "name": "person_id",
+                    "type": "varchar(64)",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false
+                },
+                "relation": {
+                    "name": "relation",
+                    "type": "enum('biological','adopted','step','foster','guardianship','sealing','unknown')",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false,
+                    "default": "'biological'"
+                },
+                "relation_by_partner": {
+                    "name": "relation_by_partner",
+                    "type": "json",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false,
+                    "default": "('{}')"
+                },
+                "birth_order": {
+                    "name": "birth_order",
+                    "type": "smallint",
+                    "primaryKey": false,
+                    "notNull": false,
+                    "autoincrement": false
+                },
+                "notes": {
+                    "name": "notes",
+                    "type": "text",
+                    "primaryKey": false,
+                    "notNull": false,
+                    "autoincrement": false
+                },
+                "created_at": {
+                    "name": "created_at",
+                    "type": "datetime",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false,
+                    "default": "CURRENT_TIMESTAMP"
+                }
+            },
+            "indexes": {
+                "family_children_person_idx": {
+                    "name": "family_children_person_idx",
+                    "columns": ["person_id"],
+                    "isUnique": false
+                },
+                "family_children_tree_idx": {
+                    "name": "family_children_tree_idx",
+                    "columns": ["tree_id"],
+                    "isUnique": false
+                }
+            },
+            "foreignKeys": {
+                "family_children_family_fk": {
+                    "name": "family_children_family_fk",
+                    "tableFrom": "family_children",
+                    "tableTo": "families",
+                    "columnsFrom": ["tree_id", "family_id"],
+                    "columnsTo": ["tree_id", "id"],
+                    "onDelete": "cascade",
+                    "onUpdate": "no action"
+                },
+                "family_children_person_fk": {
+                    "name": "family_children_person_fk",
+                    "tableFrom": "family_children",
+                    "tableTo": "persons",
+                    "columnsFrom": ["tree_id", "person_id"],
+                    "columnsTo": ["tree_id", "id"],
+                    "onDelete": "cascade",
+                    "onUpdate": "no action"
+                }
+            },
+            "compositePrimaryKeys": {
+                "family_children_pkey": {
+                    "name": "family_children_pkey",
+                    "columns": ["family_id", "person_id"]
+                }
+            },
+            "uniqueConstraints": {},
+            "checkConstraint": {
+                "family_children_relation_by_partner_object": {
+                    "name": "family_children_relation_by_partner_object",
+                    "value": "jsonb_typeof(`family_children`.`relation_by_partner`) = 'object'"
+                },
+                "family_children_relation_by_partner_valid": {
+                    "name": "family_children_relation_by_partner_valid",
+                    "value": "familee.is_child_relation_map(`family_children`.`relation_by_partner`)"
+                }
+            }
+        },
+        "family_partners": {
+            "name": "family_partners",
+            "columns": {
+                "tree_id": {
+                    "name": "tree_id",
+                    "type": "varchar(64)",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false
+                },
+                "family_id": {
+                    "name": "family_id",
+                    "type": "varchar(64)",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false
+                },
+                "person_id": {
+                    "name": "person_id",
+                    "type": "varchar(64)",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false
+                },
+                "role": {
+                    "name": "role",
+                    "type": "enum('husband','wife','partner','unknown')",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false,
+                    "default": "'unknown'"
+                },
+                "sort_order": {
+                    "name": "sort_order",
+                    "type": "smallint",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false,
+                    "default": 0
+                },
+                "created_at": {
+                    "name": "created_at",
+                    "type": "datetime",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false,
+                    "default": "CURRENT_TIMESTAMP"
+                }
+            },
+            "indexes": {
+                "family_partners_person_idx": {
+                    "name": "family_partners_person_idx",
+                    "columns": ["person_id"],
+                    "isUnique": false
+                },
+                "family_partners_tree_idx": {
+                    "name": "family_partners_tree_idx",
+                    "columns": ["tree_id"],
+                    "isUnique": false
+                }
+            },
+            "foreignKeys": {
+                "family_partners_family_fk": {
+                    "name": "family_partners_family_fk",
+                    "tableFrom": "family_partners",
+                    "tableTo": "families",
+                    "columnsFrom": ["tree_id", "family_id"],
+                    "columnsTo": ["tree_id", "id"],
+                    "onDelete": "cascade",
+                    "onUpdate": "no action"
+                },
+                "family_partners_person_fk": {
+                    "name": "family_partners_person_fk",
+                    "tableFrom": "family_partners",
+                    "tableTo": "persons",
+                    "columnsFrom": ["tree_id", "person_id"],
+                    "columnsTo": ["tree_id", "id"],
+                    "onDelete": "cascade",
+                    "onUpdate": "no action"
+                }
+            },
+            "compositePrimaryKeys": {
+                "family_partners_pkey": {
+                    "name": "family_partners_pkey",
+                    "columns": ["family_id", "person_id"]
+                }
+            },
+            "uniqueConstraints": {},
+            "checkConstraint": {}
+        },
+        "invitations": {
+            "name": "invitations",
+            "columns": {
+                "id": {
+                    "name": "id",
+                    "type": "varchar(64)",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false
+                },
+                "tree_id": {
+                    "name": "tree_id",
+                    "type": "varchar(64)",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false
+                },
+                "email": {
+                    "name": "email",
+                    "type": "text",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false
+                },
+                "role": {
+                    "name": "role",
+                    "type": "enum('owner','admin','editor','viewer')",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false,
+                    "default": "'viewer'"
+                },
+                "token_hash": {
+                    "name": "token_hash",
+                    "type": "text",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false
+                },
+                "invited_by": {
+                    "name": "invited_by",
+                    "type": "text",
+                    "primaryKey": false,
+                    "notNull": false,
+                    "autoincrement": false
+                },
+                "expires_at": {
+                    "name": "expires_at",
+                    "type": "datetime",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false
+                },
+                "accepted_at": {
+                    "name": "accepted_at",
+                    "type": "datetime",
+                    "primaryKey": false,
+                    "notNull": false,
+                    "autoincrement": false
+                },
+                "accepted_by": {
+                    "name": "accepted_by",
+                    "type": "text",
+                    "primaryKey": false,
+                    "notNull": false,
+                    "autoincrement": false
+                },
+                "revoked_at": {
+                    "name": "revoked_at",
+                    "type": "datetime",
+                    "primaryKey": false,
+                    "notNull": false,
+                    "autoincrement": false
+                },
+                "created_at": {
+                    "name": "created_at",
+                    "type": "datetime",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false,
+                    "default": "CURRENT_TIMESTAMP"
+                }
+            },
+            "indexes": {
+                "invitations_tree_idx": {
+                    "name": "invitations_tree_idx",
+                    "columns": ["tree_id"],
+                    "isUnique": false
+                },
+                "invitations_email_idx": {
+                    "name": "invitations_email_idx",
+                    "columns": ["email"],
+                    "isUnique": false
+                }
+            },
+            "foreignKeys": {
+                "invitations_tree_id_trees_id_fk": {
+                    "name": "invitations_tree_id_trees_id_fk",
+                    "tableFrom": "invitations",
+                    "tableTo": "trees",
+                    "columnsFrom": ["tree_id"],
+                    "columnsTo": ["id"],
+                    "onDelete": "cascade",
+                    "onUpdate": "no action"
+                },
+                "invitations_invited_by_users_id_fk": {
+                    "name": "invitations_invited_by_users_id_fk",
+                    "tableFrom": "invitations",
+                    "tableTo": "users",
+                    "columnsFrom": ["invited_by"],
+                    "columnsTo": ["id"],
+                    "onDelete": "set null",
+                    "onUpdate": "no action"
+                },
+                "invitations_accepted_by_users_id_fk": {
+                    "name": "invitations_accepted_by_users_id_fk",
+                    "tableFrom": "invitations",
+                    "tableTo": "users",
+                    "columnsFrom": ["accepted_by"],
+                    "columnsTo": ["id"],
+                    "onDelete": "set null",
+                    "onUpdate": "no action"
+                }
+            },
+            "compositePrimaryKeys": {
+                "invitations_id": {
+                    "name": "invitations_id",
+                    "columns": ["id"]
+                }
+            },
+            "uniqueConstraints": {
+                "invitations_token_hash_key": {
+                    "name": "invitations_token_hash_key",
+                    "columns": ["token_hash"]
+                }
+            },
+            "checkConstraint": {
+                "invitations_email_lowercase": {
+                    "name": "invitations_email_lowercase",
+                    "value": "`invitations`.`email` = lower(`invitations`.`email`)"
+                },
+                "invitations_role_not_owner": {
+                    "name": "invitations_role_not_owner",
+                    "value": "`invitations`.`role` <> 'owner'"
+                },
+                "invitations_expires_after_created": {
+                    "name": "invitations_expires_after_created",
+                    "value": "`invitations`.`expires_at` > `invitations`.`created_at`"
+                }
+            }
+        },
+        "media": {
+            "name": "media",
+            "columns": {
+                "id": {
+                    "name": "id",
+                    "type": "varchar(64)",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false
+                },
+                "tree_id": {
+                    "name": "tree_id",
+                    "type": "varchar(64)",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false
+                },
+                "kind": {
+                    "name": "kind",
+                    "type": "enum('photo','document','audio','video','other')",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false,
+                    "default": "'photo'"
+                },
+                "storage_key": {
+                    "name": "storage_key",
+                    "type": "text",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false
+                },
+                "checksum_sha256": {
+                    "name": "checksum_sha256",
+                    "type": "char(64)",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false
+                },
+                "original_filename": {
+                    "name": "original_filename",
+                    "type": "text",
+                    "primaryKey": false,
+                    "notNull": false,
+                    "autoincrement": false
+                },
+                "mime_type": {
+                    "name": "mime_type",
+                    "type": "text",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false
+                },
+                "byte_size": {
+                    "name": "byte_size",
+                    "type": "bigint",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false
+                },
+                "width": {
+                    "name": "width",
+                    "type": "int",
+                    "primaryKey": false,
+                    "notNull": false,
+                    "autoincrement": false
+                },
+                "height": {
+                    "name": "height",
+                    "type": "int",
+                    "primaryKey": false,
+                    "notNull": false,
+                    "autoincrement": false
+                },
+                "title": {
+                    "name": "title",
+                    "type": "text",
+                    "primaryKey": false,
+                    "notNull": false,
+                    "autoincrement": false
+                },
+                "description": {
+                    "name": "description",
+                    "type": "text",
+                    "primaryKey": false,
+                    "notNull": false,
+                    "autoincrement": false
+                },
+                "place_id": {
+                    "name": "place_id",
+                    "type": "varchar(64)",
+                    "primaryKey": false,
+                    "notNull": false,
+                    "autoincrement": false
+                },
+                "taken_qualifier": {
+                    "name": "taken_qualifier",
+                    "type": "enum('exact','about','before','after','between','from_to','estimated','calculated','unknown')",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false,
+                    "default": "'exact'"
+                },
+                "taken_precision": {
+                    "name": "taken_precision",
+                    "type": "enum('day','month','year','decade','century')",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false,
+                    "default": "'day'"
+                },
+                "taken_start": {
+                    "name": "taken_start",
+                    "type": "date",
+                    "primaryKey": false,
+                    "notNull": false,
+                    "autoincrement": false
+                },
+                "taken_end": {
+                    "name": "taken_end",
+                    "type": "date",
+                    "primaryKey": false,
+                    "notNull": false,
+                    "autoincrement": false
+                },
+                "taken_original": {
+                    "name": "taken_original",
+                    "type": "text",
+                    "primaryKey": false,
+                    "notNull": false,
+                    "autoincrement": false
+                },
+                "exif": {
+                    "name": "exif",
+                    "type": "json",
+                    "primaryKey": false,
+                    "notNull": false,
+                    "autoincrement": false
+                },
+                "uploaded_by": {
+                    "name": "uploaded_by",
+                    "type": "text",
+                    "primaryKey": false,
+                    "notNull": false,
+                    "autoincrement": false
+                },
+                "created_at": {
+                    "name": "created_at",
+                    "type": "datetime",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false,
+                    "default": "CURRENT_TIMESTAMP"
+                },
+                "updated_at": {
+                    "name": "updated_at",
+                    "type": "datetime",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false,
+                    "default": "CURRENT_TIMESTAMP"
+                }
+            },
+            "indexes": {
+                "media_tree_idx": {
+                    "name": "media_tree_idx",
+                    "columns": ["tree_id", "created_at"],
+                    "isUnique": false
+                },
+                "media_place_idx": {
+                    "name": "media_place_idx",
+                    "columns": ["place_id"],
+                    "isUnique": false
+                }
+            },
+            "foreignKeys": {
+                "media_tree_id_trees_id_fk": {
+                    "name": "media_tree_id_trees_id_fk",
+                    "tableFrom": "media",
+                    "tableTo": "trees",
+                    "columnsFrom": ["tree_id"],
+                    "columnsTo": ["id"],
+                    "onDelete": "cascade",
+                    "onUpdate": "no action"
+                },
+                "media_place_id_places_id_fk": {
+                    "name": "media_place_id_places_id_fk",
+                    "tableFrom": "media",
+                    "tableTo": "places",
+                    "columnsFrom": ["place_id"],
+                    "columnsTo": ["id"],
+                    "onDelete": "set null",
+                    "onUpdate": "no action"
+                },
+                "media_uploaded_by_users_id_fk": {
+                    "name": "media_uploaded_by_users_id_fk",
+                    "tableFrom": "media",
+                    "tableTo": "users",
+                    "columnsFrom": ["uploaded_by"],
+                    "columnsTo": ["id"],
+                    "onDelete": "set null",
+                    "onUpdate": "no action"
+                }
+            },
+            "compositePrimaryKeys": {
+                "media_id": {
+                    "name": "media_id",
+                    "columns": ["id"]
+                }
+            },
+            "uniqueConstraints": {
+                "media_checksum_key": {
+                    "name": "media_checksum_key",
+                    "columns": ["tree_id", "checksum_sha256"]
+                },
+                "media_storage_key_key": {
+                    "name": "media_storage_key_key",
+                    "columns": ["storage_key"]
+                },
+                "media_tree_id_id_key": {
+                    "name": "media_tree_id_id_key",
+                    "columns": ["tree_id", "id"]
+                }
+            },
+            "checkConstraint": {
+                "media_byte_size_positive": {
+                    "name": "media_byte_size_positive",
+                    "value": "`media`.`byte_size` > 0"
+                },
+                "media_checksum_format": {
+                    "name": "media_checksum_format",
+                    "value": "`media`.`checksum_sha256` ~ '^[0-9a-f]{64}$'"
+                },
+                "media_dimensions_positive": {
+                    "name": "media_dimensions_positive",
+                    "value": "(`media`.`width` is null or `media`.`width` > 0) and (`media`.`height` is null or `media`.`height` > 0)"
+                },
+                "media_taken_order": {
+                    "name": "media_taken_order",
+                    "value": "`media`.`taken_start` is null or `media`.`taken_end` is null or `media`.`taken_start` <= `media`.`taken_end`"
+                }
+            }
+        },
+        "media_links": {
+            "name": "media_links",
+            "columns": {
+                "id": {
+                    "name": "id",
+                    "type": "varchar(64)",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false
+                },
+                "media_id": {
+                    "name": "media_id",
+                    "type": "varchar(64)",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false
+                },
+                "person_id": {
+                    "name": "person_id",
+                    "type": "varchar(64)",
+                    "primaryKey": false,
+                    "notNull": false,
+                    "autoincrement": false
+                },
+                "family_id": {
+                    "name": "family_id",
+                    "type": "varchar(64)",
+                    "primaryKey": false,
+                    "notNull": false,
+                    "autoincrement": false
+                },
+                "event_id": {
+                    "name": "event_id",
+                    "type": "varchar(64)",
+                    "primaryKey": false,
+                    "notNull": false,
+                    "autoincrement": false
+                },
+                "place_id": {
+                    "name": "place_id",
+                    "type": "varchar(64)",
+                    "primaryKey": false,
+                    "notNull": false,
+                    "autoincrement": false
+                },
+                "source_id": {
+                    "name": "source_id",
+                    "type": "varchar(64)",
+                    "primaryKey": false,
+                    "notNull": false,
+                    "autoincrement": false
+                },
+                "role": {
+                    "name": "role",
+                    "type": "enum('portrait','gallery','document','headstone','signature','other')",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false,
+                    "default": "'gallery'"
+                },
+                "is_primary": {
+                    "name": "is_primary",
+                    "type": "boolean",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false,
+                    "default": false
+                },
+                "crop_x": {
+                    "name": "crop_x",
+                    "type": "decimal(6,5)",
+                    "primaryKey": false,
+                    "notNull": false,
+                    "autoincrement": false
+                },
+                "crop_y": {
+                    "name": "crop_y",
+                    "type": "decimal(6,5)",
+                    "primaryKey": false,
+                    "notNull": false,
+                    "autoincrement": false
+                },
+                "crop_w": {
+                    "name": "crop_w",
+                    "type": "decimal(6,5)",
+                    "primaryKey": false,
+                    "notNull": false,
+                    "autoincrement": false
+                },
+                "crop_h": {
+                    "name": "crop_h",
+                    "type": "decimal(6,5)",
+                    "primaryKey": false,
+                    "notNull": false,
+                    "autoincrement": false
+                },
+                "caption": {
+                    "name": "caption",
+                    "type": "text",
+                    "primaryKey": false,
+                    "notNull": false,
+                    "autoincrement": false
+                },
+                "sort_order": {
+                    "name": "sort_order",
+                    "type": "int",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false,
+                    "default": 0
+                },
+                "created_at": {
+                    "name": "created_at",
+                    "type": "datetime",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false,
+                    "default": "CURRENT_TIMESTAMP"
+                },
+                "updated_at": {
+                    "name": "updated_at",
+                    "type": "datetime",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false,
+                    "default": "CURRENT_TIMESTAMP"
+                }
+            },
+            "indexes": {
+                "media_links_media_idx": {
+                    "name": "media_links_media_idx",
+                    "columns": ["media_id"],
+                    "isUnique": false
+                },
+                "media_links_person_idx": {
+                    "name": "media_links_person_idx",
+                    "columns": ["person_id", "sort_order"],
+                    "isUnique": false
+                },
+                "media_links_family_idx": {
+                    "name": "media_links_family_idx",
+                    "columns": ["family_id"],
+                    "isUnique": false
+                },
+                "media_links_event_idx": {
+                    "name": "media_links_event_idx",
+                    "columns": ["event_id"],
+                    "isUnique": false
+                },
+                "media_links_place_idx": {
+                    "name": "media_links_place_idx",
+                    "columns": ["place_id"],
+                    "isUnique": false
+                },
+                "media_links_source_idx": {
+                    "name": "media_links_source_idx",
+                    "columns": ["source_id"],
+                    "isUnique": false
+                },
+                "media_links_person_primary_key": {
+                    "name": "media_links_person_primary_key",
+                    "columns": ["person_id"],
+                    "isUnique": true
+                },
+                "media_links_media_person_key": {
+                    "name": "media_links_media_person_key",
+                    "columns": ["media_id", "person_id"],
+                    "isUnique": true
+                },
+                "media_links_media_event_key": {
+                    "name": "media_links_media_event_key",
+                    "columns": ["media_id", "event_id"],
+                    "isUnique": true
+                }
+            },
+            "foreignKeys": {
+                "media_links_media_id_media_id_fk": {
+                    "name": "media_links_media_id_media_id_fk",
+                    "tableFrom": "media_links",
+                    "tableTo": "media",
+                    "columnsFrom": ["media_id"],
+                    "columnsTo": ["id"],
+                    "onDelete": "cascade",
+                    "onUpdate": "no action"
+                },
+                "media_links_person_id_persons_id_fk": {
+                    "name": "media_links_person_id_persons_id_fk",
+                    "tableFrom": "media_links",
+                    "tableTo": "persons",
+                    "columnsFrom": ["person_id"],
+                    "columnsTo": ["id"],
+                    "onDelete": "cascade",
+                    "onUpdate": "no action"
+                },
+                "media_links_family_id_families_id_fk": {
+                    "name": "media_links_family_id_families_id_fk",
+                    "tableFrom": "media_links",
+                    "tableTo": "families",
+                    "columnsFrom": ["family_id"],
+                    "columnsTo": ["id"],
+                    "onDelete": "cascade",
+                    "onUpdate": "no action"
+                },
+                "media_links_event_id_events_id_fk": {
+                    "name": "media_links_event_id_events_id_fk",
+                    "tableFrom": "media_links",
+                    "tableTo": "events",
+                    "columnsFrom": ["event_id"],
+                    "columnsTo": ["id"],
+                    "onDelete": "cascade",
+                    "onUpdate": "no action"
+                },
+                "media_links_place_id_places_id_fk": {
+                    "name": "media_links_place_id_places_id_fk",
+                    "tableFrom": "media_links",
+                    "tableTo": "places",
+                    "columnsFrom": ["place_id"],
+                    "columnsTo": ["id"],
+                    "onDelete": "cascade",
+                    "onUpdate": "no action"
+                },
+                "media_links_source_fk": {
+                    "name": "media_links_source_fk",
+                    "tableFrom": "media_links",
+                    "tableTo": "sources",
+                    "columnsFrom": ["source_id"],
+                    "columnsTo": ["id"],
+                    "onDelete": "cascade",
+                    "onUpdate": "no action"
+                }
+            },
+            "compositePrimaryKeys": {
+                "media_links_id": {
+                    "name": "media_links_id",
+                    "columns": ["id"]
+                }
+            },
+            "uniqueConstraints": {},
+            "checkConstraint": {
+                "media_links_target_xor": {
+                    "name": "media_links_target_xor",
+                    "value": "(`media_links`.`person_id` is not null)::int + (`media_links`.`family_id` is not null)::int + (`media_links`.`event_id` is not null)::int + (`media_links`.`place_id` is not null)::int + (`media_links`.`source_id` is not null)::int = 1"
+                },
+                "media_links_crop_complete": {
+                    "name": "media_links_crop_complete",
+                    "value": "(`media_links`.`crop_x` is null and `media_links`.`crop_y` is null and `media_links`.`crop_w` is null and `media_links`.`crop_h` is null) or (`media_links`.`crop_x` is not null and `media_links`.`crop_y` is not null and `media_links`.`crop_w` is not null and `media_links`.`crop_h` is not null)"
+                },
+                "media_links_crop_range": {
+                    "name": "media_links_crop_range",
+                    "value": "`media_links`.`crop_x` is null or (`media_links`.`crop_x` >= 0 and `media_links`.`crop_y` >= 0 and `media_links`.`crop_w` > 0 and `media_links`.`crop_h` > 0 and `media_links`.`crop_x` + `media_links`.`crop_w` <= 1 and `media_links`.`crop_y` + `media_links`.`crop_h` <= 1)"
+                }
+            }
+        },
+        "media_people": {
+            "name": "media_people",
+            "columns": {
+                "id": {
+                    "name": "id",
+                    "type": "varchar(64)",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false
+                },
+                "tree_id": {
+                    "name": "tree_id",
+                    "type": "varchar(64)",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false
+                },
+                "media_id": {
+                    "name": "media_id",
+                    "type": "varchar(64)",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false
+                },
+                "person_id": {
+                    "name": "person_id",
+                    "type": "varchar(64)",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false
+                },
+                "created_by": {
+                    "name": "created_by",
+                    "type": "text",
+                    "primaryKey": false,
+                    "notNull": false,
+                    "autoincrement": false
+                },
+                "created_at": {
+                    "name": "created_at",
+                    "type": "datetime",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false,
+                    "default": "CURRENT_TIMESTAMP"
+                }
+            },
+            "indexes": {
+                "media_people_media_person_key": {
+                    "name": "media_people_media_person_key",
+                    "columns": ["media_id", "person_id"],
+                    "isUnique": true
+                },
+                "media_people_person_idx": {
+                    "name": "media_people_person_idx",
+                    "columns": ["person_id"],
+                    "isUnique": false
+                }
+            },
+            "foreignKeys": {
+                "media_people_tree_id_trees_id_fk": {
+                    "name": "media_people_tree_id_trees_id_fk",
+                    "tableFrom": "media_people",
+                    "tableTo": "trees",
+                    "columnsFrom": ["tree_id"],
+                    "columnsTo": ["id"],
+                    "onDelete": "cascade",
+                    "onUpdate": "no action"
+                },
+                "media_people_created_by_users_id_fk": {
+                    "name": "media_people_created_by_users_id_fk",
+                    "tableFrom": "media_people",
+                    "tableTo": "users",
+                    "columnsFrom": ["created_by"],
+                    "columnsTo": ["id"],
+                    "onDelete": "set null",
+                    "onUpdate": "no action"
+                },
+                "media_people_tree_id_media_id_fkey": {
+                    "name": "media_people_tree_id_media_id_fkey",
+                    "tableFrom": "media_people",
+                    "tableTo": "media",
+                    "columnsFrom": ["tree_id", "media_id"],
+                    "columnsTo": ["tree_id", "id"],
+                    "onDelete": "cascade",
+                    "onUpdate": "no action"
+                },
+                "media_people_tree_id_person_id_fkey": {
+                    "name": "media_people_tree_id_person_id_fkey",
+                    "tableFrom": "media_people",
+                    "tableTo": "persons",
+                    "columnsFrom": ["tree_id", "person_id"],
+                    "columnsTo": ["tree_id", "id"],
+                    "onDelete": "cascade",
+                    "onUpdate": "no action"
+                }
+            },
+            "compositePrimaryKeys": {
+                "media_people_id": {
+                    "name": "media_people_id",
+                    "columns": ["id"]
+                }
+            },
+            "uniqueConstraints": {},
+            "checkConstraint": {}
+        },
+        "media_variants": {
+            "name": "media_variants",
+            "columns": {
+                "id": {
+                    "name": "id",
+                    "type": "varchar(64)",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false
+                },
+                "media_id": {
+                    "name": "media_id",
+                    "type": "varchar(64)",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false
+                },
+                "variant": {
+                    "name": "variant",
+                    "type": "enum('thumb','small','medium','large','original')",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false
+                },
+                "format": {
+                    "name": "format",
+                    "type": "text",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false
+                },
+                "storage_key": {
+                    "name": "storage_key",
+                    "type": "text",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false
+                },
+                "width": {
+                    "name": "width",
+                    "type": "int",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false
+                },
+                "height": {
+                    "name": "height",
+                    "type": "int",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false
+                },
+                "byte_size": {
+                    "name": "byte_size",
+                    "type": "bigint",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false
+                },
+                "created_at": {
+                    "name": "created_at",
+                    "type": "datetime",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false,
+                    "default": "CURRENT_TIMESTAMP"
+                }
+            },
+            "indexes": {},
+            "foreignKeys": {
+                "media_variants_media_id_media_id_fk": {
+                    "name": "media_variants_media_id_media_id_fk",
+                    "tableFrom": "media_variants",
+                    "tableTo": "media",
+                    "columnsFrom": ["media_id"],
+                    "columnsTo": ["id"],
+                    "onDelete": "cascade",
+                    "onUpdate": "no action"
+                }
+            },
+            "compositePrimaryKeys": {
+                "media_variants_id": {
+                    "name": "media_variants_id",
+                    "columns": ["id"]
+                }
+            },
+            "uniqueConstraints": {
+                "media_variants_key": {
+                    "name": "media_variants_key",
+                    "columns": ["media_id", "variant", "format"]
+                },
+                "media_variants_storage_key_key": {
+                    "name": "media_variants_storage_key_key",
+                    "columns": ["storage_key"]
+                }
+            },
+            "checkConstraint": {
+                "media_variants_positive": {
+                    "name": "media_variants_positive",
+                    "value": "`media_variants`.`width` > 0 and `media_variants`.`height` > 0 and `media_variants`.`byte_size` > 0"
+                }
+            }
+        },
+        "tree_members": {
+            "name": "tree_members",
+            "columns": {
+                "tree_id": {
+                    "name": "tree_id",
+                    "type": "varchar(64)",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false
+                },
+                "user_id": {
+                    "name": "user_id",
+                    "type": "text",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false
+                },
+                "role": {
+                    "name": "role",
+                    "type": "enum('owner','admin','editor','viewer')",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false,
+                    "default": "'viewer'"
+                },
+                "self_person_id": {
+                    "name": "self_person_id",
+                    "type": "varchar(64)",
+                    "primaryKey": false,
+                    "notNull": false,
+                    "autoincrement": false
+                },
+                "self_chosen_at": {
+                    "name": "self_chosen_at",
+                    "type": "datetime",
+                    "primaryKey": false,
+                    "notNull": false,
+                    "autoincrement": false
+                },
+                "invited_by": {
+                    "name": "invited_by",
+                    "type": "text",
+                    "primaryKey": false,
+                    "notNull": false,
+                    "autoincrement": false
+                },
+                "created_at": {
+                    "name": "created_at",
+                    "type": "datetime",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false,
+                    "default": "CURRENT_TIMESTAMP"
+                },
+                "updated_at": {
+                    "name": "updated_at",
+                    "type": "datetime",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false,
+                    "default": "CURRENT_TIMESTAMP"
+                }
+            },
+            "indexes": {
+                "tree_members_user_idx": {
+                    "name": "tree_members_user_idx",
+                    "columns": ["user_id"],
+                    "isUnique": false
+                },
+                "tree_members_self_person_key": {
+                    "name": "tree_members_self_person_key",
+                    "columns": ["tree_id", "self_person_id"],
+                    "isUnique": true
+                }
+            },
+            "foreignKeys": {
+                "tree_members_tree_id_trees_id_fk": {
+                    "name": "tree_members_tree_id_trees_id_fk",
+                    "tableFrom": "tree_members",
+                    "tableTo": "trees",
+                    "columnsFrom": ["tree_id"],
+                    "columnsTo": ["id"],
+                    "onDelete": "cascade",
+                    "onUpdate": "no action"
+                },
+                "tree_members_user_id_users_id_fk": {
+                    "name": "tree_members_user_id_users_id_fk",
+                    "tableFrom": "tree_members",
+                    "tableTo": "users",
+                    "columnsFrom": ["user_id"],
+                    "columnsTo": ["id"],
+                    "onDelete": "cascade",
+                    "onUpdate": "no action"
+                },
+                "tree_members_self_person_id_persons_id_fk": {
+                    "name": "tree_members_self_person_id_persons_id_fk",
+                    "tableFrom": "tree_members",
+                    "tableTo": "persons",
+                    "columnsFrom": ["self_person_id"],
+                    "columnsTo": ["id"],
+                    "onDelete": "set null",
+                    "onUpdate": "no action"
+                },
+                "tree_members_invited_by_users_id_fk": {
+                    "name": "tree_members_invited_by_users_id_fk",
+                    "tableFrom": "tree_members",
+                    "tableTo": "users",
+                    "columnsFrom": ["invited_by"],
+                    "columnsTo": ["id"],
+                    "onDelete": "set null",
+                    "onUpdate": "no action"
+                }
+            },
+            "compositePrimaryKeys": {
+                "tree_members_pkey": {
+                    "name": "tree_members_pkey",
+                    "columns": ["tree_id", "user_id"]
+                }
+            },
+            "uniqueConstraints": {},
+            "checkConstraint": {}
+        },
+        "notes": {
+            "name": "notes",
+            "columns": {
+                "id": {
+                    "name": "id",
+                    "type": "varchar(64)",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false
+                },
+                "tree_id": {
+                    "name": "tree_id",
+                    "type": "varchar(64)",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false
+                },
+                "title": {
+                    "name": "title",
+                    "type": "text",
+                    "primaryKey": false,
+                    "notNull": false,
+                    "autoincrement": false
+                },
+                "body": {
+                    "name": "body",
+                    "type": "text",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false
+                },
+                "person_id": {
+                    "name": "person_id",
+                    "type": "varchar(64)",
+                    "primaryKey": false,
+                    "notNull": false,
+                    "autoincrement": false
+                },
+                "family_id": {
+                    "name": "family_id",
+                    "type": "varchar(64)",
+                    "primaryKey": false,
+                    "notNull": false,
+                    "autoincrement": false
+                },
+                "event_id": {
+                    "name": "event_id",
+                    "type": "varchar(64)",
+                    "primaryKey": false,
+                    "notNull": false,
+                    "autoincrement": false
+                },
+                "place_id": {
+                    "name": "place_id",
+                    "type": "varchar(64)",
+                    "primaryKey": false,
+                    "notNull": false,
+                    "autoincrement": false
+                },
+                "source_id": {
+                    "name": "source_id",
+                    "type": "varchar(64)",
+                    "primaryKey": false,
+                    "notNull": false,
+                    "autoincrement": false
+                },
+                "media_id": {
+                    "name": "media_id",
+                    "type": "varchar(64)",
+                    "primaryKey": false,
+                    "notNull": false,
+                    "autoincrement": false
+                },
+                "created_by": {
+                    "name": "created_by",
+                    "type": "text",
+                    "primaryKey": false,
+                    "notNull": false,
+                    "autoincrement": false
+                },
+                "created_at": {
+                    "name": "created_at",
+                    "type": "datetime",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false,
+                    "default": "CURRENT_TIMESTAMP"
+                },
+                "updated_at": {
+                    "name": "updated_at",
+                    "type": "datetime",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false,
+                    "default": "CURRENT_TIMESTAMP"
+                }
+            },
+            "indexes": {
+                "notes_tree_idx": {
+                    "name": "notes_tree_idx",
+                    "columns": ["tree_id", "created_at"],
+                    "isUnique": false
+                },
+                "notes_person_idx": {
+                    "name": "notes_person_idx",
+                    "columns": ["person_id"],
+                    "isUnique": false
+                },
+                "notes_family_idx": {
+                    "name": "notes_family_idx",
+                    "columns": ["family_id"],
+                    "isUnique": false
+                },
+                "notes_event_idx": {
+                    "name": "notes_event_idx",
+                    "columns": ["event_id"],
+                    "isUnique": false
+                },
+                "notes_place_idx": {
+                    "name": "notes_place_idx",
+                    "columns": ["place_id"],
+                    "isUnique": false
+                },
+                "notes_source_idx": {
+                    "name": "notes_source_idx",
+                    "columns": ["source_id"],
+                    "isUnique": false
+                },
+                "notes_media_idx": {
+                    "name": "notes_media_idx",
+                    "columns": ["media_id"],
+                    "isUnique": false
+                }
+            },
+            "foreignKeys": {
+                "notes_tree_id_trees_id_fk": {
+                    "name": "notes_tree_id_trees_id_fk",
+                    "tableFrom": "notes",
+                    "tableTo": "trees",
+                    "columnsFrom": ["tree_id"],
+                    "columnsTo": ["id"],
+                    "onDelete": "cascade",
+                    "onUpdate": "no action"
+                },
+                "notes_person_id_persons_id_fk": {
+                    "name": "notes_person_id_persons_id_fk",
+                    "tableFrom": "notes",
+                    "tableTo": "persons",
+                    "columnsFrom": ["person_id"],
+                    "columnsTo": ["id"],
+                    "onDelete": "cascade",
+                    "onUpdate": "no action"
+                },
+                "notes_family_id_families_id_fk": {
+                    "name": "notes_family_id_families_id_fk",
+                    "tableFrom": "notes",
+                    "tableTo": "families",
+                    "columnsFrom": ["family_id"],
+                    "columnsTo": ["id"],
+                    "onDelete": "cascade",
+                    "onUpdate": "no action"
+                },
+                "notes_event_id_events_id_fk": {
+                    "name": "notes_event_id_events_id_fk",
+                    "tableFrom": "notes",
+                    "tableTo": "events",
+                    "columnsFrom": ["event_id"],
+                    "columnsTo": ["id"],
+                    "onDelete": "cascade",
+                    "onUpdate": "no action"
+                },
+                "notes_place_id_places_id_fk": {
+                    "name": "notes_place_id_places_id_fk",
+                    "tableFrom": "notes",
+                    "tableTo": "places",
+                    "columnsFrom": ["place_id"],
+                    "columnsTo": ["id"],
+                    "onDelete": "cascade",
+                    "onUpdate": "no action"
+                },
+                "notes_source_id_sources_id_fk": {
+                    "name": "notes_source_id_sources_id_fk",
+                    "tableFrom": "notes",
+                    "tableTo": "sources",
+                    "columnsFrom": ["source_id"],
+                    "columnsTo": ["id"],
+                    "onDelete": "cascade",
+                    "onUpdate": "no action"
+                },
+                "notes_media_id_media_id_fk": {
+                    "name": "notes_media_id_media_id_fk",
+                    "tableFrom": "notes",
+                    "tableTo": "media",
+                    "columnsFrom": ["media_id"],
+                    "columnsTo": ["id"],
+                    "onDelete": "cascade",
+                    "onUpdate": "no action"
+                },
+                "notes_created_by_users_id_fk": {
+                    "name": "notes_created_by_users_id_fk",
+                    "tableFrom": "notes",
+                    "tableTo": "users",
+                    "columnsFrom": ["created_by"],
+                    "columnsTo": ["id"],
+                    "onDelete": "set null",
+                    "onUpdate": "no action"
+                }
+            },
+            "compositePrimaryKeys": {
+                "notes_id": {
+                    "name": "notes_id",
+                    "columns": ["id"]
+                }
+            },
+            "uniqueConstraints": {},
+            "checkConstraint": {
+                "notes_body_not_empty": {
+                    "name": "notes_body_not_empty",
+                    "value": "trim(`notes`.`body`) <> ''"
+                },
+                "notes_target_at_most_one": {
+                    "name": "notes_target_at_most_one",
+                    "value": "(`notes`.`person_id` is not null)::int + (`notes`.`family_id` is not null)::int + (`notes`.`event_id` is not null)::int + (`notes`.`place_id` is not null)::int + (`notes`.`source_id` is not null)::int + (`notes`.`media_id` is not null)::int <= 1"
+                }
+            }
+        },
+        "notifications": {
+            "name": "notifications",
+            "columns": {
+                "id": {
+                    "name": "id",
+                    "type": "varchar(64)",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false
+                },
+                "user_id": {
+                    "name": "user_id",
+                    "type": "text",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false
+                },
+                "type": {
+                    "name": "type",
+                    "type": "text",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false
+                },
+                "title": {
+                    "name": "title",
+                    "type": "text",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false
+                },
+                "message": {
+                    "name": "message",
+                    "type": "text",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false
+                },
+                "data": {
+                    "name": "data",
+                    "type": "json",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false,
+                    "default": "('{}')"
+                },
+                "read_at": {
+                    "name": "read_at",
+                    "type": "datetime",
+                    "primaryKey": false,
+                    "notNull": false,
+                    "autoincrement": false
+                },
+                "created_at": {
+                    "name": "created_at",
+                    "type": "datetime",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false,
+                    "default": "CURRENT_TIMESTAMP"
+                }
+            },
+            "indexes": {
+                "notifications_user_read_idx": {
+                    "name": "notifications_user_read_idx",
+                    "columns": ["user_id", "read_at"],
+                    "isUnique": false
+                },
+                "notifications_user_created_idx": {
+                    "name": "notifications_user_created_idx",
+                    "columns": ["user_id", "created_at"],
+                    "isUnique": false
+                }
+            },
+            "foreignKeys": {
+                "notifications_user_id_users_id_fk": {
+                    "name": "notifications_user_id_users_id_fk",
+                    "tableFrom": "notifications",
+                    "tableTo": "users",
+                    "columnsFrom": ["user_id"],
+                    "columnsTo": ["id"],
+                    "onDelete": "cascade",
+                    "onUpdate": "no action"
+                }
+            },
+            "compositePrimaryKeys": {
+                "notifications_id": {
+                    "name": "notifications_id",
+                    "columns": ["id"]
+                }
+            },
+            "uniqueConstraints": {},
+            "checkConstraint": {}
+        },
+        "person_xrefs": {
+            "name": "person_xrefs",
+            "columns": {
+                "id": {
+                    "name": "id",
+                    "type": "varchar(64)",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false
+                },
+                "tree_id": {
+                    "name": "tree_id",
+                    "type": "varchar(64)",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false
+                },
+                "person_id": {
+                    "name": "person_id",
+                    "type": "varchar(64)",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false
+                },
+                "xref": {
+                    "name": "xref",
+                    "type": "text",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false
+                },
+                "created_at": {
+                    "name": "created_at",
+                    "type": "datetime",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false,
+                    "default": "CURRENT_TIMESTAMP"
+                }
+            },
+            "indexes": {
+                "person_xrefs_tree_xref_key": {
+                    "name": "person_xrefs_tree_xref_key",
+                    "columns": ["tree_id", "xref"],
+                    "isUnique": true
+                },
+                "person_xrefs_person_idx": {
+                    "name": "person_xrefs_person_idx",
+                    "columns": ["person_id"],
+                    "isUnique": false
+                }
+            },
+            "foreignKeys": {
+                "person_xrefs_tree_id_trees_id_fk": {
+                    "name": "person_xrefs_tree_id_trees_id_fk",
+                    "tableFrom": "person_xrefs",
+                    "tableTo": "trees",
+                    "columnsFrom": ["tree_id"],
+                    "columnsTo": ["id"],
+                    "onDelete": "cascade",
+                    "onUpdate": "no action"
+                },
+                "person_xrefs_tree_id_person_id_fkey": {
+                    "name": "person_xrefs_tree_id_person_id_fkey",
+                    "tableFrom": "person_xrefs",
+                    "tableTo": "persons",
+                    "columnsFrom": ["tree_id", "person_id"],
+                    "columnsTo": ["tree_id", "id"],
+                    "onDelete": "cascade",
+                    "onUpdate": "no action"
+                }
+            },
+            "compositePrimaryKeys": {
+                "person_xrefs_id": {
+                    "name": "person_xrefs_id",
+                    "columns": ["id"]
+                }
+            },
+            "uniqueConstraints": {},
+            "checkConstraint": {}
+        },
+        "person_names": {
+            "name": "person_names",
+            "columns": {
+                "id": {
+                    "name": "id",
+                    "type": "varchar(64)",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false
+                },
+                "person_id": {
+                    "name": "person_id",
+                    "type": "varchar(64)",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false
+                },
+                "type": {
+                    "name": "type",
+                    "type": "enum('birth','married','maiden','also_known_as','nickname','religious','immigrant','legal','transliteration','other')",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false,
+                    "default": "'birth'"
+                },
+                "is_primary": {
+                    "name": "is_primary",
+                    "type": "boolean",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false,
+                    "default": false
+                },
+                "surname": {
+                    "name": "surname",
+                    "type": "text",
+                    "primaryKey": false,
+                    "notNull": false,
+                    "autoincrement": false
+                },
+                "given": {
+                    "name": "given",
+                    "type": "text",
+                    "primaryKey": false,
+                    "notNull": false,
+                    "autoincrement": false
+                },
+                "patronymic": {
+                    "name": "patronymic",
+                    "type": "text",
+                    "primaryKey": false,
+                    "notNull": false,
+                    "autoincrement": false
+                },
+                "prefix": {
+                    "name": "prefix",
+                    "type": "text",
+                    "primaryKey": false,
+                    "notNull": false,
+                    "autoincrement": false
+                },
+                "suffix": {
+                    "name": "suffix",
+                    "type": "text",
+                    "primaryKey": false,
+                    "notNull": false,
+                    "autoincrement": false
+                },
+                "nickname": {
+                    "name": "nickname",
+                    "type": "text",
+                    "primaryKey": false,
+                    "notNull": false,
+                    "autoincrement": false
+                },
+                "surname_at_birth": {
+                    "name": "surname_at_birth",
+                    "type": "text",
+                    "primaryKey": false,
+                    "notNull": false,
+                    "autoincrement": false
+                },
+                "locale": {
+                    "name": "locale",
+                    "type": "text",
+                    "primaryKey": false,
+                    "notNull": false,
+                    "autoincrement": false
+                },
+                "notes": {
+                    "name": "notes",
+                    "type": "text",
+                    "primaryKey": false,
+                    "notNull": false,
+                    "autoincrement": false
+                },
+                "created_at": {
+                    "name": "created_at",
+                    "type": "datetime",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false,
+                    "default": "CURRENT_TIMESTAMP"
+                },
+                "updated_at": {
+                    "name": "updated_at",
+                    "type": "datetime",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false,
+                    "default": "CURRENT_TIMESTAMP"
+                },
+                "display": {
+                    "name": "display",
+                    "type": "text",
+                    "primaryKey": false,
+                    "notNull": false,
+                    "autoincrement": false,
+                    "generated": {
+                        "as": "trim(coalesce(nullif(trim(surname), '') || ' ', '') || coalesce(nullif(trim(given), '') || ' ', '') || coalesce(nullif(trim(patronymic), '') || ' ', '') || coalesce(nullif(trim(suffix), ''), ''))",
+                        "type": "virtual"
+                    }
+                }
+            },
+            "indexes": {
+                "person_names_person_id_idx": {
+                    "name": "person_names_person_id_idx",
+                    "columns": ["person_id"],
+                    "isUnique": false
+                }
+            },
+            "foreignKeys": {
+                "person_names_person_id_persons_id_fk": {
+                    "name": "person_names_person_id_persons_id_fk",
+                    "tableFrom": "person_names",
+                    "tableTo": "persons",
+                    "columnsFrom": ["person_id"],
+                    "columnsTo": ["id"],
+                    "onDelete": "cascade",
+                    "onUpdate": "no action"
+                }
+            },
+            "compositePrimaryKeys": {
+                "person_names_id": {
+                    "name": "person_names_id",
+                    "columns": ["id"]
+                }
+            },
+            "uniqueConstraints": {},
+            "checkConstraint": {
+                "person_names_not_empty": {
+                    "name": "person_names_not_empty",
+                    "value": "coalesce(trim(`person_names`.`surname`), '') <> '' or coalesce(trim(`person_names`.`given`), '') <> '' or coalesce(trim(`person_names`.`nickname`), '') <> ''"
+                }
+            }
+        },
+        "persons": {
+            "name": "persons",
+            "columns": {
+                "id": {
+                    "name": "id",
+                    "type": "varchar(64)",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false
+                },
+                "tree_id": {
+                    "name": "tree_id",
+                    "type": "varchar(64)",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false
+                },
+                "sex": {
+                    "name": "sex",
+                    "type": "enum('male','female','unknown')",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false,
+                    "default": "'unknown'"
+                },
+                "is_living": {
+                    "name": "is_living",
+                    "type": "boolean",
+                    "primaryKey": false,
+                    "notNull": false,
+                    "autoincrement": false
+                },
+                "privacy": {
+                    "name": "privacy",
+                    "type": "enum('public','members','private')",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false,
+                    "default": "'members'"
+                },
+                "headline": {
+                    "name": "headline",
+                    "type": "text",
+                    "primaryKey": false,
+                    "notNull": false,
+                    "autoincrement": false
+                },
+                "notes": {
+                    "name": "notes",
+                    "type": "text",
+                    "primaryKey": false,
+                    "notNull": false,
+                    "autoincrement": false
+                },
+                "gedcom_xref": {
+                    "name": "gedcom_xref",
+                    "type": "text",
+                    "primaryKey": false,
+                    "notNull": false,
+                    "autoincrement": false
+                },
+                "sort_order": {
+                    "name": "sort_order",
+                    "type": "int",
+                    "primaryKey": false,
+                    "notNull": false,
+                    "autoincrement": false
+                },
+                "deleted_at": {
+                    "name": "deleted_at",
+                    "type": "datetime",
+                    "primaryKey": false,
+                    "notNull": false,
+                    "autoincrement": false
+                },
+                "deleted_by": {
+                    "name": "deleted_by",
+                    "type": "text",
+                    "primaryKey": false,
+                    "notNull": false,
+                    "autoincrement": false
+                },
+                "created_by": {
+                    "name": "created_by",
+                    "type": "text",
+                    "primaryKey": false,
+                    "notNull": false,
+                    "autoincrement": false
+                },
+                "updated_by": {
+                    "name": "updated_by",
+                    "type": "text",
+                    "primaryKey": false,
+                    "notNull": false,
+                    "autoincrement": false
+                },
+                "created_at": {
+                    "name": "created_at",
+                    "type": "datetime",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false,
+                    "default": "CURRENT_TIMESTAMP"
+                },
+                "updated_at": {
+                    "name": "updated_at",
+                    "type": "datetime",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false,
+                    "default": "CURRENT_TIMESTAMP"
+                }
+            },
+            "indexes": {
+                "persons_tree_id_idx": {
+                    "name": "persons_tree_id_idx",
+                    "columns": ["tree_id"],
+                    "isUnique": false
+                },
+                "persons_tree_sort_idx": {
+                    "name": "persons_tree_sort_idx",
+                    "columns": ["tree_id", "sort_order"],
+                    "isUnique": false
+                },
+                "persons_trash_idx": {
+                    "name": "persons_trash_idx",
+                    "columns": ["tree_id", "deleted_at"],
+                    "isUnique": false
+                }
+            },
+            "foreignKeys": {
+                "persons_tree_id_trees_id_fk": {
+                    "name": "persons_tree_id_trees_id_fk",
+                    "tableFrom": "persons",
+                    "tableTo": "trees",
+                    "columnsFrom": ["tree_id"],
+                    "columnsTo": ["id"],
+                    "onDelete": "cascade",
+                    "onUpdate": "no action"
+                },
+                "persons_deleted_by_users_id_fk": {
+                    "name": "persons_deleted_by_users_id_fk",
+                    "tableFrom": "persons",
+                    "tableTo": "users",
+                    "columnsFrom": ["deleted_by"],
+                    "columnsTo": ["id"],
+                    "onDelete": "set null",
+                    "onUpdate": "no action"
+                },
+                "persons_created_by_users_id_fk": {
+                    "name": "persons_created_by_users_id_fk",
+                    "tableFrom": "persons",
+                    "tableTo": "users",
+                    "columnsFrom": ["created_by"],
+                    "columnsTo": ["id"],
+                    "onDelete": "set null",
+                    "onUpdate": "no action"
+                },
+                "persons_updated_by_users_id_fk": {
+                    "name": "persons_updated_by_users_id_fk",
+                    "tableFrom": "persons",
+                    "tableTo": "users",
+                    "columnsFrom": ["updated_by"],
+                    "columnsTo": ["id"],
+                    "onDelete": "set null",
+                    "onUpdate": "no action"
+                }
+            },
+            "compositePrimaryKeys": {
+                "persons_id": {
+                    "name": "persons_id",
+                    "columns": ["id"]
+                }
+            },
+            "uniqueConstraints": {
+                "persons_tree_id_id_key": {
+                    "name": "persons_tree_id_id_key",
+                    "columns": ["tree_id", "id"]
+                },
+                "persons_gedcom_xref_key": {
+                    "name": "persons_gedcom_xref_key",
+                    "columns": ["tree_id", "gedcom_xref"]
+                }
+            },
+            "checkConstraint": {}
+        },
+        "places": {
+            "name": "places",
+            "columns": {
+                "id": {
+                    "name": "id",
+                    "type": "varchar(64)",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false
+                },
+                "tree_id": {
+                    "name": "tree_id",
+                    "type": "varchar(64)",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false
+                },
+                "parent_id": {
+                    "name": "parent_id",
+                    "type": "varchar(64)",
+                    "primaryKey": false,
+                    "notNull": false,
+                    "autoincrement": false
+                },
+                "name": {
+                    "name": "name",
+                    "type": "text",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false
+                },
+                "kind": {
+                    "name": "kind",
+                    "type": "enum('country','region','oblast','krai','republic','district','city','town','village','settlement','street','building','cemetery','church','hospital','other')",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false,
+                    "default": "'other'"
+                },
+                "full_name": {
+                    "name": "full_name",
+                    "type": "text",
+                    "primaryKey": false,
+                    "notNull": false,
+                    "autoincrement": false
+                },
+                "latitude": {
+                    "name": "latitude",
+                    "type": "decimal(9,6)",
+                    "primaryKey": false,
+                    "notNull": false,
+                    "autoincrement": false
+                },
+                "longitude": {
+                    "name": "longitude",
+                    "type": "decimal(9,6)",
+                    "primaryKey": false,
+                    "notNull": false,
+                    "autoincrement": false
+                },
+                "former_names": {
+                    "name": "former_names",
+                    "type": "json",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false,
+                    "default": "'[]'"
+                },
+                "notes": {
+                    "name": "notes",
+                    "type": "text",
+                    "primaryKey": false,
+                    "notNull": false,
+                    "autoincrement": false
+                },
+                "created_at": {
+                    "name": "created_at",
+                    "type": "datetime",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false,
+                    "default": "CURRENT_TIMESTAMP"
+                },
+                "updated_at": {
+                    "name": "updated_at",
+                    "type": "datetime",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false,
+                    "default": "CURRENT_TIMESTAMP"
+                }
+            },
+            "indexes": {
+                "places_tree_id_idx": {
+                    "name": "places_tree_id_idx",
+                    "columns": ["tree_id"],
+                    "isUnique": false
+                },
+                "places_parent_id_idx": {
+                    "name": "places_parent_id_idx",
+                    "columns": ["parent_id"],
+                    "isUnique": false
+                }
+            },
+            "foreignKeys": {
+                "places_tree_id_trees_id_fk": {
+                    "name": "places_tree_id_trees_id_fk",
+                    "tableFrom": "places",
+                    "tableTo": "trees",
+                    "columnsFrom": ["tree_id"],
+                    "columnsTo": ["id"],
+                    "onDelete": "cascade",
+                    "onUpdate": "no action"
+                },
+                "places_parent_id_places_id_fk": {
+                    "name": "places_parent_id_places_id_fk",
+                    "tableFrom": "places",
+                    "tableTo": "places",
+                    "columnsFrom": ["parent_id"],
+                    "columnsTo": ["id"],
+                    "onDelete": "set null",
+                    "onUpdate": "no action"
+                }
+            },
+            "compositePrimaryKeys": {
+                "places_id": {
+                    "name": "places_id",
+                    "columns": ["id"]
+                }
+            },
+            "uniqueConstraints": {},
+            "checkConstraint": {
+                "places_no_self_parent": {
+                    "name": "places_no_self_parent",
+                    "value": "`places`.`parent_id` is null or `places`.`parent_id` <> `places`.`id`"
+                },
+                "places_name_not_empty": {
+                    "name": "places_name_not_empty",
+                    "value": "trim(`places`.`name`) <> ''"
+                },
+                "places_lat_range": {
+                    "name": "places_lat_range",
+                    "value": "`places`.`latitude` is null or `places`.`latitude` between -90 and 90"
+                },
+                "places_lon_range": {
+                    "name": "places_lon_range",
+                    "value": "`places`.`longitude` is null or `places`.`longitude` between -180 and 180"
+                }
+            }
+        },
+        "citations": {
+            "name": "citations",
+            "columns": {
+                "id": {
+                    "name": "id",
+                    "type": "varchar(64)",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false
+                },
+                "source_id": {
+                    "name": "source_id",
+                    "type": "varchar(64)",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false
+                },
+                "person_id": {
+                    "name": "person_id",
+                    "type": "varchar(64)",
+                    "primaryKey": false,
+                    "notNull": false,
+                    "autoincrement": false
+                },
+                "family_id": {
+                    "name": "family_id",
+                    "type": "varchar(64)",
+                    "primaryKey": false,
+                    "notNull": false,
+                    "autoincrement": false
+                },
+                "event_id": {
+                    "name": "event_id",
+                    "type": "varchar(64)",
+                    "primaryKey": false,
+                    "notNull": false,
+                    "autoincrement": false
+                },
+                "page": {
+                    "name": "page",
+                    "type": "text",
+                    "primaryKey": false,
+                    "notNull": false,
+                    "autoincrement": false
+                },
+                "quality": {
+                    "name": "quality",
+                    "type": "smallint",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false,
+                    "default": 2
+                },
+                "date_original": {
+                    "name": "date_original",
+                    "type": "text",
+                    "primaryKey": false,
+                    "notNull": false,
+                    "autoincrement": false
+                },
+                "text_excerpt": {
+                    "name": "text_excerpt",
+                    "type": "text",
+                    "primaryKey": false,
+                    "notNull": false,
+                    "autoincrement": false
+                },
+                "created_at": {
+                    "name": "created_at",
+                    "type": "datetime",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false,
+                    "default": "CURRENT_TIMESTAMP"
+                },
+                "updated_at": {
+                    "name": "updated_at",
+                    "type": "datetime",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false,
+                    "default": "CURRENT_TIMESTAMP"
+                }
+            },
+            "indexes": {
+                "citations_source_idx": {
+                    "name": "citations_source_idx",
+                    "columns": ["source_id"],
+                    "isUnique": false
+                },
+                "citations_person_idx": {
+                    "name": "citations_person_idx",
+                    "columns": ["person_id"],
+                    "isUnique": false
+                },
+                "citations_event_idx": {
+                    "name": "citations_event_idx",
+                    "columns": ["event_id"],
+                    "isUnique": false
+                },
+                "citations_family_idx": {
+                    "name": "citations_family_idx",
+                    "columns": ["family_id"],
+                    "isUnique": false
+                }
+            },
+            "foreignKeys": {
+                "citations_source_id_sources_id_fk": {
+                    "name": "citations_source_id_sources_id_fk",
+                    "tableFrom": "citations",
+                    "tableTo": "sources",
+                    "columnsFrom": ["source_id"],
+                    "columnsTo": ["id"],
+                    "onDelete": "cascade",
+                    "onUpdate": "no action"
+                },
+                "citations_person_id_persons_id_fk": {
+                    "name": "citations_person_id_persons_id_fk",
+                    "tableFrom": "citations",
+                    "tableTo": "persons",
+                    "columnsFrom": ["person_id"],
+                    "columnsTo": ["id"],
+                    "onDelete": "cascade",
+                    "onUpdate": "no action"
+                },
+                "citations_family_id_families_id_fk": {
+                    "name": "citations_family_id_families_id_fk",
+                    "tableFrom": "citations",
+                    "tableTo": "families",
+                    "columnsFrom": ["family_id"],
+                    "columnsTo": ["id"],
+                    "onDelete": "cascade",
+                    "onUpdate": "no action"
+                },
+                "citations_event_id_events_id_fk": {
+                    "name": "citations_event_id_events_id_fk",
+                    "tableFrom": "citations",
+                    "tableTo": "events",
+                    "columnsFrom": ["event_id"],
+                    "columnsTo": ["id"],
+                    "onDelete": "cascade",
+                    "onUpdate": "no action"
+                }
+            },
+            "compositePrimaryKeys": {
+                "citations_id": {
+                    "name": "citations_id",
+                    "columns": ["id"]
+                }
+            },
+            "uniqueConstraints": {},
+            "checkConstraint": {
+                "citations_target_xor": {
+                    "name": "citations_target_xor",
+                    "value": "(`citations`.`person_id` is not null)::int + (`citations`.`family_id` is not null)::int + (`citations`.`event_id` is not null)::int = 1"
+                },
+                "citations_quality_range": {
+                    "name": "citations_quality_range",
+                    "value": "`citations`.`quality` between 0 and 3"
+                }
+            }
+        },
+        "repositories": {
+            "name": "repositories",
+            "columns": {
+                "id": {
+                    "name": "id",
+                    "type": "varchar(64)",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false
+                },
+                "tree_id": {
+                    "name": "tree_id",
+                    "type": "varchar(64)",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false
+                },
+                "name": {
+                    "name": "name",
+                    "type": "text",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false
+                },
+                "address": {
+                    "name": "address",
+                    "type": "text",
+                    "primaryKey": false,
+                    "notNull": false,
+                    "autoincrement": false
+                },
+                "website": {
+                    "name": "website",
+                    "type": "text",
+                    "primaryKey": false,
+                    "notNull": false,
+                    "autoincrement": false
+                },
+                "notes": {
+                    "name": "notes",
+                    "type": "text",
+                    "primaryKey": false,
+                    "notNull": false,
+                    "autoincrement": false
+                },
+                "created_at": {
+                    "name": "created_at",
+                    "type": "datetime",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false,
+                    "default": "CURRENT_TIMESTAMP"
+                },
+                "updated_at": {
+                    "name": "updated_at",
+                    "type": "datetime",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false,
+                    "default": "CURRENT_TIMESTAMP"
+                }
+            },
+            "indexes": {
+                "repositories_tree_idx": {
+                    "name": "repositories_tree_idx",
+                    "columns": ["tree_id"],
+                    "isUnique": false
+                }
+            },
+            "foreignKeys": {
+                "repositories_tree_id_trees_id_fk": {
+                    "name": "repositories_tree_id_trees_id_fk",
+                    "tableFrom": "repositories",
+                    "tableTo": "trees",
+                    "columnsFrom": ["tree_id"],
+                    "columnsTo": ["id"],
+                    "onDelete": "cascade",
+                    "onUpdate": "no action"
+                }
+            },
+            "compositePrimaryKeys": {
+                "repositories_id": {
+                    "name": "repositories_id",
+                    "columns": ["id"]
+                }
+            },
+            "uniqueConstraints": {},
+            "checkConstraint": {}
+        },
+        "sources": {
+            "name": "sources",
+            "columns": {
+                "id": {
+                    "name": "id",
+                    "type": "varchar(64)",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false
+                },
+                "tree_id": {
+                    "name": "tree_id",
+                    "type": "varchar(64)",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false
+                },
+                "repository_id": {
+                    "name": "repository_id",
+                    "type": "varchar(64)",
+                    "primaryKey": false,
+                    "notNull": false,
+                    "autoincrement": false
+                },
+                "title": {
+                    "name": "title",
+                    "type": "text",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false
+                },
+                "author": {
+                    "name": "author",
+                    "type": "text",
+                    "primaryKey": false,
+                    "notNull": false,
+                    "autoincrement": false
+                },
+                "publication": {
+                    "name": "publication",
+                    "type": "text",
+                    "primaryKey": false,
+                    "notNull": false,
+                    "autoincrement": false
+                },
+                "call_number": {
+                    "name": "call_number",
+                    "type": "text",
+                    "primaryKey": false,
+                    "notNull": false,
+                    "autoincrement": false
+                },
+                "text_excerpt": {
+                    "name": "text_excerpt",
+                    "type": "text",
+                    "primaryKey": false,
+                    "notNull": false,
+                    "autoincrement": false
+                },
+                "url": {
+                    "name": "url",
+                    "type": "text",
+                    "primaryKey": false,
+                    "notNull": false,
+                    "autoincrement": false
+                },
+                "gedcom_xref": {
+                    "name": "gedcom_xref",
+                    "type": "text",
+                    "primaryKey": false,
+                    "notNull": false,
+                    "autoincrement": false
+                },
+                "created_at": {
+                    "name": "created_at",
+                    "type": "datetime",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false,
+                    "default": "CURRENT_TIMESTAMP"
+                },
+                "updated_at": {
+                    "name": "updated_at",
+                    "type": "datetime",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false,
+                    "default": "CURRENT_TIMESTAMP"
+                }
+            },
+            "indexes": {
+                "sources_tree_idx": {
+                    "name": "sources_tree_idx",
+                    "columns": ["tree_id"],
+                    "isUnique": false
+                }
+            },
+            "foreignKeys": {
+                "sources_tree_id_trees_id_fk": {
+                    "name": "sources_tree_id_trees_id_fk",
+                    "tableFrom": "sources",
+                    "tableTo": "trees",
+                    "columnsFrom": ["tree_id"],
+                    "columnsTo": ["id"],
+                    "onDelete": "cascade",
+                    "onUpdate": "no action"
+                },
+                "sources_repository_id_repositories_id_fk": {
+                    "name": "sources_repository_id_repositories_id_fk",
+                    "tableFrom": "sources",
+                    "tableTo": "repositories",
+                    "columnsFrom": ["repository_id"],
+                    "columnsTo": ["id"],
+                    "onDelete": "set null",
+                    "onUpdate": "no action"
+                }
+            },
+            "compositePrimaryKeys": {
+                "sources_id": {
+                    "name": "sources_id",
+                    "columns": ["id"]
+                }
+            },
+            "uniqueConstraints": {
+                "sources_gedcom_xref_key": {
+                    "name": "sources_gedcom_xref_key",
+                    "columns": ["tree_id", "gedcom_xref"]
+                }
+            },
+            "checkConstraint": {}
+        },
+        "schema_migrations": {
+            "name": "schema_migrations",
+            "columns": {
+                "version": {
+                    "name": "version",
+                    "type": "text",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false
+                },
+                "applied_at": {
+                    "name": "applied_at",
+                    "type": "datetime",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false,
+                    "default": "CURRENT_TIMESTAMP"
+                }
+            },
+            "indexes": {},
+            "foreignKeys": {},
+            "compositePrimaryKeys": {
+                "schema_migrations_version": {
+                    "name": "schema_migrations_version",
+                    "columns": ["version"]
+                }
+            },
+            "uniqueConstraints": {},
+            "checkConstraint": {}
+        },
+        "trees": {
+            "name": "trees",
+            "columns": {
+                "id": {
+                    "name": "id",
+                    "type": "varchar(64)",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false
+                },
+                "slug": {
+                    "name": "slug",
+                    "type": "text",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false
+                },
+                "title": {
+                    "name": "title",
+                    "type": "text",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false
+                },
+                "description": {
+                    "name": "description",
+                    "type": "text",
+                    "primaryKey": false,
+                    "notNull": false,
+                    "autoincrement": false
+                },
+                "logo_data": {
+                    "name": "logo_data",
+                    "type": "text",
+                    "primaryKey": false,
+                    "notNull": false,
+                    "autoincrement": false
+                },
+                "default_locale": {
+                    "name": "default_locale",
+                    "type": "text",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false,
+                    "default": "('ru')"
+                },
+                "calendar_token": {
+                    "name": "calendar_token",
+                    "type": "varchar(64)",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false
+                },
+                "created_by": {
+                    "name": "created_by",
+                    "type": "text",
+                    "primaryKey": false,
+                    "notNull": false,
+                    "autoincrement": false
+                },
+                "created_at": {
+                    "name": "created_at",
+                    "type": "datetime",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false,
+                    "default": "CURRENT_TIMESTAMP"
+                },
+                "updated_at": {
+                    "name": "updated_at",
+                    "type": "datetime",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false,
+                    "default": "CURRENT_TIMESTAMP"
+                }
+            },
+            "indexes": {
+                "trees_calendar_token_key": {
+                    "name": "trees_calendar_token_key",
+                    "columns": ["calendar_token"],
+                    "isUnique": true
+                }
+            },
+            "foreignKeys": {
+                "trees_created_by_users_id_fk": {
+                    "name": "trees_created_by_users_id_fk",
+                    "tableFrom": "trees",
+                    "tableTo": "users",
+                    "columnsFrom": ["created_by"],
+                    "columnsTo": ["id"],
+                    "onDelete": "set null",
+                    "onUpdate": "no action"
+                }
+            },
+            "compositePrimaryKeys": {
+                "trees_id": {
+                    "name": "trees_id",
+                    "columns": ["id"]
+                }
+            },
+            "uniqueConstraints": {
+                "trees_slug_key": {
+                    "name": "trees_slug_key",
+                    "columns": ["slug"]
+                }
+            },
+            "checkConstraint": {
+                "trees_slug_format": {
+                    "name": "trees_slug_format",
+                    "value": "`trees`.`slug` ~ '^[a-z0-9][a-z0-9-]{0,62}$'"
+                }
+            }
+        }
+    },
+    "views": {
+        "parent_child": {
+            "columns": {
+                "tree_id": {
+                    "name": "tree_id",
+                    "type": "varchar(64)",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false
+                },
+                "parent_id": {
+                    "name": "parent_id",
+                    "type": "varchar(64)",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false
+                },
+                "child_id": {
+                    "name": "child_id",
+                    "type": "varchar(64)",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false
+                },
+                "family_id": {
+                    "name": "family_id",
+                    "type": "varchar(64)",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false
+                },
+                "parent_role": {
+                    "name": "parent_role",
+                    "type": "enum('husband','wife','partner','unknown')",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false
+                },
+                "relation": {
+                    "name": "relation",
+                    "type": "enum('biological','adopted','step','foster','guardianship','sealing','unknown')",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false
+                },
+                "effective_relation": {
+                    "name": "effective_relation",
+                    "type": "enum('biological','adopted','step','foster','guardianship','sealing','unknown')",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false
+                },
+                "birth_order": {
+                    "name": "birth_order",
+                    "type": "smallint",
+                    "primaryKey": false,
+                    "notNull": false,
+                    "autoincrement": false
+                }
+            },
+            "name": "parent_child",
+            "isExisting": true,
+            "algorithm": "undefined",
+            "sqlSecurity": "definer"
+        },
+        "person_cards": {
+            "columns": {
+                "person_id": {
+                    "name": "person_id",
+                    "type": "varchar(64)",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false
+                },
+                "tree_id": {
+                    "name": "tree_id",
+                    "type": "varchar(64)",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false
+                },
+                "sex": {
+                    "name": "sex",
+                    "type": "enum('male','female','unknown')",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false
+                },
+                "privacy": {
+                    "name": "privacy",
+                    "type": "enum('public','members','private')",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false
+                },
+                "headline": {
+                    "name": "headline",
+                    "type": "text",
+                    "primaryKey": false,
+                    "notNull": false,
+                    "autoincrement": false
+                },
+                "sort_order": {
+                    "name": "sort_order",
+                    "type": "int",
+                    "primaryKey": false,
+                    "notNull": false,
+                    "autoincrement": false
+                },
+                "gedcom_xref": {
+                    "name": "gedcom_xref",
+                    "type": "text",
+                    "primaryKey": false,
+                    "notNull": false,
+                    "autoincrement": false
+                },
+                "full_name": {
+                    "name": "full_name",
+                    "type": "text",
+                    "primaryKey": false,
+                    "notNull": false,
+                    "autoincrement": false
+                },
+                "surname": {
+                    "name": "surname",
+                    "type": "text",
+                    "primaryKey": false,
+                    "notNull": false,
+                    "autoincrement": false
+                },
+                "given": {
+                    "name": "given",
+                    "type": "text",
+                    "primaryKey": false,
+                    "notNull": false,
+                    "autoincrement": false
+                },
+                "patronymic": {
+                    "name": "patronymic",
+                    "type": "text",
+                    "primaryKey": false,
+                    "notNull": false,
+                    "autoincrement": false
+                },
+                "nickname": {
+                    "name": "nickname",
+                    "type": "text",
+                    "primaryKey": false,
+                    "notNull": false,
+                    "autoincrement": false
+                },
+                "surname_at_birth": {
+                    "name": "surname_at_birth",
+                    "type": "text",
+                    "primaryKey": false,
+                    "notNull": false,
+                    "autoincrement": false
+                },
+                "birth_event_id": {
+                    "name": "birth_event_id",
+                    "type": "varchar(64)",
+                    "primaryKey": false,
+                    "notNull": false,
+                    "autoincrement": false
+                },
+                "birth_date": {
+                    "name": "birth_date",
+                    "type": "date",
+                    "primaryKey": false,
+                    "notNull": false,
+                    "autoincrement": false
+                },
+                "birth_date_end": {
+                    "name": "birth_date_end",
+                    "type": "date",
+                    "primaryKey": false,
+                    "notNull": false,
+                    "autoincrement": false
+                },
+                "birth_qualifier": {
+                    "name": "birth_qualifier",
+                    "type": "enum('exact','about','before','after','between','from_to','estimated','calculated','unknown')",
+                    "primaryKey": false,
+                    "notNull": false,
+                    "autoincrement": false
+                },
+                "birth_precision": {
+                    "name": "birth_precision",
+                    "type": "enum('day','month','year','decade','century')",
+                    "primaryKey": false,
+                    "notNull": false,
+                    "autoincrement": false
+                },
+                "birth_original": {
+                    "name": "birth_original",
+                    "type": "text",
+                    "primaryKey": false,
+                    "notNull": false,
+                    "autoincrement": false
+                },
+                "birth_year": {
+                    "name": "birth_year",
+                    "type": "int",
+                    "primaryKey": false,
+                    "notNull": false,
+                    "autoincrement": false
+                },
+                "birth_place": {
+                    "name": "birth_place",
+                    "type": "text",
+                    "primaryKey": false,
+                    "notNull": false,
+                    "autoincrement": false
+                },
+                "death_event_id": {
+                    "name": "death_event_id",
+                    "type": "varchar(64)",
+                    "primaryKey": false,
+                    "notNull": false,
+                    "autoincrement": false
+                },
+                "death_date": {
+                    "name": "death_date",
+                    "type": "date",
+                    "primaryKey": false,
+                    "notNull": false,
+                    "autoincrement": false
+                },
+                "death_date_end": {
+                    "name": "death_date_end",
+                    "type": "date",
+                    "primaryKey": false,
+                    "notNull": false,
+                    "autoincrement": false
+                },
+                "death_qualifier": {
+                    "name": "death_qualifier",
+                    "type": "enum('exact','about','before','after','between','from_to','estimated','calculated','unknown')",
+                    "primaryKey": false,
+                    "notNull": false,
+                    "autoincrement": false
+                },
+                "death_precision": {
+                    "name": "death_precision",
+                    "type": "enum('day','month','year','decade','century')",
+                    "primaryKey": false,
+                    "notNull": false,
+                    "autoincrement": false
+                },
+                "death_original": {
+                    "name": "death_original",
+                    "type": "text",
+                    "primaryKey": false,
+                    "notNull": false,
+                    "autoincrement": false
+                },
+                "death_year": {
+                    "name": "death_year",
+                    "type": "int",
+                    "primaryKey": false,
+                    "notNull": false,
+                    "autoincrement": false
+                },
+                "death_place": {
+                    "name": "death_place",
+                    "type": "text",
+                    "primaryKey": false,
+                    "notNull": false,
+                    "autoincrement": false
+                },
+                "is_living": {
+                    "name": "is_living",
+                    "type": "boolean",
+                    "primaryKey": false,
+                    "notNull": false,
+                    "autoincrement": false
+                },
+                "portrait_media_id": {
+                    "name": "portrait_media_id",
+                    "type": "varchar(64)",
+                    "primaryKey": false,
+                    "notNull": false,
+                    "autoincrement": false
+                },
+                "portrait_storage_key": {
+                    "name": "portrait_storage_key",
+                    "type": "text",
+                    "primaryKey": false,
+                    "notNull": false,
+                    "autoincrement": false
+                },
+                "portrait_width": {
+                    "name": "portrait_width",
+                    "type": "int",
+                    "primaryKey": false,
+                    "notNull": false,
+                    "autoincrement": false
+                },
+                "portrait_height": {
+                    "name": "portrait_height",
+                    "type": "int",
+                    "primaryKey": false,
+                    "notNull": false,
+                    "autoincrement": false
+                },
+                "crop_x": {
+                    "name": "crop_x",
+                    "type": "decimal(6,5)",
+                    "primaryKey": false,
+                    "notNull": false,
+                    "autoincrement": false
+                },
+                "crop_y": {
+                    "name": "crop_y",
+                    "type": "decimal(6,5)",
+                    "primaryKey": false,
+                    "notNull": false,
+                    "autoincrement": false
+                },
+                "crop_w": {
+                    "name": "crop_w",
+                    "type": "decimal(6,5)",
+                    "primaryKey": false,
+                    "notNull": false,
+                    "autoincrement": false
+                },
+                "crop_h": {
+                    "name": "crop_h",
+                    "type": "decimal(6,5)",
+                    "primaryKey": false,
+                    "notNull": false,
+                    "autoincrement": false
+                },
+                "portrait_variants": {
+                    "name": "portrait_variants",
+                    "type": "json",
+                    "primaryKey": false,
+                    "notNull": false,
+                    "autoincrement": false
+                },
+                "updated_at": {
+                    "name": "updated_at",
+                    "type": "datetime",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false
+                }
+            },
+            "name": "person_cards",
+            "isExisting": true,
+            "algorithm": "undefined",
+            "sqlSecurity": "definer"
+        }
+    },
+    "_meta": {
+        "schemas": {},
+        "tables": {},
+        "columns": {}
+    },
+    "internal": {
+        "tables": {},
+        "indexes": {}
+    }
+}

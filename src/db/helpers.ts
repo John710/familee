@@ -1,3 +1,5 @@
+import { randomUUID } from "node:crypto";
+
 import {
     and,
     type Column,
@@ -49,8 +51,20 @@ export async function insertReturning<T extends Table>(
 ): Promise<InferSelectModel<T>> {
     const d = runnableDb();
     if (dialect === "mysql") {
-        const result = await d.insert(table as never).values(values as never);
-        const id = await mysqlInsertId(result);
+        // App-generated uuid PKs (the $defaultFn of the schema copies) never reach
+        // insertId, so on string-PK tables the id is generated here when the caller
+        // did not pass one, and the row is read back by it.
+        const record: Record<string, unknown> = { ...(values as Record<string, unknown>) };
+        if (
+            idColumn.dataType === "string" &&
+            record[idColumn.name] === undefined &&
+            record["id"] === undefined
+        ) {
+            record["id"] = randomUUID();
+        }
+        const result = await d.insert(table as never).values(record as never);
+        const passedId = record[idColumn.name] ?? record["id"];
+        const id = passedId !== undefined ? passedId : await mysqlInsertId(result);
         const rows = await d
             .select()
             .from(table as never)

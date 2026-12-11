@@ -20,14 +20,11 @@
 import { z } from "zod";
 
 const envSchema = z.object({
-    DATABASE_URL: z
-        .string({
-            error: "DATABASE_URL is not set. Example: postgres://familee:password@postgres:5432/familee",
-        })
-        .min(
-            1,
-            "DATABASE_URL is not set. Example: postgres://familee:password@postgres:5432/familee",
-        ),
+    /**
+     * The database to use, by URL scheme (src/db/dialect.ts): unset or `file:` is SQLite
+     * (the zero-config default), `postgres://…` PostgreSQL, `mysql://…` MySQL/MariaDB.
+     */
+    DATABASE_URL: z.string().default("file:./data/familee.db"),
     BETTER_AUTH_SECRET: z.string().min(1, "BETTER_AUTH_SECRET is not set (see .env.example)"),
     BETTER_AUTH_URL: z.string().url().optional(),
     TRUSTED_PROXIES: z.string().default(""),

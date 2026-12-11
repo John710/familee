@@ -6,7 +6,9 @@
  * handlers under src/app/api/trees.
  */
 
-import { and, eq, gt, isNull, sql } from "drizzle-orm";
+import { randomUUID } from "node:crypto";
+
+import { and, eq, gt, isNull } from "drizzle-orm";
 
 import { db, schema } from "@/db";
 import { insertReturning, updateReturning } from "@/db/helpers";
@@ -170,7 +172,7 @@ export async function rotateCalendarToken(input: { slug: string }): Promise<Tree
 
     await db
         .update(schema.trees)
-        .set({ calendarToken: sql`gen_random_uuid()` })
+        .set({ calendarToken: randomUUID() })
         .where(eq(schema.trees.id, access.treeId));
 
     await writeAudit({

@@ -9,7 +9,7 @@
 import { db, schema } from "@/db";
 import { notifyTreeActivity } from "@/lib/notify";
 
-export type AuditAction = (typeof schema.auditActionEnum.enumValues)[number];
+export type AuditAction = (typeof schema.enumValues.auditAction)[number];
 export type AuditChanges = Record<string, { from: unknown; to: unknown }>;
 
 export async function writeAudit(entry: {

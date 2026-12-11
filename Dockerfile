@@ -36,7 +36,12 @@ COPY package.json package-lock.json ./
 
 # The lock file is committed, so the install is exactly the pinned tree: a
 # missing lock file is an error, not a reason to resolve the versions anew.
-RUN npm ci
+# better-sqlite3 is a native module: in case there is no prebuild for
+# node:26-alpine it is compiled here (the tools never reach the final image).
+RUN apk add --no-cache python3 make g++
+RUN npm ci \
+ && mkdir -p /drivers \
+ && for p in postgres better-sqlite3 node-addon-api drizzle-orm mysql2 aws-ssl-profiles generate-function iconv-lite long lru.min sql-escaper safer-buffer is-property; do cp -r "node_modules/$p" /drivers/; done
 
 # ─── Build ──────────────────────────────────────────────────────────
 FROM base AS builder
@@ -76,15 +81,17 @@ COPY --from=builder --chown=node:node /app/public ./public
 COPY --from=builder --chown=node:node /app/.next/standalone ./
 COPY --from=builder --chown=node:node /app/.next/static ./.next/static
 
-# postgres.js is bundled into the server chunk, so the standalone output has no
-# node_modules/postgres of its own. The migration runner loads the package
-# directly, so it gets a copy here (the package has no dependencies).
-COPY --from=deps --chown=node:node /app/node_modules/postgres ./node_modules/postgres
+# The database drivers are bundled into the server chunk, so the standalone
+# output has no node_modules of its own for them. The migration runner loads
+# them directly, so the staged copies go in here.
+COPY --from=deps --chown=node:node /drivers ./node_modules/
 
-# The SQL travels with the image: the entry point applies db/migrations before
-# the server starts, so a deploy is `pull` and `up -d` with no migrate step of
-# its own. The seed is kept for the demo.
+# The SQL travels with the image: the entry point applies the migrations of the
+# active dialect before the server starts, so a deploy is `pull` and `up -d`
+# with no migrate step of its own. The seed is kept for the demo.
 COPY --from=builder --chown=node:node /app/db/migrations ./db/migrations
+COPY --from=builder --chown=node:node /app/db/migrations-sqlite ./db/migrations-sqlite
+COPY --from=builder --chown=node:node /app/db/migrations-mysql ./db/migrations-mysql
 COPY --from=builder --chown=node:node /app/db/migrate.mjs ./db/migrate.mjs
 COPY --from=builder --chown=node:node /app/db/seed.sql ./db/seed.sql
 COPY --from=builder --chown=node:node /app/scripts/entrypoint.mjs ./scripts/entrypoint.mjs

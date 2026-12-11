@@ -21,7 +21,7 @@ import { nextCookies } from "better-auth/next-js";
 import { genericOAuth, twoFactor, username } from "better-auth/plugins";
 import { count, eq } from "drizzle-orm";
 
-import { db, schema } from "@/db";
+import { db, dialect, dialectSchema, schema } from "@/db";
 import { env, oidcEnabled } from "@/lib/env";
 import { canOidcCreateAccount, oidcDiscoveryUrl, oidcProfileName } from "@/lib/oidc";
 import { storeResetLink } from "@/lib/reset-link-store";
@@ -118,8 +118,8 @@ export const auth = betterAuth({
     },
 
     database: drizzleAdapter(db, {
-        provider: "pg",
-        schema,
+        provider: dialect,
+        schema: dialectSchema,
         usePlural: true,
     }),
 

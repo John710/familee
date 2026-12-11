@@ -9,12 +9,16 @@
  * the error text, so the answer never leaks a connection string.
  */
 
-import { client } from "@/db";
+import { sql } from "drizzle-orm";
+
+import { db, schema } from "@/db";
 
 export const dynamic = "force-dynamic";
 
 export async function GET() {
-    const database = await reachable("the database", () => client`select 1`);
+    const database = await reachable("the database", () =>
+        db.select({ one: sql<number>`1` }).from(schema.users).limit(1),
+    );
     const ready = database;
 
     return Response.json(

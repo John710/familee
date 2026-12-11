@@ -5,25 +5,21 @@
  * been checked. Every query is limited to one tree.
  */
 
-import {
-    type AnyColumn,
-    and,
-    asc,
-    desc,
-    eq,
-    ilike,
-    inArray,
-    isNotNull,
-    not,
-    or,
-    sql,
-} from "drizzle-orm";
+import { type AnyColumn, and, asc, desc, eq, inArray, isNotNull, not, or, sql } from "drizzle-orm";
 
 import { db, schema } from "@/db";
 import { groupByText } from "@/lib/duplicates";
 import { bestScore } from "@/lib/search";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/**
+ * Case-insensitive "contains" that works on every dialect: Postgres has ILIKE, SQLite's
+ * LIKE folds ASCII only and MySQL's depends on collation — lower() on both sides folds
+ * Cyrillic too, which the search ranking then refines in TypeScript.
+ */
+const ilikeLower = (column: AnyColumn, pattern: string) =>
+    sql`lower(${column}) like ${pattern.toLowerCase()}`;
 
 /**
  * A place of this tree, or null. Both the events of a person and the events of a union link a
@@ -418,7 +414,7 @@ export async function searchTree(treeId: string, query: string): Promise<SearchH
             and(
                 eq(schema.notes.treeId, treeId),
                 not(inTrash(schema.notes.personId)),
-                or(ilike(schema.notes.title, pattern), ilike(schema.notes.body, pattern)),
+                or(ilikeLower(schema.notes.title, pattern), ilikeLower(schema.notes.body, pattern)),
             ),
         )
         .limit(limit);
@@ -436,7 +432,10 @@ export async function searchTree(treeId: string, query: string): Promise<SearchH
             and(
                 eq(schema.events.treeId, treeId),
                 not(inTrash(schema.events.personId)),
-                or(ilike(schema.events.value, pattern), ilike(schema.events.description, pattern)),
+                or(
+                    ilikeLower(schema.events.value, pattern),
+                    ilikeLower(schema.events.description, pattern),
+                ),
             ),
         )
         .limit(limit);
@@ -463,10 +462,10 @@ export async function searchTree(treeId: string, query: string): Promise<SearchH
                 not(inTrash(schema.mediaLinks.personId)),
                 not(inTrash(schema.events.personId)),
                 or(
-                    ilike(schema.media.title, pattern),
-                    ilike(schema.media.description, pattern),
-                    ilike(schema.media.originalFilename, pattern),
-                    ilike(schema.mediaLinks.caption, pattern),
+                    ilikeLower(schema.media.title, pattern),
+                    ilikeLower(schema.media.description, pattern),
+                    ilikeLower(schema.media.originalFilename, pattern),
+                    ilikeLower(schema.mediaLinks.caption, pattern),
                 ),
             ),
         )
