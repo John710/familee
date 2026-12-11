@@ -1,91 +1,42 @@
+<div align="center">
 <p align="center">
   <img src="public/logo.svg" alt="Familee" width="420">
 </p>
 
-# Familee — family tree
+<h1 align="center">Familee</h1>
 
-*Read this in another language: [Русский](README.ru.md)*
+**A family archive on your own server: people, events, places, sources and photographs.**
 
-Familee is a place to keep your family's archive: the people, their marriages and children, the
-events in their lives, the places they lived, the documents they came from and their photographs.
-The tree is drawn as cards with a picture and a name. A click on a card opens it, and you can edit
-it right there.
+[![Docker Image](https://ghcr-badge.egpl.dev/john710/familee/size?color=%2344cc11&tag=latest&label=image+size)](https://github.com/John710/familee/pkgs/container/familee)
+[![GitHub release](https://img.shields.io/github/v/release/John710/familee?color=%2344cc11)](https://github.com/John710/familee/releases)
+[![GitHub Actions](https://img.shields.io/github/actions/workflow/status/John710/familee/docker.yml?label=build)](https://github.com/John710/familee/actions)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-It runs on your own server. Your records stay in your database and your photographs in your photo
-storage. Two things do reach the internet, the map tiles and the check for a new release; both are
-described under "Server requirements". The program uses the Postgres and Redis containers that are
-already running on your server and does not start its own. You choose how to reach it: by the
-server's IP address and a port, which is the default, or behind Traefik over HTTPS with a domain of
-your own.
+[🇷🇺 Русская версия](/README.ru.md)
 
-The interface is in English by default and in Russian at `/ru`.
+</div>
+---
+
+Familee keeps your family's archive: people, marriages and children, life events with places, sources, notes and photographs. The tree is drawn as cards; a click opens a person for editing.
+
+It runs on your server against the Postgres and Redis containers already there (it starts none of its own); reach it by IP and port, or behind Traefik over HTTPS. The interface is English by default, Russian at `/ru`.
 
 ## What it does
 
-- **People and families.** Each person has names, sex, birth and death dates, notes, other names
-  (maiden, married, nickname) and life events with places. Dates can be as vague as the sources
-  are: "about 1901" or "between 1915 and 1918". A family links partners and children, and the
-  program will not let someone become their own ancestor.
-- **Possible duplicates.** The archive looks for people who carry the same name (whatever the case or
-  the accents) and shows them on a page of the tree. A pair whose years of birth differ is not
-  listed, and neither is one whose years of death differ, unless the years of birth agree. It never
-  merges anything by itself: you keep the record that is right, and the names, events, notes,
-  photographs and unions of the others move onto it.
-- **A check of the data.** The archive gathers the records that look impossible - a death before a
-  birth, a child born before a parent or after the mother's death, a mother or a father of an
-  impossible age, a life longer than a hundred and ten years, a date that has not happened, a
-  marriage before a partner was born, two births or two deaths on one person - and shows them on a
-  page of the tree with a link to each card. Nothing is changed there: the page only points at the
-  records that deserve a second look.
-- **The tree.** Cards with a photo and the years, drawn from top to bottom. A click opens a panel
-  with the timeline, the notes and the photo album. Focus mode shows only the ancestors and
-  descendants of one person. If you choose yourself in the tree, every card shows how it is related
-  to you. Search brings the matching person into view. Living people show their current age, and
-  people who have died show the age they reached.
-- **Photographs.** Each person has an album with one main photo, which you can crop to the square
-  the card shows. Events can have their own photos, and the gallery shows the photos of the whole
-  tree. A photograph takes a caption, you put the album in the order you want, and you can say who
-  is in a picture - the names follow it into the viewing window. Files can be dropped onto the album
-  as well as chosen, and a whole batch goes in at once. Not only photographs: a document, a
-  recording, a film or any other file goes into the same album and under the same event, the gallery
-  gathers the tree's documents, recordings and films in one list, and the viewing window plays a
-  recording, shows a PDF or offers the file to download. A file that no person's album holds is
-  listed in the gallery's "Outside the albums" section, and an editor can delete one that nothing
-  uses.
-- **Library.** Places, arranged inside each other (a city inside a region, a cemetery inside a
-  city). Sources, such as a census page or a letter, and the citations that point from a person or
-  an event to a source. Stories and notes. A search across all of it.
-- **A map of the places.** Give a place its latitude and longitude and it appears on the map of the
-  tree; choose a person and the map draws the road their life walked, from the first located event
-  to the last, with the stops numbered and listed below in their days. The tiles come from
-  OpenStreetMap unless the `MAP_TILE_URL` setting names your own tile server (see "Settings").
-- **Birthdays.** The birthdays of the next two weeks from all your trees: in the bell in the top bar,
-  on the home page, on the tree page, and on the members and people pages. Only living people are
-  counted, only those whose birth day is known exactly, and nobody older than 110.
+- **People and families.** Names (incl. maiden/married/nickname), sex, birth and death dates — as vague as the sources (“about 1901”) — notes, and life events with places. A family links partners and children; nobody can become their own ancestor.
+- **Possible duplicates.** People with the same name (case- and accent-insensitive) are listed on the tree page, filtered by matching birth/death years; merging is manual — you pick the record to keep.
+- **A check of the data.** Impossible records (death before birth, a child born before a parent, lifespans over 110 years, future dates…) are gathered on one page with links to the cards; nothing is changed automatically.
+- **The tree.** Photo cards top to bottom; a click opens the panel (timeline, notes, album). Focus mode shows one person's ancestors/descendants; choosing yourself shows relations on every card. Living people show their current age, the dead the age they reached.
+- **Photographs and files.** A crop-to-square main photo per person, albums in your order, uploads by drag-and-drop or batch, who is in a picture (names follow into the viewer). Documents, recordings and films live in the same albums; the gallery gathers the whole tree's files, with an “Outside the albums” section for orphans.
+- **Library.** Places nested inside each other, sources with citations, stories and notes — all searchable.
+- **A map of the places.** With latitude/longitude a place lands on the tree map; choosing a person draws the road of their life (numbered stops, listed below). Tiles: OpenStreetMap or your `MAP_TILE_URL`.
+- **Birthdays.** The next two weeks across all your trees — bell, home page, tree and people pages. Living people with an exact birth day only, nobody over 110.
 - **The project links.** The profile menu — the profile, the language and the sign-out — carries
   "Star on GitHub" and "Report an issue": the repository and its issue list open in a new tab.
-- **GEDCOM.** You can import a GEDCOM file of up to 25 MB; the program reads its version from the
-  header (5.5, 5.5.1 or 7.0). You see a preview first and confirm before anything is written. A
-  person of the file is joined to a person already in the tree only when the surname, the given name
-  and the year of birth agree and no patronymic or year of death contradicts them. Everyone else is
-  added as a new person, and the duplicates page can merge the two. The preview shows which
-  people are joined. A whole tree can be exported as GEDCOM 7.0, including the unions that have
-  children but no partner.
-- **Calendar.** The birthdays and the wedding days of a tree go out as an iCalendar feed. The
-  address is on the tree page (it carries the tree's own key, so keep it to yourself); a calendar
-  app on a phone subscribes to it beside everything else. Only dates with a full day are in the
-  feed: an event known to the month would land on a day nobody recorded. The birthdays are those of
-  the living, as in the bell. An administrator can give the feed a new address; the old one stops
-  working. The same key also opens a small JSON list of the upcoming birthdays
-  (`GET /api/calendar/<token>/birthdays?days=14`) for other apps on the home network.
-- **Access.** Each tree has its own members with roles: owner, administrator, co-author or viewer.
-  Members come in through invitation links, and an administrator can hand out a password reset link
-  (see "Accounts and access"). The owner and administrators can see the change history. An owner can
-  delete a tree; an editor can move a person to the trash.
-- **Trash.** Moving a person out of the tree puts them in its trash instead of destroying anything:
-  the names, the events, the notes, the photographs and the unions stay, and the tree simply stops
-  showing them. An editor can bring anybody back at any time. The owner and the administrators can
-  also delete them for good, and only then do the files go.
+- **GEDCOM.** Import up to 25 MB (5.5 / 5.5.1 / 7.0) with a preview; a file person joins an existing one only on matching surname, given name and birth year with no contradictions — everyone else is added new, mergeable later on the duplicates page. Export the whole tree as GEDCOM 7.0.
+- **Calendar.** Birthdays and wedding days as an iCalendar feed with the tree's own key (keep it to yourself); only full-date events, living people for birthdays. The same key serves `GET /api/calendar/<token>/birthdays?days=14` for other apps on the home network.
+- **Access.** Per-tree members (owner, administrator, co-author, viewer) via invitation links; password resets by administrators; change history for owners/admins; owners can delete a tree.
+- **Trash.** Removing a person trashes them intact (data stays, tree stops showing them); editors restore, owners/admins delete for good.
 
 ## Screenshots
 
@@ -99,26 +50,11 @@ The interface is in English by default and in Russian at `/ru`.
 
 ## Under the hood
 
-The application is written in TypeScript on Next.js 16 with React 19. The data is in Postgres and is
-read through Drizzle ORM. Sign-in is handled by better-auth, with sessions in Postgres and a cache
-in Redis. The look is Tailwind CSS with daisyUI. Translations use next-intl. The tree is drawn with
-@xyflow/react, and its layout is our own code. Photo previews are made with sharp.
+TypeScript on Next.js 16 + React 19, Postgres via Drizzle, better-auth sessions in Postgres, Redis cache, Tailwind + daisyUI, next-intl, the tree drawn with @xyflow/react (our own layout), photo previews by sharp.
 
-The browser talks to the server through route handlers under `src/app/api`, called with `fetch`;
-there are no server actions. Most of them need a session. Two endpoints are meant for other machines
-on the home network, which have no session and carry the tree's own calendar token instead: the
-iCalendar feed at `/api/calendar/<token>` and the JSON birthdays list at
-`/api/calendar/<token>/birthdays`. The token lives in `familee.trees.calendar_token`; an unknown one
-is answered like a tree that does not exist.
+The browser talks to route handlers under `src/app/api` via `fetch` (no server actions); most need a session. Two endpoints serve other machines on the home network with the tree's calendar token instead: the iCalendar feed (`/api/calendar/<token>`) and the birthdays JSON (`/api/calendar/<token>/birthdays`); an unknown token answers as a nonexistent tree.
 
-A person can also give another app on the home network an **API key** (migration 0020,
-`familee.api_key`; only the SHA-256 hash and the last four characters are stored). The profile page
-creates a key, shows its token once and revokes it. A request sends it as
-`Authorization: Bearer <key>`; it authenticates `GET /api/integrations/birthdays?days=14` (default
-14, clamped to 1..90), which returns the key owner's upcoming birthdays across every tree they belong
-to, with absolute `photoUrl` and `href`. This is the feed the
-[HomeHub](https://github.com/John710/homehub) dashboard's birthdays widget reads — no browser
-session, just the key.
+A person can also issue an **API key** (only its SHA-256 hash and last four characters are stored; shown once, revocable). `Authorization: Bearer <key>` authenticates `GET /api/integrations/birthdays?days=14` (default 14, clamped 1..90) — the feed the [HomeHub](https://github.com/John710/homehub) birthdays widget reads, no browser session needed.
 
 ## Server requirements
 
