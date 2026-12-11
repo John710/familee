@@ -40,7 +40,12 @@ function repository() {
 }
 
 function commitsBetween(previous, tag) {
-    const out = git(["log", `${previous}..${tag}`, "--no-merges", "--format=%H%x09%s%x09%an%x09%ae"]);
+    const out = git([
+        "log",
+        `${previous}..${tag}`,
+        "--no-merges",
+        "--format=%H%x09%s%x09%an%x09%ae",
+    ]);
     if (out === "") return [];
     return out.split("\n").map((line) => {
         const [hash, subject, author, email] = line.split("\t");
