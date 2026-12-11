@@ -22,11 +22,12 @@ import {
     Trash2,
 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import { type DragEvent, useRef, useState, useTransition } from "react";
+import { type DragEvent, useState, useTransition } from "react";
 import { Lightbox, photoUrl } from "@/components/media/lightbox";
 import { MediaIcon } from "@/components/media/media-icon";
 import { CropDialog } from "@/components/persons/crop-dialog";
 import { useConfirm } from "@/components/providers/confirm-provider";
+import { Modal } from "@/components/ui/modal";
 import { useRouter } from "@/i18n/navigation";
 import {
     movePhotoAction,
@@ -37,7 +38,6 @@ import {
     tagPhotoPeopleAction,
 } from "@/lib/api/photos";
 import { formatDay } from "@/lib/day";
-import { useFocusTrap } from "@/lib/focus-trap";
 import type { PhotoCrop } from "@/lib/photo-crop";
 
 export type AlbumPhoto = {
@@ -101,11 +101,7 @@ export function PhotoAlbum({
     const [tagging, setTagging] = useState<AlbumPhoto | null>(null);
     const [tagFilter, setTagFilter] = useState("");
     const [tagDraft, setTagDraft] = useState<string[]>([]);
-    const tagBoxRef = useRef<HTMLDivElement>(null);
     const [pending, startTransition] = useTransition();
-
-    // The list of people being tagged is a window over the album: keep the keyboard in it.
-    useFocusTrap(tagBoxRef, tagging !== null);
 
     function translate(key: string, values?: Record<string, string | number>) {
         return t(key as Parameters<typeof t>[0], values);
@@ -540,69 +536,57 @@ export function PhotoAlbum({
             )}
 
             {tagging && (
-                <div
-                    role="dialog"
-                    aria-modal="true"
-                    aria-label={t("media.tagPerson")}
-                    className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
-                >
-                    <div ref={tagBoxRef} className="card bg-base-100 w-full max-w-md">
-                        <div className="card-body gap-3">
-                            <h2 className="font-semibold">{t("media.peopleOnPhoto")}</h2>
-                            <input
-                                className="input input-sm"
-                                placeholder={t("media.tagFilter")}
-                                value={tagFilter}
-                                onChange={(event) => setTagFilter(event.target.value)}
-                            />
-                            <ul className="flex max-h-64 flex-col gap-1 overflow-y-auto">
-                                {shown.map((person) => (
-                                    <li key={person.personId}>
-                                        <label className="flex cursor-pointer items-center gap-2 text-sm">
-                                            <input
-                                                type="checkbox"
-                                                className="checkbox checkbox-sm"
-                                                checked={tagDraft.includes(person.personId)}
-                                                onChange={(event) =>
-                                                    setTagDraft((current) =>
-                                                        event.target.checked
-                                                            ? [...current, person.personId]
-                                                            : current.filter(
-                                                                  (id) => id !== person.personId,
-                                                              ),
-                                                    )
-                                                }
-                                            />
-                                            {person.name || t("common.unknown")}
-                                        </label>
-                                    </li>
-                                ))}
-                                {shown.length === 0 && (
-                                    <li className="text-base-content/60 text-sm">
-                                        {t("common.empty")}
-                                    </li>
-                                )}
-                            </ul>
-                            <div className="flex justify-end gap-2">
-                                <button
-                                    type="button"
-                                    className="btn btn-ghost btn-sm"
-                                    onClick={() => setTagging(null)}
-                                >
-                                    {t("common.cancel")}
-                                </button>
-                                <button
-                                    type="button"
-                                    className="btn btn-primary btn-sm"
-                                    disabled={pending}
-                                    onClick={saveTags}
-                                >
-                                    {t("common.save")}
-                                </button>
-                            </div>
-                        </div>
+                <Modal title={t("media.peopleOnPhoto")} onClose={() => setTagging(null)}>
+                    <input
+                        className="input input-sm"
+                        placeholder={t("media.tagFilter")}
+                        value={tagFilter}
+                        onChange={(event) => setTagFilter(event.target.value)}
+                    />
+                    <ul className="flex max-h-64 flex-col gap-1 overflow-y-auto">
+                        {shown.map((person) => (
+                            <li key={person.personId}>
+                                <label className="flex cursor-pointer items-center gap-2 text-sm">
+                                    <input
+                                        type="checkbox"
+                                        className="checkbox checkbox-sm"
+                                        checked={tagDraft.includes(person.personId)}
+                                        onChange={(event) =>
+                                            setTagDraft((current) =>
+                                                event.target.checked
+                                                    ? [...current, person.personId]
+                                                    : current.filter(
+                                                          (id) => id !== person.personId,
+                                                      ),
+                                            )
+                                        }
+                                    />
+                                    {person.name || t("common.unknown")}
+                                </label>
+                            </li>
+                        ))}
+                        {shown.length === 0 && (
+                            <li className="text-base-content/60 text-sm">{t("common.empty")}</li>
+                        )}
+                    </ul>
+                    <div className="flex justify-end gap-2">
+                        <button
+                            type="button"
+                            className="btn btn-ghost btn-sm"
+                            onClick={() => setTagging(null)}
+                        >
+                            {t("common.cancel")}
+                        </button>
+                        <button
+                            type="button"
+                            className="btn btn-primary btn-sm"
+                            disabled={pending}
+                            onClick={saveTags}
+                        >
+                            {t("common.save")}
+                        </button>
                     </div>
-                </div>
+                </Modal>
             )}
 
             {viewing !== null && photos[viewing] && (
