@@ -14,6 +14,7 @@ import { writeAudit } from "@/lib/audit";
 import { isCheckViolation, isForeignKeyViolation } from "@/lib/db-errors";
 import { isValidLatitude, isValidLongitude, parseCoordinate } from "@/lib/geo";
 import { findPlaceInTree } from "@/lib/library";
+import { refreshPlaceSubtree } from "@/lib/places-tree";
 import { atLeast, type MemberRole } from "@/lib/roles";
 import { getCurrentUser } from "@/lib/session";
 import { getTreeAccess } from "@/lib/tree-access";
@@ -84,6 +85,21 @@ export async function savePlace(input: PlaceInput): Promise<LibraryResult> {
     const parentId = input.parentId ? await findPlaceInTree(access.treeId, input.parentId) : null;
     if (input.parentId && !parentId) return { ok: false, error: "place.notFound" };
 
+    // A place cannot sit inside itself at any depth (the trigger checked this on Postgres;
+    // the walk is the same rule in TypeScript so every dialect behaves alike).
+    if (input.id && parentId) {
+        let cursor: string | null = parentId;
+        for (let depth = 0; cursor !== null && depth < 64; depth++) {
+            if (cursor === input.id) return { ok: false, error: "place.cycle" };
+            const [parent] = await db
+                .select({ parentId: schema.places.parentId })
+                .from(schema.places)
+                .where(eq(schema.places.id, cursor))
+                .limit(1);
+            cursor = parent?.parentId ?? null;
+        }
+    }
+
     // The coordinates are optional, but a coordinate that was typed has to be a real one, or the
     // map would place the village in the sea.
     const latitude = parseCoordinate(input.latitude);
@@ -117,6 +133,7 @@ export async function savePlace(input: PlaceInput): Promise<LibraryResult> {
                 eq(schema.places.treeId, access.treeId),
             );
             if (!updated) return { ok: false, error: "validation.required" };
+            await refreshPlaceSubtree(input.id);
             await writeAudit({
                 treeId: access.treeId,
                 userId: access.userId,
@@ -133,6 +150,7 @@ export async function savePlace(input: PlaceInput): Promise<LibraryResult> {
             schema.places.id,
         );
         if (!created) return { ok: false, error: "validation.required" };
+        await refreshPlaceSubtree(created.id);
         await writeAudit({
             treeId: access.treeId,
             userId: access.userId,

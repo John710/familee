@@ -19,6 +19,7 @@ import { cardToDuplicate, type DuplicatePerson, importJoins, yearOf } from "@/li
 import { type DateWords, type ParsedDate, parseFuzzyDate } from "@/lib/fuzzy-date";
 import type { ImportPlan, PlannedPerson } from "@/lib/gedcom-plan";
 import { listPersonCards } from "@/lib/people";
+import { refreshTreePlaces } from "@/lib/places-tree";
 
 export type ImportResult =
     | {
@@ -197,6 +198,10 @@ export async function importIntoTree(input: {
     } catch (error) {
         return { ok: false, error: translate(error) };
     }
+
+    // The import writes places in bulk; their denormalized paths are refreshed in one pass
+    // (the triggers did this per row on Postgres).
+    await refreshTreePlaces(treeId);
 
     await writeAudit({
         treeId,
