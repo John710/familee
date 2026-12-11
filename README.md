@@ -3,8 +3,6 @@
   <img src="public/logo.svg" alt="Familee" width="420">
 </p>
 
-<h1 align="center">Familee</h1>
-
 **A family archive on your own server: people, events, places, sources and photographs.**
 
 [![Docker Image](https://ghcr-badge.egpl.dev/john710/familee/size?color=%2344cc11&tag=latest&label=image+size)](https://github.com/John710/familee/pkgs/container/familee)
