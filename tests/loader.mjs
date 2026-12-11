@@ -31,6 +31,15 @@ registerHooks({
                 // not there - try the next candidate
             }
         }
+        // A directory specifier (e.g. "@/db/schema") resolves to its index.ts,
+        // as the bundler does; plain Node ESM refuses directory imports.
+        try {
+            if (statSync(base).isDirectory()) {
+                return { url: pathToFileURL(path.join(base, "index.ts")).href, shortCircuit: true };
+            }
+        } catch {
+            // not a directory either - fall through to the default resolver
+        }
         return nextResolve(specifier, context);
     },
 });
