@@ -10,6 +10,7 @@
 import { and, asc, eq, sql } from "drizzle-orm";
 
 import { db, schema } from "@/db";
+import { insertReturning } from "@/db/helpers";
 import { clearedFields, diffFields, writeAudit } from "@/lib/audit";
 import { loadDateWords } from "@/lib/date-words";
 import { isUniqueViolation } from "@/lib/db-errors";
@@ -198,16 +199,17 @@ export async function saveFamilyEvent(
         type.isVital &&
         !existing.some((event) => event.isPrimary && event.typeCode === values.typeCode);
 
-    const [created] = await db
-        .insert(schema.events)
-        .values({
+    const created = await insertReturning(
+        schema.events,
+        {
             ...values,
             treeId: access.treeId,
             familyId: input.familyId,
             isPrimary,
             createdBy: access.userId,
-        })
-        .returning({ id: schema.events.id });
+        },
+        schema.events.id,
+    );
     if (!created) return { ok: false, error: "validation.required" };
 
     await writeAudit({

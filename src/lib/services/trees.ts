@@ -9,6 +9,7 @@
 import { and, eq, gt, isNull, sql } from "drizzle-orm";
 
 import { db, schema } from "@/db";
+import { insertReturning, updateReturning } from "@/db/helpers";
 import { writeAudit } from "@/lib/audit";
 import { isUniqueViolation } from "@/lib/db-errors";
 import { env } from "@/lib/env";
@@ -124,17 +125,18 @@ export async function createInvitation(input: {
     const { token, tokenHash } = createInvitationToken();
     const expiresAt = new Date(Date.now() + INVITATION_DAYS * 24 * 60 * 60 * 1000);
 
-    const [created] = await db
-        .insert(schema.invitations)
-        .values({
+    const created = await insertReturning(
+        schema.invitations,
+        {
             treeId: access.treeId,
             email,
             role,
             tokenHash,
             invitedBy: user.id,
             expiresAt,
-        })
-        .returning({ id: schema.invitations.id });
+        },
+        schema.invitations.id,
+    );
     if (!created) throw new Error("insert into invitations returned no row");
 
     await writeAudit({
@@ -197,18 +199,17 @@ export async function revokeInvitation(input: {
         return { ok: false, error: "auth.noPermission" };
     }
 
-    const [revoked] = await db
-        .update(schema.invitations)
-        .set({ revokedAt: new Date() })
-        .where(
-            and(
-                eq(schema.invitations.id, input.invitationId),
-                eq(schema.invitations.treeId, access.treeId),
-                isNull(schema.invitations.acceptedAt),
-                isNull(schema.invitations.revokedAt),
-            ),
-        )
-        .returning({ id: schema.invitations.id });
+    const revoked = await updateReturning(
+        schema.invitations,
+        schema.invitations.id,
+        input.invitationId,
+        { revokedAt: new Date() },
+        and(
+            eq(schema.invitations.treeId, access.treeId),
+            isNull(schema.invitations.acceptedAt),
+            isNull(schema.invitations.revokedAt),
+        ),
+    );
 
     if (!revoked) return { ok: false, error: "members.invitationNotFound" };
 

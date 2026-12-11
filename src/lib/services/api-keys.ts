@@ -9,6 +9,7 @@
 import { and, desc, eq } from "drizzle-orm";
 
 import { db, schema } from "@/db";
+import { deleteReturning } from "@/db/helpers";
 import { createApiKeyToken } from "@/lib/api-keys";
 
 export type ApiKeyListRow = {
@@ -57,11 +58,13 @@ export async function revokeApiKey(input: {
 }): Promise<ApiKeyRevokeResult> {
     if (!UUID.test(input.keyId)) return { ok: false, error: "common.notFound" };
 
-    const deleted = await db
-        .delete(schema.apiKey)
-        .where(and(eq(schema.apiKey.id, input.keyId), eq(schema.apiKey.userId, input.userId)))
-        .returning({ id: schema.apiKey.id });
-    if (deleted.length === 0) return { ok: false, error: "common.notFound" };
+    const deleted = await deleteReturning(
+        schema.apiKey,
+        schema.apiKey.id,
+        input.keyId,
+        eq(schema.apiKey.userId, input.userId),
+    );
+    if (!deleted) return { ok: false, error: "common.notFound" };
 
     return { ok: true };
 }

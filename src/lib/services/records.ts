@@ -11,6 +11,7 @@
 import { and, asc, eq, isNull, notInArray } from "drizzle-orm";
 
 import { db, schema } from "@/db";
+import { deleteReturning, insertReturning } from "@/db/helpers";
 import { clearedFields, diffFields, writeAudit } from "@/lib/audit";
 import { loadDateWords } from "@/lib/date-words";
 import { parseFuzzyDate } from "@/lib/fuzzy-date";
@@ -142,10 +143,11 @@ export async function saveName(input: NameInput): Promise<RecordResult<{ nameId:
         return { ok: true, nameId: input.nameId };
     }
 
-    const [created] = await db
-        .insert(schema.personNames)
-        .values({ ...values, personId: input.personId, isPrimary: false })
-        .returning({ id: schema.personNames.id });
+    const created = await insertReturning(
+        schema.personNames,
+        { ...values, personId: input.personId, isPrimary: false },
+        schema.personNames.id,
+    );
     if (!created) return { ok: false, error: "validation.required" };
 
     await writeAudit({
@@ -177,24 +179,15 @@ export async function deleteName(input: {
     if (!access.ok) return access;
     if (!UUID.test(input.nameId)) return { ok: false, error: "person.notFound" };
 
-    const deleted = await db
-        .delete(schema.personNames)
-        .where(
-            and(
-                eq(schema.personNames.id, input.nameId),
-                eq(schema.personNames.personId, input.personId),
-                eq(schema.personNames.isPrimary, false),
-            ),
-        )
-        .returning({
-            id: schema.personNames.id,
-            type: schema.personNames.type,
-            surname: schema.personNames.surname,
-            given: schema.personNames.given,
-            patronymic: schema.personNames.patronymic,
-            nickname: schema.personNames.nickname,
-        });
-    const [removed] = deleted;
+    const removed = await deleteReturning(
+        schema.personNames,
+        schema.personNames.id,
+        input.nameId,
+        and(
+            eq(schema.personNames.personId, input.personId),
+            eq(schema.personNames.isPrimary, false),
+        ),
+    );
     if (!removed) return { ok: false, error: "person.notFound" };
 
     await writeAudit({
@@ -312,16 +305,17 @@ export async function saveEvent(input: EventInput): Promise<RecordResult<{ event
         return { ok: true, eventId: input.eventId };
     }
 
-    const [created] = await db
-        .insert(schema.events)
-        .values({
+    const created = await insertReturning(
+        schema.events,
+        {
             ...values,
             treeId: access.treeId,
             personId: input.personId,
             isPrimary: false,
             createdBy: access.userId,
-        })
-        .returning({ id: schema.events.id });
+        },
+        schema.events.id,
+    );
     if (!created) return { ok: false, error: "validation.required" };
 
     await writeAudit({
@@ -352,23 +346,15 @@ export async function deleteEvent(input: {
     if (!access.ok) return access;
     if (!UUID.test(input.eventId)) return { ok: false, error: "person.notFound" };
 
-    const deleted = await db
-        .delete(schema.events)
-        .where(
-            and(
-                eq(schema.events.id, input.eventId),
-                eq(schema.events.personId, input.personId),
-                notInArray(schema.events.typeCode, [...FORM_EVENTS]),
-            ),
-        )
-        .returning({
-            id: schema.events.id,
-            typeCode: schema.events.typeCode,
-            value: schema.events.value,
-            description: schema.events.description,
-            date: schema.events.dateOriginal,
-        });
-    const [removed] = deleted;
+    const removed = await deleteReturning(
+        schema.events,
+        schema.events.id,
+        input.eventId,
+        and(
+            eq(schema.events.personId, input.personId),
+            notInArray(schema.events.typeCode, [...FORM_EVENTS]),
+        ),
+    );
     if (!removed) return { ok: false, error: "person.notFound" };
 
     await writeAudit({
@@ -381,7 +367,7 @@ export async function deleteEvent(input: {
             typeCode: removed.typeCode,
             value: removed.value,
             description: removed.description,
-            date: removed.date,
+            date: removed.dateOriginal,
         }),
     });
     return { ok: true };

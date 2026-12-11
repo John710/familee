@@ -9,6 +9,7 @@
 import { and, eq, isNull } from "drizzle-orm";
 
 import { db, schema } from "@/db";
+import { deleteReturning, insertReturning, updateReturning } from "@/db/helpers";
 import { writeAudit } from "@/lib/audit";
 import { isCheckViolation, isForeignKeyViolation } from "@/lib/db-errors";
 import { isValidLatitude, isValidLongitude, parseCoordinate } from "@/lib/geo";
@@ -106,12 +107,14 @@ export async function savePlace(input: PlaceInput): Promise<LibraryResult> {
 
     try {
         if (input.id) {
-            const updated = await db
-                .update(schema.places)
-                .set(values)
-                .where(and(eq(schema.places.id, input.id), eq(schema.places.treeId, access.treeId)))
-                .returning({ id: schema.places.id });
-            if (updated.length === 0) return { ok: false, error: "validation.required" };
+            const updated = await updateReturning(
+                schema.places,
+                schema.places.id,
+                input.id,
+                values,
+                eq(schema.places.treeId, access.treeId),
+            );
+            if (!updated) return { ok: false, error: "validation.required" };
             await writeAudit({
                 treeId: access.treeId,
                 userId: access.userId,
@@ -122,10 +125,11 @@ export async function savePlace(input: PlaceInput): Promise<LibraryResult> {
             return { ok: true, id: input.id };
         }
 
-        const [created] = await db
-            .insert(schema.places)
-            .values({ ...values, treeId: access.treeId })
-            .returning({ id: schema.places.id });
+        const created = await insertReturning(
+            schema.places,
+            { ...values, treeId: access.treeId },
+            schema.places.id,
+        );
         if (!created) return { ok: false, error: "validation.required" };
         await writeAudit({
             treeId: access.treeId,
@@ -148,11 +152,13 @@ export async function deletePlace(input: { slug: string; id: string }): Promise<
     const access = await editorAccess(input.slug);
     if (!access.ok) return access;
     if (!UUID.test(input.id)) return { ok: false, error: "validation.required" };
-    const deleted = await db
-        .delete(schema.places)
-        .where(and(eq(schema.places.id, input.id), eq(schema.places.treeId, access.treeId)))
-        .returning({ id: schema.places.id });
-    if (deleted.length === 0) return { ok: false, error: "validation.required" };
+    const deleted = await deleteReturning(
+        schema.places,
+        schema.places.id,
+        input.id,
+        eq(schema.places.treeId, access.treeId),
+    );
+    if (!deleted) return { ok: false, error: "validation.required" };
     await writeAudit({
         treeId: access.treeId,
         userId: access.userId,
@@ -192,12 +198,14 @@ export async function saveSource(input: SourceInput): Promise<LibraryResult> {
 
     if (input.id) {
         if (!UUID.test(input.id)) return { ok: false, error: "validation.required" };
-        const updated = await db
-            .update(schema.sources)
-            .set(values)
-            .where(and(eq(schema.sources.id, input.id), eq(schema.sources.treeId, access.treeId)))
-            .returning({ id: schema.sources.id });
-        if (updated.length === 0) return { ok: false, error: "validation.required" };
+        const updated = await updateReturning(
+            schema.sources,
+            schema.sources.id,
+            input.id,
+            values,
+            eq(schema.sources.treeId, access.treeId),
+        );
+        if (!updated) return { ok: false, error: "validation.required" };
         await writeAudit({
             treeId: access.treeId,
             userId: access.userId,
@@ -208,10 +216,11 @@ export async function saveSource(input: SourceInput): Promise<LibraryResult> {
         return { ok: true, id: input.id };
     }
 
-    const [created] = await db
-        .insert(schema.sources)
-        .values({ ...values, treeId: access.treeId })
-        .returning({ id: schema.sources.id });
+    const created = await insertReturning(
+        schema.sources,
+        { ...values, treeId: access.treeId },
+        schema.sources.id,
+    );
     if (!created) return { ok: false, error: "validation.required" };
     await writeAudit({
         treeId: access.treeId,
@@ -227,11 +236,13 @@ export async function deleteSource(input: { slug: string; id: string }): Promise
     const access = await editorAccess(input.slug);
     if (!access.ok) return access;
     if (!UUID.test(input.id)) return { ok: false, error: "validation.required" };
-    const deleted = await db
-        .delete(schema.sources)
-        .where(and(eq(schema.sources.id, input.id), eq(schema.sources.treeId, access.treeId)))
-        .returning({ id: schema.sources.id });
-    if (deleted.length === 0) return { ok: false, error: "validation.required" };
+    const deleted = await deleteReturning(
+        schema.sources,
+        schema.sources.id,
+        input.id,
+        eq(schema.sources.treeId, access.treeId),
+    );
+    if (!deleted) return { ok: false, error: "validation.required" };
     await writeAudit({
         treeId: access.treeId,
         userId: access.userId,
@@ -276,15 +287,16 @@ export async function saveCitation(input: {
         .limit(1);
     if (!person || !source) return { ok: false, error: "person.notFound" };
 
-    const [created] = await db
-        .insert(schema.citations)
-        .values({
+    const created = await insertReturning(
+        schema.citations,
+        {
             sourceId: input.sourceId,
             personId: input.personId,
             page: blank(input.page),
             textExcerpt: blank(input.textExcerpt),
-        })
-        .returning({ id: schema.citations.id });
+        },
+        schema.citations.id,
+    );
     if (!created) return { ok: false, error: "validation.required" };
     await writeAudit({
         treeId: access.treeId,
@@ -322,16 +334,13 @@ export async function deleteCitation(input: {
         .limit(1);
     if (!person) return { ok: false, error: "person.notFound" };
 
-    const deleted = await db
-        .delete(schema.citations)
-        .where(
-            and(
-                eq(schema.citations.id, input.citationId),
-                eq(schema.citations.personId, input.personId),
-            ),
-        )
-        .returning({ id: schema.citations.id });
-    if (deleted.length === 0) return { ok: false, error: "validation.required" };
+    const deleted = await deleteReturning(
+        schema.citations,
+        schema.citations.id,
+        input.citationId,
+        eq(schema.citations.personId, input.personId),
+    );
+    if (!deleted) return { ok: false, error: "validation.required" };
     await writeAudit({
         treeId: access.treeId,
         userId: access.userId,
@@ -388,15 +397,16 @@ export async function saveEventCitation(input: {
         return { ok: false, error: input.personId ? "person.notFound" : "family.notFound" };
     }
 
-    const [created] = await db
-        .insert(schema.citations)
-        .values({
+    const created = await insertReturning(
+        schema.citations,
+        {
             sourceId: input.sourceId,
             eventId: input.eventId,
             page: blank(input.page),
             textExcerpt: blank(input.textExcerpt),
-        })
-        .returning({ id: schema.citations.id });
+        },
+        schema.citations.id,
+    );
     if (!created) return { ok: false, error: "validation.required" };
     await writeAudit({
         treeId: access.treeId,
@@ -481,18 +491,14 @@ export async function saveNote(input: {
 
     if (input.id) {
         if (!UUID.test(input.id)) return { ok: false, error: "validation.required" };
-        const updated = await db
-            .update(schema.notes)
-            .set(values)
-            .where(
-                and(
-                    eq(schema.notes.id, input.id),
-                    eq(schema.notes.personId, input.personId),
-                    eq(schema.notes.treeId, access.treeId),
-                ),
-            )
-            .returning({ id: schema.notes.id });
-        if (updated.length === 0) return { ok: false, error: "validation.required" };
+        const updated = await updateReturning(
+            schema.notes,
+            schema.notes.id,
+            input.id,
+            values,
+            and(eq(schema.notes.personId, input.personId), eq(schema.notes.treeId, access.treeId)),
+        );
+        if (!updated) return { ok: false, error: "validation.required" };
         await writeAudit({
             treeId: access.treeId,
             userId: access.userId,
@@ -503,10 +509,11 @@ export async function saveNote(input: {
         return { ok: true, id: input.id };
     }
 
-    const [created] = await db
-        .insert(schema.notes)
-        .values({ ...values, treeId: access.treeId, personId: input.personId })
-        .returning({ id: schema.notes.id });
+    const created = await insertReturning(
+        schema.notes,
+        { ...values, treeId: access.treeId, personId: input.personId },
+        schema.notes.id,
+    );
     if (!created) return { ok: false, error: "validation.required" };
     await writeAudit({
         treeId: access.treeId,
@@ -528,17 +535,13 @@ export async function deleteNote(input: {
     if (!UUID.test(input.id) || !UUID.test(input.personId)) {
         return { ok: false, error: "validation.required" };
     }
-    const deleted = await db
-        .delete(schema.notes)
-        .where(
-            and(
-                eq(schema.notes.id, input.id),
-                eq(schema.notes.personId, input.personId),
-                eq(schema.notes.treeId, access.treeId),
-            ),
-        )
-        .returning({ id: schema.notes.id });
-    if (deleted.length === 0) return { ok: false, error: "validation.required" };
+    const deleted = await deleteReturning(
+        schema.notes,
+        schema.notes.id,
+        input.id,
+        and(eq(schema.notes.personId, input.personId), eq(schema.notes.treeId, access.treeId)),
+    );
+    if (!deleted) return { ok: false, error: "validation.required" };
     await writeAudit({
         treeId: access.treeId,
         userId: access.userId,

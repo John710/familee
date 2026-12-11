@@ -62,5 +62,8 @@ export const db = drizzle(client, {
 
 export type Database = typeof db;
 
+/** The database dialect of DATABASE_URL (expanded to sqlite/mysql in the dialect stage). */
+export const dialect: "sqlite" | "pg" | "mysql" = "pg";
+
 export * from "./schema";
 export { schema };
