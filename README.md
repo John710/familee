@@ -98,8 +98,8 @@ its own `familee` schema. In that case the role needs the `create` privilege on 
 `DATABASE_URL` points at the existing database name.
 
 **2. Configuration.** Copy `.env.example` to `.env`, set its permissions to `600` and fill it in. You
-must set `DATABASE_URL`, `DATA_NETWORK` and `BETTER_AUTH_SECRET`. For the secret, run
-`openssl rand -base64 48`.
+must set `DATABASE_URL` and `DATA_NETWORK`. `BETTER_AUTH_SECRET` may be left empty: the container
+generates it into the data volume on first start (or set your own with `openssl rand -base64 48`).
 
 **3. How the archive is reached.** Choose one of two ways in `.env`:
 
@@ -107,19 +107,11 @@ must set `DATABASE_URL`, `DATA_NETWORK` and `BETTER_AUTH_SECRET`. For the secret
   (3000 unless you change it), over plain HTTP. Set `BETTER_AUTH_URL=http://<server-ip>:<FAMILEE_PORT>`
   and nothing else. Plain HTTP is fine on a home network. For the internet, put an HTTPS proxy in
   front of the application.
-- **Behind Traefik over HTTPS.** Set `FAMILEE_HOST` to your domain and `BETTER_AUTH_URL=https://<domain>`.
-  Then enable the Traefik overlay in `.env`:
-
-  ```bash
-  COMPOSE_FILE=docker-compose.build.yml:docker-compose.traefik.yml
-  ```
-
-  Set `TRUSTED_PROXIES` to the subnet of the Traefik network, for example `192.168.90.0/24`. That lets
-  the sign-in limit see the real address of each person instead of Traefik's. In the address-and-port
-  mode leave it empty. The overlay connects the application to the proxy network `TRAEFIK_NETWORK`,
-  adds the routing for your domain and removes the published port, so the archive is reachable only
-  through Traefik. The entrypoint and the certificate resolver are set by `TRAEFIK_ENTRYPOINT` and
-  `TRAEFIK_CERTRESOLVER`.
+- **Behind Traefik over HTTPS.** Set `BETTER_AUTH_URL=https://<domain>` and, in your own compose
+  override, drop the published port, join the proxy network and add the routing labels for your
+  domain, so the archive is reachable only through Traefik. Set `TRUSTED_PROXIES` to the subnet of
+  the Traefik network, for example `192.168.90.0/24`; that lets the sign-in limit see the real
+  address of each person instead of Traefik's. In the address-and-port mode leave it empty.
 
 `BETTER_AUTH_URL` must be exactly the address your browser uses, with the scheme and the port. If it
 differs, sign-in is refused as coming from another site.
@@ -129,14 +121,13 @@ differs, sign-in is refused as coming from another site.
 ```bash
 docker compose build
 docker compose up -d
-docker compose logs -f app
+docker compose logs -f familee
 ```
 
-To run the image published to the registry instead of building it on the server, set
-`COMPOSE_FILE=docker-compose.image.yml` in `.env` and run `docker compose pull` instead of
-`docker compose build`. The file pins an exact release in `FAMILEE_VERSION` - its default is the
-release the file was published with, never `latest` - so an upgrade is a change of that number and
-`up -d`. The two compose files describe the same services.
+To run the image published to the registry instead of building it on the server, run
+`docker compose pull` instead of `docker compose build`. The published tag is `FAMILEE_VERSION`
+(default `latest`); pin an exact release there so an upgrade is a visible change of that number
+followed by `up -d`.
 
 The container brings the schema up to the version of the image before the server starts, so there is
 no migration step of its own: an update is `pull` (or `build`) and `up -d`. Set `SKIP_MIGRATIONS=1`
@@ -200,7 +191,7 @@ one out and it takes the default given here.
 - `MAP_ATTRIBUTION` - the line of credit in the corner of the map. The default is
   `© OpenStreetMap contributors`; change it together with `MAP_TILE_URL`.
 - `MEDIA_ROOT` - the folder in the container where the photographs and files are kept. The default is
-  `/data/media`, which is the `familee_media` volume of the compose files.
+  `/data/media`, which is the `familee_data` volume of the compose files.
 - `MEDIA_MAX_UPLOAD_MB` - the size limit of one uploaded file, in megabytes. The default is 25. The
   limit of a GEDCOM file is fixed at 25 MB and does not follow this setting.
 - `DATABASE_POOL_MAX` - how many connections one application container opens to Postgres. The default
@@ -269,7 +260,7 @@ it, including for commercial purposes, as long as the copyright and the permissi
 
 ## Backups
 
-Your data is in two places: the `familee` schema in Postgres, and the `familee_media` volume with the
+Your data is in two places: the `familee` schema in Postgres, and the `familee_data` volume with the
 original photos and their previews. Back up both, and prove the copy is readable.
 
 ```bash
@@ -282,7 +273,7 @@ docker exec postgres pg_dump -U <superuser> --schema=familee --format=custom fam
 docker exec -i postgres pg_restore -l /dev/stdin < familee-$(date +%F).dump > /dev/null
 
 # 3. The files. Take this right after the dump, so both describe almost the same moment.
-docker run --rm -v familee_media:/data:ro -v "$PWD:/backup" alpine \
+docker run --rm -v familee_data:/data:ro -v "$PWD:/backup" alpine \
     tar czf /backup/familee-media-$(date +%F).tar.gz -C /data .
 ```
 
@@ -299,7 +290,7 @@ docker exec -i postgres psql -U <superuser> -d familee \
 docker exec -i postgres pg_restore -U <superuser> -d familee --no-owner \
     < familee-YYYY-MM-DD.dump
 
-docker run --rm -v familee_media:/data -v "$PWD:/backup" alpine \
+docker run --rm -v familee_data:/data -v "$PWD:/backup" alpine \
     sh -c 'rm -rf /data/* && tar xzf /backup/familee-media-YYYY-MM-DD.tar.gz -C /data'
 
 docker start familee

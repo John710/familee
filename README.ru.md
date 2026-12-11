@@ -97,8 +97,9 @@ create extension if not exists btree_gin;
 её имя.
 
 **2. Настройка.** Скопируйте `.env.example` в `.env`, задайте файлу права `600` и заполните его.
-Обязательно укажите `DATABASE_URL`, `DATA_NETWORK` и `BETTER_AUTH_SECRET`. Секрет
-можно получить командой `openssl rand -base64 48`.
+Обязательно укажите `DATABASE_URL` и `DATA_NETWORK`. `BETTER_AUTH_SECRET` можно оставить пустым:
+контейнер сам создаст секрет в томе данных при первом запуске (или задайте свой
+командой `openssl rand -base64 48`).
 
 **3. Как открывать архив.** Выберите один из двух способов в `.env`:
 
@@ -106,18 +107,11 @@ create extension if not exists btree_gin;
   умолчанию 3000), по обычному HTTP. Укажите `BETTER_AUTH_URL=http://<ip-сервера>:<FAMILEE_PORT>`,
   больше ничего не нужно. Для домашней сети этого достаточно. Если архив нужен из интернета, поставьте
   перед ним HTTPS-прокси.
-- **За Traefik по HTTPS.** Укажите в `FAMILEE_HOST` свой домен, а в `BETTER_AUTH_URL` — `https://<домен>`.
-  Затем включите в `.env` файл-надстройку Traefik:
-
-  ```bash
-  COMPOSE_FILE=docker-compose.build.yml:docker-compose.traefik.yml
-  ```
-
-  В `TRUSTED_PROXIES` укажите подсеть сети Traefik, например `192.168.90.0/24`. Тогда ограничение числа
-  входов видит настоящий адрес каждого человека, а не адрес Traefik. В режиме «адрес и порт» оставьте
-  поле пустым. Надстройка подключает приложение к сети прокси `TRAEFIK_NETWORK`, добавляет маршрут
-  для вашего домена и убирает открытый порт, так что архив доступен только через Traefik. Точку входа и
-  получение сертификата задают `TRAEFIK_ENTRYPOINT` и `TRAEFIK_CERTRESOLVER`.
+- **За Traefik по HTTPS.** Укажите в `BETTER_AUTH_URL` — `https://<домен>`, а в своём
+  compose-переопределении уберите открытый порт, подключитесь к сети прокси и добавьте маршруты
+  для вашего домена, так что архив будет доступен только через Traefik. В `TRUSTED_PROXIES`
+  укажите подсеть сети Traefik, например `192.168.90.0/24`. Тогда ограничение числа входов видит
+  настоящий адрес каждого человека, а не адрес Traefik. В режиме «адрес и порт» оставьте поле пустым.
 
 `BETTER_AUTH_URL` должен совпадать с адресом, по которому вы открываете архив в браузере, включая схему и
 порт. Если адреса не совпадут, вход будет отклонён как запрос с другого сайта.
@@ -127,10 +121,10 @@ create extension if not exists btree_gin;
 ```bash
 docker compose build
 docker compose up -d
-docker compose logs -f app
+docker compose logs -f familee
 ```
 
-Чтобы запускать опубликованный в реестре образ, а не собирать его на сервере, укажите в `.env` `COMPOSE_FILE=docker-compose.image.yml` и выполните `docker compose pull` вместо `docker compose build`. Файл закрепляет точный релиз в `FAMILEE_VERSION` — по умолчанию это тот релиз, с которым файл опубликован, никогда не `latest`, — так что обновление это смена числа и `up -d`. Оба compose-файла описывают одни и те же сервисы.
+Чтобы запускать опубликованный в реестре образ, а не собирать его на сервере, выполните `docker compose pull` вместо `docker compose build`. Тег публикуемого образа задаётся в `FAMILEE_VERSION` (по умолчанию `latest`); зафиксируйте точный релиз там, и обновление станет сменой этого числа с последующим `up -d`.
 
 Контейнер сам приводит таблицы к версии образа перед запуском сервера, так что отдельного шага
 миграций нет: обновление — это `pull` (или `build`) и `up -d`. Чтобы пропустить этот шаг, задайте
@@ -193,7 +187,7 @@ docker compose --profile tools run --rm tools seed
 - `MAP_ATTRIBUTION` — строка с указанием авторства в углу карты. По умолчанию
   `© OpenStreetMap contributors`; меняйте её вместе с `MAP_TILE_URL`.
 - `MEDIA_ROOT` — папка в контейнере, где хранятся фотографии и файлы. По умолчанию `/data/media`; это том
-  `familee_media` из compose-файлов.
+  `familee_data` из compose-файлов.
 - `MEDIA_MAX_UPLOAD_MB` — предел размера одного загружаемого файла в мегабайтах. По умолчанию 25.
   Предел GEDCOM-файла фиксирован — 25 МБ — и от этой настройки не зависит.
 - `DATABASE_POOL_MAX` — сколько соединений с Postgres открывает один контейнер приложения. По умолчанию
@@ -262,7 +256,7 @@ Familee распространяется по [лицензии MIT](LICENSE). �
 
 ## Резервные копии
 
-Ваши данные лежат в двух местах: в схеме `familee` в Postgres и в томе `familee_media`, где хранятся
+Ваши данные лежат в двух местах: в схеме `familee` в Postgres и в томе `familee_data`, где хранятся
 исходные фотографии и их превью. Копировать нужно оба — и проверять, что копия читается.
 
 ```bash
@@ -275,7 +269,7 @@ docker exec postgres pg_dump -U <суперпользователь> --schema=fa
 docker exec -i postgres pg_restore -l /dev/stdin < familee-$(date +%F).dump > /dev/null
 
 # 3. Файлы. Снимайте сразу после дампа, чтобы обе копии описывали почти один момент.
-docker run --rm -v familee_media:/data:ro -v "$PWD:/backup" alpine \
+docker run --rm -v familee_data:/data:ro -v "$PWD:/backup" alpine \
     tar czf /backup/familee-media-$(date +%F).tar.gz -C /data .
 ```
 
@@ -292,7 +286,7 @@ docker exec -i postgres psql -U <суперпользователь> -d familee 
 docker exec -i postgres pg_restore -U <суперпользователь> -d familee --no-owner \
     < familee-YYYY-MM-DD.dump
 
-docker run --rm -v familee_media:/data -v "$PWD:/backup" alpine \
+docker run --rm -v familee_data:/data -v "$PWD:/backup" alpine \
     sh -c 'rm -rf /data/* && tar xzf /backup/familee-media-YYYY-MM-DD.tar.gz -C /data'
 
 docker start familee

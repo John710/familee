@@ -1,37 +1,28 @@
-# Familee - running it on a server, building the image from the sources (the default).
+# Familee - running it on a server (the one tracked compose file of the suite).
 #
-# The image variant is docker-compose.image.yml: the same services, with the image pulled instead.
+# The image is pulled as ghcr.io/john710/familee:${FAMILEE_VERSION} (default
+# `latest`); `docker compose build` builds it from the sources instead. The
+# application is published on FAMILEE_PORT of the host, plain HTTP; behind a
+# reverse proxy, drop the published port and add the proxy labels.
 #
-# Two ways to reach the application, chosen in .env:
+# Postgres is NOT created here. It must already be running, and the
+# application reaches it by container name through the DATA_NETWORK.
 #
-#   1. By IP address and port (default). The app is published on FAMILEE_PORT of
-#      the host, plain HTTP. Works with no reverse proxy at all.
-#
-#   2. Behind Traefik over HTTPS. Set FAMILEE_HOST to your domain and switch the
-#      compose file set in .env (see the COMPOSE_FILE comment there). The
-#      traefik overlay adds the labels and joins the proxy network, and removes
-#      the published port, so the app is reachable only through Traefik.
-#
-# Postgres and Redis are NOT created here. They must already be running, and the
-# application reaches them by container name through the DATA_NETWORK.
-#
-#   docker compose build
+#   docker compose pull
 #   docker compose up -d    # the container applies the migrations itself
 #
-# .env selects this file: COMPOSE_FILE=docker-compose.build.yml
+# Settings come from .env (see .env.example). BETTER_AUTH_SECRET may be left
+# unset: the entrypoint generates it into the data volume on first start.
 
 name: familee
 
 services:
-    app:
-        # A fixed name: `docker logs familee`, the health checks and the tools below find it.
+    familee:
         container_name: familee
-
-        # Built here from the sources. The traefik overlay is the only place that adds labels.
+        image: ghcr.io/john710/familee:${FAMILEE_VERSION:-latest}
         build:
             context: .
             dockerfile: Dockerfile
-        image: familee:local
 
         # The application may not gain rights it did not start with.
         security_opt:
@@ -47,13 +38,14 @@ services:
             # Postgres, already running (see the header).
             DATABASE_URL: ${DATABASE_URL}
             DATABASE_POOL_MAX: ${DATABASE_POOL_MAX:-10}
-            # Sign-in: the address the browser uses and the secret that signs the sessions.
+            # Sign-in: the address the browser uses and the secret that signs the sessions
+            # (generated into the data volume by the entrypoint when unset).
             BETTER_AUTH_URL: ${BETTER_AUTH_URL}
-            BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET}
+            BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:-}
             # The time zone of the dates shown, and the proxies in front of the archive.
             APP_TIME_ZONE: ${APP_TIME_ZONE:-Asia/Vladivostok}
             TRUSTED_PROXIES: ${TRUSTED_PROXIES:-}
-            # The photographs inside the container (the media volume below), their size limit, and
+            # The photographs inside the container (the data volume below), their size limit, and
             # the switch that skips the migrations for a second instance.
             MEDIA_ROOT: ${MEDIA_ROOT:-/data/media}
             MEDIA_MAX_UPLOAD_MB: ${MEDIA_MAX_UPLOAD_MB:-25}
@@ -63,15 +55,13 @@ services:
             MAP_ATTRIBUTION: ${MAP_ATTRIBUTION:-© OpenStreetMap contributors}
 
         ports:
-            # Mode 1: the address of the server and this port. Mode 2 removes it
-            # in docker-compose.traefik.yml.
             - "${FAMILEE_PORT:-3000}:3000"
 
         volumes:
-            # The original photographs and the previews generated ahead of time: the only data of
-            # the application outside Postgres. The volume keeps its name across `down` and `up`, so
-            # it can be found for a backup (see the README) and survives an upgrade.
-            - media:/data/media
+            # The photographs and previews, plus the generated secret: the data of the
+            # application outside Postgres. The volume keeps its name across `down` and
+            # `up`, so it survives an upgrade and can be found for a backup (see the README).
+            - familee_data:/data
 
         networks:
             # default: an ordinary network of this project. Docker publishes ports only
@@ -81,10 +71,10 @@ services:
             - data
 
         healthcheck:
-            # Readiness, not liveness: the probe asks Postgres and Redis as well, so a container
-            # whose database is gone shows as unhealthy instead of pretending to work. The image
-            # applies the migrations before the server starts, which is why the start period is
-            # generous.
+            # Readiness, not liveness: the probe asks Postgres as well, so a container
+            # whose database is gone shows as unhealthy instead of pretending to work. The
+            # image applies the migrations before the server starts, which is why the
+            # start period is generous.
             test:
                 - CMD
                 - node
@@ -126,7 +116,8 @@ networks:
         name: ${DATA_NETWORK:-postgres}
 
 volumes:
-    # The photographs of every tree. Pinned to one name, so a second installation of the same
-    # project on the host cannot quietly take over the photographs of the first one.
-    media:
-        name: familee_media
+    # Everything outside Postgres: media and the generated secret. Pinned to one name, so
+    # a second installation of the same project on the host cannot quietly take over the
+    # photographs of the first one.
+    familee_data:
+        name: familee_data

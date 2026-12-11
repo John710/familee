@@ -11,9 +11,10 @@
 # Start:  docker compose up -d
 #
 # On start the container brings the schema up to the version of the image:
-# docker-entrypoint.sh runs db/migrate.mjs before the server starts
-# (SKIP_MIGRATIONS=1 skips it). The compose files keep a psql-based tools
-# service under the tools profile for the demo seed and the smoke tests.
+# scripts/entrypoint.mjs runs db/migrate.mjs before the server starts
+# (SKIP_MIGRATIONS=1 skips it) and generates BETTER_AUTH_SECRET into the data
+# directory when unset. The compose file keeps a psql-based tools service
+# under the tools profile for the demo seed and the smoke tests.
 
 # ─── Shared base ────────────────────────────────────────────────────
 # The image is named in FROM itself, not through an ARG: Dependabot reads only a literal FROM
@@ -69,7 +70,7 @@ RUN apk add --no-cache tini
 
 # The photographs directory is the mount point of the familee_media volume.
 # Its owner is the built-in node user (uid 1000) that comes with the image.
-RUN mkdir -p /data/media && chown -R node:node /data/media
+RUN mkdir -p /data/media && chown node:node /data && chown -R node:node /data/media
 
 COPY --from=builder --chown=node:node /app/public ./public
 COPY --from=builder --chown=node:node /app/.next/standalone ./
@@ -86,10 +87,10 @@ COPY --from=deps --chown=node:node /app/node_modules/postgres ./node_modules/pos
 COPY --from=builder --chown=node:node /app/db/migrations ./db/migrations
 COPY --from=builder --chown=node:node /app/db/migrate.mjs ./db/migrate.mjs
 COPY --from=builder --chown=node:node /app/db/seed.sql ./db/seed.sql
-COPY --chmod=755 --chown=node:node docker-entrypoint.sh ./docker-entrypoint.sh
+COPY --from=builder --chown=node:node /app/scripts/entrypoint.mjs ./scripts/entrypoint.mjs
 
 USER node
 EXPOSE 3000
 
-ENTRYPOINT ["/sbin/tini", "--", "/app/docker-entrypoint.sh"]
-CMD ["node", "server.js"]
+ENTRYPOINT ["/sbin/tini", "--"]
+CMD ["node", "scripts/entrypoint.mjs"]
