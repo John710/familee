@@ -33,9 +33,11 @@ Thumbs.db
 /docs/*
 !/docs/adr/
 
-# the working list of open items and the changelog: kept locally, not published
+# the working list of open items: kept locally, not published
 /TODO.md
-/CHANGELOG.md
+
+# the server compose lives only in the server pack, never tracked
+/compose.server.yml
 
 # editors
 .idea/
