@@ -2,55 +2,55 @@ name: ✨ Feature Request
 description: Suggest an idea for Familee
 title: "[FEATURE] "
 labels:
-  - enhancement
+    - enhancement
 
 body:
-  - type: markdown
-    attributes:
-      value: |
-        Thanks for the suggestion! Please describe the problem and the proposed solution as clearly as possible.
+    - type: markdown
+      attributes:
+          value: |
+              Thanks for the suggestion! Please describe the problem and the proposed solution as clearly as possible.
 
-  - type: textarea
-    id: problem
-    attributes:
-      label: Problem
-      description: What user problem does this feature solve? What is inconvenient right now?
-      placeholder: I have to open each year of the timeline separately to find events by place.
-    validations:
-      required: true
+    - type: textarea
+      id: problem
+      attributes:
+          label: Problem
+          description: What user problem does this feature solve? What is inconvenient right now?
+          placeholder: I have to open each year of the timeline separately to find events by place.
+      validations:
+          required: true
 
-  - type: textarea
-    id: solution
-    attributes:
-      label: Proposed solution
-      description: How would you like this to work?
-      placeholder: A place page that lists every person and event tied to it.
-    validations:
-      required: true
+    - type: textarea
+      id: solution
+      attributes:
+          label: Proposed solution
+          description: How would you like this to work?
+          placeholder: A place page that lists every person and event tied to it.
+      validations:
+          required: true
 
-  - type: dropdown
-    id: component
-    attributes:
-      label: Component
-      description: Which part of the project does this relate to?
-      options:
-        - Backend
-        - Web
-        - DevOps / CI/CD
-        - Documentation
-        - Not sure
-    validations:
-      required: true
+    - type: dropdown
+      id: component
+      attributes:
+          label: Component
+          description: Which part of the project does this relate to?
+          options:
+              - Backend
+              - Web
+              - DevOps / CI/CD
+              - Documentation
+              - Not sure
+      validations:
+          required: true
 
-  - type: textarea
-    id: alternatives
-    attributes:
-      label: Alternatives considered
-      description: What other approaches did you consider?
-      placeholder: A separate search page could be linked, but it does not fully solve the problem.
+    - type: textarea
+      id: alternatives
+      attributes:
+          label: Alternatives considered
+          description: What other approaches did you consider?
+          placeholder: A separate search page could be linked, but it does not fully solve the problem.
 
-  - type: textarea
-    id: additional
-    attributes:
-      label: Additional context
-      description: Screenshots, mockups, or links to similar solutions.
+    - type: textarea
+      id: additional
+      attributes:
+          label: Additional context
+          description: Screenshots, mockups, or links to similar solutions.

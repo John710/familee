@@ -2,49 +2,49 @@ name: ❓ Question
 description: Ask a question about Familee
 title: "[QUESTION] "
 labels:
-  - question
+    - question
 
 body:
-  - type: markdown
-    attributes:
-      value: |
-        Use this template if you need help understanding how something works. For bugs or feature requests, please use the dedicated templates.
+    - type: markdown
+      attributes:
+          value: |
+              Use this template if you need help understanding how something works. For bugs or feature requests, please use the dedicated templates.
 
-  - type: textarea
-    id: question
-    attributes:
-      label: What is your question?
-      description: Ask clearly and concisely.
-      placeholder: How do I import a GEDCOM file?
-    validations:
-      required: true
+    - type: textarea
+      id: question
+      attributes:
+          label: What is your question?
+          description: Ask clearly and concisely.
+          placeholder: How do I import a GEDCOM file?
+      validations:
+          required: true
 
-  - type: dropdown
-    id: component
-    attributes:
-      label: Component
-      description: Which part of the project does this relate to?
-      options:
-        - Backend
-        - Web
-        - DevOps / CI/CD
-        - Documentation
-        - Not sure
-    validations:
-      required: true
+    - type: dropdown
+      id: component
+      attributes:
+          label: Component
+          description: Which part of the project does this relate to?
+          options:
+              - Backend
+              - Web
+              - DevOps / CI/CD
+              - Documentation
+              - Not sure
+      validations:
+          required: true
 
-  - type: textarea
-    id: context
-    attributes:
-      label: Context
-      description: What have you already tried? What is your environment?
-      placeholder: |
-        Familee version: v0.8.1
-        Deployment: Docker Compose
-        Already checked: README, environment variables
+    - type: textarea
+      id: context
+      attributes:
+          label: Context
+          description: What have you already tried? What is your environment?
+          placeholder: |
+              Familee version: v0.8.1
+              Deployment: Docker Compose
+              Already checked: README, environment variables
 
-  - type: textarea
-    id: additional
-    attributes:
-      label: Additional information
-      description: Logs, screenshots, or anything else that helps understand the question.
+    - type: textarea
+      id: additional
+      attributes:
+          label: Additional information
+          description: Logs, screenshots, or anything else that helps understand the question.
