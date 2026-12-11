@@ -22,6 +22,10 @@
 
 - Database writes that used `RETURNING` now go through dialect-agnostic
   insert/update/delete helpers (`src/db/helpers.ts`), ahead of multi-dialect support.
+- Three database dialects by `DATABASE_URL`: SQLite (zero-config default), PostgreSQL and
+  MySQL/MariaDB — three schema copies, squashed baseline migrations per dialect, the merge
+  procedures and denormalized place paths ported to TypeScript, and no transactions
+  anywhere. Existing PostgreSQL installs keep their migration history untouched.
 - API errors use the strict suite envelope `{error, message}` with real HTTP statuses
   (401/403/404/400/500) instead of `{ok: false, ...}` at HTTP 200.
 - Library and GEDCOM writes are granular REST routes (places, sources, citations, notes,
