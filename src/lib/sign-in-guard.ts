@@ -13,6 +13,10 @@
  * and an e-mail address in the same body is a decoy that must not move the counter to another key.
  * A user name of a known account is counted under that account's e-mail address, so the two
  * endpoints share one counter and cannot be used to double the limit.
+ *
+ * The counter lives in this process (one instance, like the suite's other rate limits): a restart
+ * clears it, which only lowers the bar for a few minutes — the account lockout itself is the
+ * window, not the storage.
  */
 
 export const SIGN_IN_ATTEMPTS = 10;
@@ -40,9 +44,38 @@ export function signInCounterName(identifier: string, accountEmail: string | nul
     return accountEmail ?? identifier;
 }
 
-/** The Redis key of one account's attempts. */
+/** The counter key of one account's attempts. */
 export function signInAttemptsKey(name: string): string {
     return `familee:signin-attempts:${name.trim().toLowerCase()}`;
+}
+
+const attempts = new Map<string, { count: number; expiresAt: number }>();
+
+/**
+ * Takes one place in the counter for the window and returns the count it reached. The window
+ * starts with the first attempt and is not extended by later ones, so a burst cannot keep
+ * pushing the deadline out. JS runs this synchronously between awaits, so parallel requests
+ * each take their own place — the reservation is atomic for one instance.
+ */
+export function reserveSignInAttempt(key: string): number {
+    const now = Date.now();
+    const entry = attempts.get(key);
+    if (!entry || entry.expiresAt <= now) {
+        if (attempts.size > 10000) {
+            for (const [k, v] of attempts) {
+                if (v.expiresAt <= now) attempts.delete(k);
+            }
+        }
+        attempts.set(key, { count: 1, expiresAt: now + SIGN_IN_WINDOW_SECONDS * 1000 });
+        return 1;
+    }
+    entry.count += 1;
+    return entry.count;
+}
+
+/** Clears one account's counter (a successful sign-in). */
+export function clearSignInAttempts(key: string): void {
+    attempts.delete(key);
 }
 
 /**

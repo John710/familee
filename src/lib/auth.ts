@@ -8,9 +8,10 @@
  * Users, sessions, accounts and verifications live in Postgres under the
  * familee schema; the table and column names come from
  * db/migrations/0000_init.sql (usePlural and the camelCase properties of the
- * Drizzle mirror in src/db/schema/auth.ts).
- *
- * Redis is a cache in front of the sessions and the rate-limit counters.
+ * Drizzle mirror in src/db/schema/auth.ts). There is no cache in front of
+ * them: sessions are read from Postgres, the sign-in counter lives in the
+ * process (see sign-in-guard.ts) and handed-out reset links wait in the
+ * verifications table (see reset-link-store.ts).
  */
 
 import { drizzleAdapter } from "@better-auth/drizzle-adapter";
@@ -22,11 +23,11 @@ import { eq } from "drizzle-orm";
 
 import { db, schema } from "@/db";
 import { env } from "@/lib/env";
-import { redis } from "@/lib/redis";
-import { redisSecondaryStorage } from "@/lib/secondary-storage";
+import { storeResetLink } from "@/lib/reset-link-store";
 import {
+    clearSignInAttempts,
     isSignInPath,
-    SIGN_IN_WINDOW_SECONDS,
+    reserveSignInAttempt,
     signInAllowed,
     signInAttemptsKey,
     signInCounterName,
@@ -39,17 +40,12 @@ const ONE_DAY = 60 * 60 * 24;
 /** How long a reset link handed out by an administrator stays valid. */
 export const RESET_LINK_SECONDS = 60 * 60;
 
-/** The Redis key where the last reset link of an e-mail address waits to be taken. */
-export function resetLinkKey(email: string): string {
-    return `familee:reset:${email.trim().toLowerCase()}`;
-}
-
 /**
  * Sign-in attempts are counted per account, not per address: the address a request comes
  * from can be forged when the archive is reached without a proxy, the account name cannot.
  * Ten failed attempts within fifteen minutes stop the next ones until the window passes.
  *
- * The Redis key of the account a sign-in request names. A user name is looked up and counted
+ * The counter key of the account a sign-in request names. A user name is looked up and counted
  * under the account's e-mail address, so /sign-in/email and /sign-in/username share a counter;
  * the username plugin compares names in lower case, and so does the lookup.
  */
@@ -67,17 +63,6 @@ async function signInCounterKey(path: string, body: unknown): Promise<string | n
         accountEmail = row?.email ?? null;
     }
     return signInAttemptsKey(signInCounterName(identifier, accountEmail));
-}
-
-/**
- * Takes one place in the counter and returns the count it reached. The increment and the expiry
- * go as one atomic transaction (as in secondary-storage.ts): a key left without an expiry would
- * count forever. `expire ... NX` keeps the window set by the first attempt.
- */
-async function reserveSignInAttempt(key: string): Promise<number> {
-    const replies = await redis.multi().incr(key).expire(key, SIGN_IN_WINDOW_SECONDS, "NX").exec();
-    const value = replies?.[0]?.[1];
-    return typeof value === "number" ? value : Number(value ?? 0);
 }
 
 /**
@@ -110,8 +95,6 @@ export const auth = betterAuth({
         usePlural: true,
     }),
 
-    secondaryStorage: redisSecondaryStorage(redis, "familee:auth:"),
-
     emailAndPassword: {
         enabled: true,
         /** No public sign-up: see the note above. */
@@ -120,12 +103,12 @@ export const auth = betterAuth({
         maxPasswordLength: 128,
 
         /**
-         * There is no mail server. The reset link is kept for an hour in Redis, and an
-         * owner or an administrator of a tree takes it from the members page and hands
-         * it to the person (see src/lib/services/reset.ts).
+         * There is no mail server. The reset link is kept for an hour in the verifications
+         * table (see reset-link-store.ts), and an owner or an administrator of a tree takes
+         * it from the members page and hands it to the person (src/lib/services/reset.ts).
          */
         sendResetPassword: async ({ user, url }) => {
-            await redis.set(resetLinkKey(user.email), url, "EX", RESET_LINK_SECONDS);
+            await storeResetLink(user.email, url, RESET_LINK_SECONDS);
         },
         /**
          * A reset is how a stolen account is taken back, so it ends every session of the
@@ -138,7 +121,7 @@ export const auth = betterAuth({
         /** A month, refreshed once a day while the person is using the archive. */
         expiresIn: 30 * ONE_DAY,
         updateAge: ONE_DAY,
-        /** Postgres keeps the session; Redis only caches it. */
+        /** Postgres keeps the session. */
         storeSessionInDatabase: true,
     },
 
@@ -171,7 +154,7 @@ export const auth = betterAuth({
             const key = await signInCounterKey(ctx.path, ctx.body);
             if (!key) return;
 
-            if (!signInAllowed(await reserveSignInAttempt(key))) {
+            if (!signInAllowed(reserveSignInAttempt(key))) {
                 throw new APIError("TOO_MANY_REQUESTS", {
                     message: "Too many sign-in attempts. Try again in a few minutes.",
                 });
@@ -181,7 +164,7 @@ export const auth = betterAuth({
             if (!isSignInPath(ctx.path)) return;
             if (signInFailed(ctx.context.returned)) return;
             const key = await signInCounterKey(ctx.path, ctx.body);
-            if (key) await redis.del(key);
+            if (key) clearSignInAttempts(key);
         }),
     },
 

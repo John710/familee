@@ -2,8 +2,8 @@
  * Familee - ending sessions of the signed-in person
  *
  * The list of sessions is read on the profile page; here a session is ended by its id (never by its
- * token, which stays on the server). better-auth removes the session from Postgres and from the
- * Redis cache, so the ended device is signed out at once. Called from the route handlers under
+ * token, which stays on the server). better-auth removes the session from Postgres,
+ * so the ended device is signed out at once. Called from the route handlers under
  * src/app/api/profile/sessions.
  */
 

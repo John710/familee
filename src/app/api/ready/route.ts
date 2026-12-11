@@ -1,30 +1,26 @@
 /**
  * Familee - the readiness probe
  *
- * It asks the dependencies a request needs to be answered: Postgres and Redis.
+ * It asks the dependency a request needs to be answered: Postgres.
  * This is the endpoint the container healthcheck runs (docker-compose.build.yml),
  * so a container whose database is gone shows as unhealthy instead of pretending
  * to work. /api/health stays as the plain liveness probe that only says the
- * process is up. The body names each dependency and whether it answered, without
+ * process is up. The body names the dependency and whether it answered, without
  * the error text, so the answer never leaks a connection string.
  */
 
 import { client } from "@/db";
-import { redis } from "@/lib/redis";
 
 export const dynamic = "force-dynamic";
 
 export async function GET() {
-    const [database, redisAnswers] = await Promise.all([
-        reachable("the database", () => client`select 1`),
-        reachable("redis", () => redis.ping()),
-    ]);
-    const ready = database && redisAnswers;
+    const database = await reachable("the database", () => client`select 1`);
+    const ready = database;
 
     return Response.json(
         {
             status: ready ? "ready" : "not-ready",
-            checks: { database, redis: redisAnswers },
+            checks: { database },
             time: new Date().toISOString(),
         },
         {

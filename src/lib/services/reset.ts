@@ -12,10 +12,10 @@ import { and, eq } from "drizzle-orm";
 
 import { db, schema } from "@/db";
 import { writeAudit } from "@/lib/audit";
-import { auth, resetLinkKey } from "@/lib/auth";
+import { auth } from "@/lib/auth";
 import { env } from "@/lib/env";
 import { listAccountStandings } from "@/lib/invitations";
-import { redis } from "@/lib/redis";
+import { takeResetLink } from "@/lib/reset-link-store";
 import { atLeast, canResetAccount, type MemberRole } from "@/lib/roles";
 import { getCurrentUser } from "@/lib/session";
 import { getTreeAccess } from "@/lib/tree-access";
@@ -58,8 +58,8 @@ export async function issueResetLink(input: { slug: string; email: string }): Pr
         body: { email, redirectTo: `${base}/reset-password` },
     });
 
-    // The link is taken from Redis at once: it is not kept anywhere after it is shown.
-    const url = await redis.getdel(resetLinkKey(email));
+    // The link is taken at once: it is not kept anywhere after it is shown.
+    const url = await takeResetLink(email);
     if (!url) return { ok: false, error: "members.resetFailed" };
 
     await writeAudit({
