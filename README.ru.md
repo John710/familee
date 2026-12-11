@@ -48,7 +48,7 @@ Familee хранит семейный архив: людей, браки и де
 
 ## Из чего сделано
 
-TypeScript на Next.js 16 + React 19, Postgres через Drizzle, сессии better-auth в Postgres, Tailwind + daisyUI, next-intl, древо на @xyflow/react (своя раскладка), превью фотографий — sharp.
+TypeScript на Next.js 16 + React 19, Drizzle поверх SQLite (по умолчанию без настройки), PostgreSQL или MySQL/MariaDB по `DATABASE_URL`, сессии better-auth в базе данных, Tailwind + daisyUI, next-intl, древо на @xyflow/react (своя раскладка), превью фотографий — sharp.
 
 Браузер обращается к обработчикам маршрутов в `src/app/api` через `fetch` (серверных действий нет); почти все требуют сессию. Два адреса служат другим машинам домашней сети с календарным ключом дерева вместо сессии: лента iCalendar (`/api/calendar/<token>`) и JSON дней рождения (`/api/calendar/<token>/birthdays`); неизвестный ключ получает ответ как несуществующее дерево.
 

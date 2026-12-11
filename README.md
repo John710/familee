@@ -48,7 +48,7 @@ It runs on your server against the Postgres container already there (it starts n
 
 ## Under the hood
 
-TypeScript on Next.js 16 + React 19, Postgres via Drizzle, better-auth sessions in Postgres, Tailwind + daisyUI, next-intl, the tree drawn with @xyflow/react (our own layout), photo previews by sharp.
+TypeScript on Next.js 16 + React 19, Drizzle over SQLite (the zero-config default), PostgreSQL or MySQL/MariaDB selected by `DATABASE_URL`, better-auth sessions in the database, Tailwind + daisyUI, next-intl, the tree drawn with @xyflow/react (our own layout), photo previews by sharp.
 
 The browser talks to route handlers under `src/app/api` via `fetch` (no server actions); most need a session. Two endpoints serve other machines on the home network with the tree's calendar token instead: the iCalendar feed (`/api/calendar/<token>`) and the birthdays JSON (`/api/calendar/<token>/birthdays`); an unknown token answers as a nonexistent tree.
 
