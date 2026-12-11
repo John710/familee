@@ -10,6 +10,7 @@
 import { and, eq, gt, isNull } from "drizzle-orm";
 
 import { db, schema } from "@/db";
+import { updateReturning } from "@/db/helpers";
 import { AccountExistsError, createAccount, hasAnyAccount, SetupClosedError } from "@/lib/accounts";
 import { writeAudit } from "@/lib/audit";
 import { hashInvitationToken } from "@/lib/invitation-token";
@@ -118,25 +119,24 @@ export async function acceptInvitation(input: {
         }
     }
 
-    // Claim the invitation and add the membership in one transaction. The
-    // conditional update makes a double click or a race accept it only once.
-    const claimed = await db.transaction(async (tx) => {
-        const [row] = await tx
-            .update(schema.invitations)
-            .set({ acceptedAt: new Date(), acceptedBy: userId })
-            .where(
-                and(
-                    eq(schema.invitations.id, invitation.id),
-                    isNull(schema.invitations.acceptedAt),
-                    isNull(schema.invitations.revokedAt),
-                    gt(schema.invitations.expiresAt, new Date()),
-                ),
-            )
-            .returning({ id: schema.invitations.id });
+    // Claim the invitation, then add the membership. The conditional update is the claim:
+    // it touches the row only while the invitation is still pending, so a double click or a
+    // race accepts it only once (the membership insert is on-conflict-do-nothing anyway).
+    const claimedRow = await updateReturning(
+        schema.invitations,
+        schema.invitations.id,
+        invitation.id,
+        { acceptedAt: new Date(), acceptedBy: userId },
+        and(
+            isNull(schema.invitations.acceptedAt),
+            isNull(schema.invitations.revokedAt),
+            gt(schema.invitations.expiresAt, new Date()),
+        ),
+    );
+    const claimed = claimedRow !== undefined;
 
-        if (!row) return false;
-
-        await tx
+    if (claimed) {
+        await db
             .insert(schema.treeMembers)
             .values({
                 treeId: invitation.treeId,
@@ -144,8 +144,7 @@ export async function acceptInvitation(input: {
                 role: invitation.role,
             })
             .onConflictDoNothing();
-        return true;
-    });
+    }
 
     if (!claimed) return { ok: false, error: "auth.invitationUsed" };
 

@@ -13,9 +13,10 @@
  * still exists.
  */
 
-import { and, desc, eq, inArray, isNotNull, isNull, or, sql } from "drizzle-orm";
+import { and, desc, eq, inArray, isNotNull, isNull, or } from "drizzle-orm";
 
 import { db, schema } from "@/db";
+import { updateReturning } from "@/db/helpers";
 
 export type TrashedPerson = {
     personId: string;
@@ -58,36 +59,28 @@ export async function trashPersonData(
     personId: string,
     userId: string | null,
 ): Promise<boolean> {
-    const rows = await db
-        .update(schema.persons)
-        .set({ deletedAt: sql`now()`, deletedBy: userId })
-        .where(
-            and(
-                eq(schema.persons.id, personId),
-                eq(schema.persons.treeId, treeId),
-                isNull(schema.persons.deletedAt),
-            ),
-        )
-        .returning({ id: schema.persons.id });
+    const updated = await updateReturning(
+        schema.persons,
+        schema.persons.id,
+        personId,
+        { deletedAt: new Date(), deletedBy: userId },
+        and(eq(schema.persons.treeId, treeId), isNull(schema.persons.deletedAt)),
+    );
 
-    return rows.length > 0;
+    return updated !== undefined;
 }
 
 /** Takes a person out of the trash. Returns false when there was no such person in it. */
 export async function restorePersonData(treeId: string, personId: string): Promise<boolean> {
-    const rows = await db
-        .update(schema.persons)
-        .set({ deletedAt: null, deletedBy: null })
-        .where(
-            and(
-                eq(schema.persons.id, personId),
-                eq(schema.persons.treeId, treeId),
-                isNotNull(schema.persons.deletedAt),
-            ),
-        )
-        .returning({ id: schema.persons.id });
+    const updated = await updateReturning(
+        schema.persons,
+        schema.persons.id,
+        personId,
+        { deletedAt: null, deletedBy: null },
+        and(eq(schema.persons.treeId, treeId), isNotNull(schema.persons.deletedAt)),
+    );
 
-    return rows.length > 0;
+    return updated !== undefined;
 }
 
 /**
@@ -100,107 +93,110 @@ export async function restorePersonData(treeId: string, personId: string): Promi
  * person is tagged on it, or a note is written about it.
  */
 export async function purgePersonData(treeId: string, personId: string): Promise<string[] | null> {
-    return db.transaction(async (tx) => {
-        const [person] = await tx
-            .select({ id: schema.persons.id })
-            .from(schema.persons)
-            .where(
-                and(
-                    eq(schema.persons.id, personId),
-                    eq(schema.persons.treeId, treeId),
-                    isNotNull(schema.persons.deletedAt),
-                ),
-            )
-            .limit(1);
-        if (!person) return null;
+    const [person] = await db
+        .select({ id: schema.persons.id })
+        .from(schema.persons)
+        .where(
+            and(
+                eq(schema.persons.id, personId),
+                eq(schema.persons.treeId, treeId),
+                isNotNull(schema.persons.deletedAt),
+            ),
+        )
+        .limit(1);
+    if (!person) return null;
 
-        const eventRows = await tx
-            .select({ id: schema.events.id })
-            .from(schema.events)
-            .where(and(eq(schema.events.treeId, treeId), eq(schema.events.personId, personId)));
-        const eventIds = eventRows.map((row) => row.id);
+    const eventRows = await db
+        .select({ id: schema.events.id })
+        .from(schema.events)
+        .where(and(eq(schema.events.treeId, treeId), eq(schema.events.personId, personId)));
+    const eventIds = eventRows.map((row) => row.id);
 
-        // Unions in which this person is a partner or a child, and no one else is.
-        const unionRows = await tx
-            .select({ id: schema.families.id })
-            .from(schema.families)
-            .where(
-                sql`${schema.families.treeId} = ${treeId}
-                    and (exists (select 1 from familee.family_partners fp
-                                  where fp.family_id = ${schema.families.id} and fp.person_id = ${personId})
-                         or exists (select 1 from familee.family_children fc
-                                     where fc.family_id = ${schema.families.id} and fc.person_id = ${personId}))
-                    and not exists (select 1 from familee.family_partners fp
-                                     where fp.family_id = ${schema.families.id} and fp.person_id <> ${personId})
-                    and not exists (select 1 from familee.family_children fc
-                                     where fc.family_id = ${schema.families.id} and fc.person_id <> ${personId})`,
-            );
-        const unionIds = unionRows.map((row) => row.id);
+    // Unions in which this person is a partner or a child, and no one else is.
+    const partnerRows = await db
+        .select({
+            familyId: schema.familyPartners.familyId,
+            personId: schema.familyPartners.personId,
+        })
+        .from(schema.familyPartners)
+        .where(eq(schema.familyPartners.treeId, treeId));
+    const childRows = await db
+        .select({
+            familyId: schema.familyChildren.familyId,
+            personId: schema.familyChildren.personId,
+        })
+        .from(schema.familyChildren)
+        .where(eq(schema.familyChildren.treeId, treeId));
+    const ownFamilies = new Set<string>();
+    const familiesWithOthers = new Set<string>();
+    for (const row of [...partnerRows, ...childRows]) {
+        if (row.personId === personId) ownFamilies.add(row.familyId);
+        else familiesWithOthers.add(row.familyId);
+    }
+    const unionIds = [...ownFamilies].filter((familyId) => !familiesWithOthers.has(familyId));
 
-        const unionEventRows = unionIds.length
-            ? await tx
-                  .select({ id: schema.events.id })
-                  .from(schema.events)
-                  .where(inArray(schema.events.familyId, unionIds))
-            : [];
-        const allEventIds = [...eventIds, ...unionEventRows.map((row) => row.id)];
+    const unionEventRows = unionIds.length
+        ? await db
+              .select({ id: schema.events.id })
+              .from(schema.events)
+              .where(inArray(schema.events.familyId, unionIds))
+        : [];
+    const allEventIds = [...eventIds, ...unionEventRows.map((row) => row.id)];
 
-        // Photographs that are linked to this person, to his events or to the unions that go.
-        const linkConditions = [eq(schema.mediaLinks.personId, personId)];
-        if (allEventIds.length)
-            linkConditions.push(inArray(schema.mediaLinks.eventId, allEventIds));
-        if (unionIds.length) linkConditions.push(inArray(schema.mediaLinks.familyId, unionIds));
-        const candidateRows = await tx
-            .selectDistinct({ mediaId: schema.mediaLinks.mediaId })
-            .from(schema.mediaLinks)
-            .where(or(...linkConditions));
-        const candidateIds = candidateRows.map((row) => row.mediaId);
+    // Photographs that are linked to this person, to his events or to the unions that go.
+    const linkConditions = [eq(schema.mediaLinks.personId, personId)];
+    if (allEventIds.length) linkConditions.push(inArray(schema.mediaLinks.eventId, allEventIds));
+    if (unionIds.length) linkConditions.push(inArray(schema.mediaLinks.familyId, unionIds));
+    const candidateRows = await db
+        .selectDistinct({ mediaId: schema.mediaLinks.mediaId })
+        .from(schema.mediaLinks)
+        .where(or(...linkConditions));
+    const candidateIds = candidateRows.map((row) => row.mediaId);
 
-        // The rows go: the person (with names, events, citations, notes and links through the
-        // foreign keys) and the unions that were his alone.
-        await tx
-            .delete(schema.persons)
-            .where(and(eq(schema.persons.id, personId), eq(schema.persons.treeId, treeId)));
-        if (unionIds.length) {
-            await tx.delete(schema.families).where(inArray(schema.families.id, unionIds));
-        }
+    // The rows go: the person (with names, events, citations, notes and links through the
+    // foreign keys) and the unions that were his alone.
+    await db
+        .delete(schema.persons)
+        .where(and(eq(schema.persons.id, personId), eq(schema.persons.treeId, treeId)));
+    if (unionIds.length) {
+        await db.delete(schema.families).where(inArray(schema.families.id, unionIds));
+    }
 
-        // A photograph nobody links to any more goes with its variants; its keys go to the caller.
-        if (candidateIds.length === 0) return [];
-        // Still in use means an album or event link, a tag of another person on the photograph, or
-        // a note written about the file; only a photograph with none of the three goes.
-        const stillLinked = await tx
-            .selectDistinct({ mediaId: schema.mediaLinks.mediaId })
-            .from(schema.mediaLinks)
-            .where(inArray(schema.mediaLinks.mediaId, candidateIds));
-        const stillTagged = await tx
-            .selectDistinct({ mediaId: schema.mediaPeople.mediaId })
-            .from(schema.mediaPeople)
-            .where(inArray(schema.mediaPeople.mediaId, candidateIds));
-        const stillNoted = await tx
-            .selectDistinct({ mediaId: schema.notes.mediaId })
-            .from(schema.notes)
-            .where(inArray(schema.notes.mediaId, candidateIds));
-        const linkedIds = new Set<string>();
-        for (const row of [...stillLinked, ...stillTagged, ...stillNoted]) {
-            if (row.mediaId) linkedIds.add(row.mediaId);
-        }
-        const orphanIds = candidateIds.filter((id) => !linkedIds.has(id));
-        if (orphanIds.length === 0) return [];
+    // A photograph nobody links to any more goes with its variants; its keys go to the caller.
+    if (candidateIds.length === 0) return [];
+    // Still in use means an album or event link, a tag of another person on the photograph, or
+    // a note written about the file; only a photograph with none of the three goes.
+    const stillLinked = await db
+        .selectDistinct({ mediaId: schema.mediaLinks.mediaId })
+        .from(schema.mediaLinks)
+        .where(inArray(schema.mediaLinks.mediaId, candidateIds));
+    const stillTagged = await db
+        .selectDistinct({ mediaId: schema.mediaPeople.mediaId })
+        .from(schema.mediaPeople)
+        .where(inArray(schema.mediaPeople.mediaId, candidateIds));
+    const stillNoted = await db
+        .selectDistinct({ mediaId: schema.notes.mediaId })
+        .from(schema.notes)
+        .where(inArray(schema.notes.mediaId, candidateIds));
+    const linkedIds = new Set<string>();
+    for (const row of [...stillLinked, ...stillTagged, ...stillNoted]) {
+        if (row.mediaId) linkedIds.add(row.mediaId);
+    }
+    const orphanIds = candidateIds.filter((id) => !linkedIds.has(id));
+    if (orphanIds.length === 0) return [];
 
-        const variants = await tx
-            .select({ key: schema.mediaVariants.storageKey })
-            .from(schema.mediaVariants)
-            .where(inArray(schema.mediaVariants.mediaId, orphanIds));
-        // A photograph shares the key of its original variant; a document, a recording or a film
-        // has only the row, and its one file must go too.
-        const files = await tx
-            .select({ key: schema.media.storageKey })
-            .from(schema.media)
-            .where(inArray(schema.media.id, orphanIds));
-        await tx.delete(schema.media).where(inArray(schema.media.id, orphanIds));
-        return [...new Set([...files.map((file) => file.key), ...variants.map((v) => v.key)])];
-    });
+    const variants = await db
+        .select({ key: schema.mediaVariants.storageKey })
+        .from(schema.mediaVariants)
+        .where(inArray(schema.mediaVariants.mediaId, orphanIds));
+    // A photograph shares the key of its original variant; a document, a recording or a film
+    // has only the row, and its one file must go too.
+    const files = await db
+        .select({ key: schema.media.storageKey })
+        .from(schema.media)
+        .where(inArray(schema.media.id, orphanIds));
+    await db.delete(schema.media).where(inArray(schema.media.id, orphanIds));
+    return [...new Set([...files.map((file) => file.key), ...variants.map((v) => v.key)])];
 }
 
 /**
@@ -217,42 +213,39 @@ export async function deleteLooseMediaData(
     treeId: string,
     mediaId: string,
 ): Promise<{ name: string | null; keys: string[] } | "attached" | null> {
-    return db.transaction(async (tx) => {
-        const [row] = await tx
-            .select({ key: schema.media.storageKey, name: schema.media.originalFilename })
-            .from(schema.media)
-            .where(and(eq(schema.media.id, mediaId), eq(schema.media.treeId, treeId)))
-            .for("update")
-            .limit(1);
-        if (!row) return null;
+    const [row] = await db
+        .select({ key: schema.media.storageKey, name: schema.media.originalFilename })
+        .from(schema.media)
+        .where(and(eq(schema.media.id, mediaId), eq(schema.media.treeId, treeId)))
+        .limit(1);
+    if (!row) return null;
 
-        const [link] = await tx
-            .select({ id: schema.mediaLinks.id })
-            .from(schema.mediaLinks)
-            .where(eq(schema.mediaLinks.mediaId, mediaId))
-            .limit(1);
-        const [tag] = await tx
-            .select({ id: schema.mediaPeople.id })
-            .from(schema.mediaPeople)
-            .where(eq(schema.mediaPeople.mediaId, mediaId))
-            .limit(1);
-        const [note] = await tx
-            .select({ id: schema.notes.id })
-            .from(schema.notes)
-            .where(eq(schema.notes.mediaId, mediaId))
-            .limit(1);
-        if (link || tag || note) return "attached" as const;
+    const [link] = await db
+        .select({ id: schema.mediaLinks.id })
+        .from(schema.mediaLinks)
+        .where(eq(schema.mediaLinks.mediaId, mediaId))
+        .limit(1);
+    const [tag] = await db
+        .select({ id: schema.mediaPeople.id })
+        .from(schema.mediaPeople)
+        .where(eq(schema.mediaPeople.mediaId, mediaId))
+        .limit(1);
+    const [note] = await db
+        .select({ id: schema.notes.id })
+        .from(schema.notes)
+        .where(eq(schema.notes.mediaId, mediaId))
+        .limit(1);
+    if (link || tag || note) return "attached" as const;
 
-        const variants = await tx
-            .select({ key: schema.mediaVariants.storageKey })
-            .from(schema.mediaVariants)
-            .where(eq(schema.mediaVariants.mediaId, mediaId));
-        await tx.delete(schema.media).where(eq(schema.media.id, mediaId));
-        return {
-            name: row.name,
-            keys: [...new Set([row.key, ...variants.map((variant) => variant.key)])],
-        };
-    });
+    const variants = await db
+        .select({ key: schema.mediaVariants.storageKey })
+        .from(schema.mediaVariants)
+        .where(eq(schema.mediaVariants.mediaId, mediaId));
+    await db.delete(schema.media).where(eq(schema.media.id, mediaId));
+    return {
+        name: row.name,
+        keys: [...new Set([row.key, ...variants.map((variant) => variant.key)])],
+    };
 }
 
 /**

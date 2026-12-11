@@ -7,10 +7,11 @@
  * photograph: the one on the card in the tree (see familee.person_cards).
  */
 
-import { createHash, randomBytes } from "node:crypto";
+import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { and, asc, desc, eq, inArray, isNull, ne, sql } from "drizzle-orm";
 
 import { db, schema } from "@/db";
+import { deleteReturning } from "@/db/helpers";
 import { writeAudit } from "@/lib/audit";
 import { isDay } from "@/lib/day";
 import { isUniqueViolation } from "@/lib/db-errors";
@@ -292,14 +293,12 @@ export async function movePhoto(input: {
     if (!moved) return { ok: false, error: "media.errors.failed" };
     order.splice(target, 0, moved);
 
-    await db.transaction(async (tx) => {
-        for (const [position, row] of order.entries()) {
-            await tx
-                .update(schema.mediaLinks)
-                .set({ sortOrder: position, updatedAt: new Date() })
-                .where(eq(schema.mediaLinks.id, row.id));
-        }
-    });
+    for (const [position, row] of order.entries()) {
+        await db
+            .update(schema.mediaLinks)
+            .set({ sortOrder: position, updatedAt: new Date() })
+            .where(eq(schema.mediaLinks.id, row.id));
+    }
 
     await writeAudit({
         treeId: input.treeId,
@@ -355,26 +354,24 @@ export async function setPhotoPeople(input: {
             ),
         );
 
-    await db.transaction(async (tx) => {
-        await tx
-            .delete(schema.mediaPeople)
-            .where(
-                and(
-                    eq(schema.mediaPeople.treeId, input.treeId),
-                    eq(schema.mediaPeople.mediaId, input.mediaId),
-                ),
-            );
-        if (wanted.length > 0) {
-            await tx.insert(schema.mediaPeople).values(
-                wanted.map((personId) => ({
-                    treeId: input.treeId,
-                    mediaId: input.mediaId,
-                    personId,
-                    createdBy: input.userId,
-                })),
-            );
-        }
-    });
+    await db
+        .delete(schema.mediaPeople)
+        .where(
+            and(
+                eq(schema.mediaPeople.treeId, input.treeId),
+                eq(schema.mediaPeople.mediaId, input.mediaId),
+            ),
+        );
+    if (wanted.length > 0) {
+        await db.insert(schema.mediaPeople).values(
+            wanted.map((personId) => ({
+                treeId: input.treeId,
+                mediaId: input.mediaId,
+                personId,
+                createdBy: input.userId,
+            })),
+        );
+    }
 
     const list = (ids: string[]) => (ids.length > 0 ? ids.join(", ") : null);
     await writeAudit({
@@ -667,45 +664,43 @@ async function storeMedia(input: {
         // The moment the camera wrote into the file, when it wrote one: the reader is pure and
         // never throws, so a broken Exif block costs nothing but a missing date.
         const moment = exifDateFrom(input.source);
-        const mediaId = await db.transaction(async (tx) => {
-            const [created] = await tx
-                .insert(schema.media)
-                .values({
-                    treeId: input.treeId,
-                    kind: "photo",
-                    storageKey: keys.original,
-                    checksumSha256: checksum,
-                    originalFilename: input.originalFilename,
-                    mimeType: "image/webp",
-                    byteSize: photo.variants.original.data.length,
-                    width: photo.width,
-                    height: photo.height,
-                    takenStart: moment ? exifDay(moment) : null,
-                    takenQualifier: "exact",
-                    takenPrecision: "day",
-                    uploadedBy: input.userId,
-                })
-                .onConflictDoNothing()
-                .returning({ id: schema.media.id });
-            if (!created) return null;
-
-            await tx.insert(schema.mediaVariants).values(
-                names.map((name) => ({
-                    mediaId: created.id,
-                    variant: name,
-                    format: "webp",
-                    storageKey: keys[name],
-                    width: photo.variants[name].width,
-                    height: photo.variants[name].height,
-                    byteSize: photo.variants[name].data.length,
-                })),
-            );
-            return created.id;
-        });
-        if (mediaId === null) {
-            await removeMediaFiles(written);
-            return await adoptExisting(input.treeId, checksum);
+        const mediaId = randomUUID();
+        try {
+            await db.insert(schema.media).values({
+                id: mediaId,
+                treeId: input.treeId,
+                kind: "photo",
+                storageKey: keys.original,
+                checksumSha256: checksum,
+                originalFilename: input.originalFilename,
+                mimeType: "image/webp",
+                byteSize: photo.variants.original.data.length,
+                width: photo.width,
+                height: photo.height,
+                takenStart: moment ? exifDay(moment) : null,
+                takenQualifier: "exact",
+                takenPrecision: "day",
+                uploadedBy: input.userId,
+            });
+        } catch (error) {
+            // Another request stored the same bytes first: drop ours and adopt theirs.
+            if (isUniqueViolation(error)) {
+                await removeMediaFiles(written);
+                return await adoptExisting(input.treeId, checksum);
+            }
+            throw error;
         }
+        await db.insert(schema.mediaVariants).values(
+            names.map((name) => ({
+                mediaId,
+                variant: name,
+                format: "webp",
+                storageKey: keys[name],
+                width: photo.variants[name].width,
+                height: photo.variants[name].height,
+                byteSize: photo.variants[name].data.length,
+            })),
+        );
         return { ok: true, mediaId, kind: "photo", existed: false };
     } catch {
         await removeMediaFiles(written);
@@ -736,26 +731,25 @@ async function storeBinary(input: {
     }
 
     try {
-        const mediaId = await db.transaction(async (tx) => {
-            const [created] = await tx
-                .insert(schema.media)
-                .values({
-                    treeId: input.treeId,
-                    kind: input.classified.kind,
-                    storageKey: key,
-                    checksumSha256: input.checksum,
-                    originalFilename: input.originalFilename,
-                    mimeType: input.classified.mimeType,
-                    byteSize: input.source.length,
-                    uploadedBy: input.userId,
-                })
-                .onConflictDoNothing()
-                .returning({ id: schema.media.id });
-            return created?.id ?? null;
-        });
-        if (mediaId === null) {
-            await removeMediaFiles([key]);
-            return await adoptExisting(input.treeId, input.checksum);
+        const mediaId = randomUUID();
+        try {
+            await db.insert(schema.media).values({
+                id: mediaId,
+                treeId: input.treeId,
+                kind: input.classified.kind,
+                storageKey: key,
+                checksumSha256: input.checksum,
+                originalFilename: input.originalFilename,
+                mimeType: input.classified.mimeType,
+                byteSize: input.source.length,
+                uploadedBy: input.userId,
+            });
+        } catch (error) {
+            if (isUniqueViolation(error)) {
+                await removeMediaFiles([key]);
+                return await adoptExisting(input.treeId, input.checksum);
+            }
+            throw error;
         }
         return { ok: true, mediaId, kind: input.classified.kind, existed: false };
     } catch {
@@ -857,25 +851,27 @@ async function linkPhoto(input: {
     personId: string;
     wantsMain: boolean;
 }): Promise<boolean> {
-    const insert = (isPrimary: boolean) =>
-        db
-            .insert(schema.mediaLinks)
-            .values({
+    const insert = async (isPrimary: boolean): Promise<boolean> => {
+        try {
+            await db.insert(schema.mediaLinks).values({
+                id: randomUUID(),
                 mediaId: input.mediaId,
                 personId: input.personId,
                 role: isPrimary ? "portrait" : "gallery",
                 isPrimary,
-            })
-            .onConflictDoNothing()
-            .returning({ id: schema.mediaLinks.id });
+            });
+            return true;
+        } catch (error) {
+            if (isUniqueViolation(error)) return false;
+            throw error;
+        }
+    };
 
-    const [created] = await insert(input.wantsMain);
-    if (created) return true;
+    if (await insert(input.wantsMain)) return true;
 
     // Nothing was inserted: the file is either already linked, or another upload took the main
     // place. A second attempt as a gallery photograph tells the two apart.
-    const [retry] = await insert(false);
-    return retry !== undefined;
+    return insert(false);
 }
 
 /** Runs `run` again once after a unique-index race; a re-read of the links settles it. */
@@ -908,18 +904,19 @@ export async function addEventPhoto(input: {
 
     // The unique index media_links_media_event_key decides: two uploads of the same file to the
     // same event at once cannot both insert, so the database settles it and not a read that both
-    // requests may pass. Nothing inserted means the file is already on that event.
-    const [linked] = await db
-        .insert(schema.mediaLinks)
-        .values({
+    // requests may pass. A refused insert means the file is already on that event.
+    try {
+        await db.insert(schema.mediaLinks).values({
+            id: randomUUID(),
             mediaId: stored.mediaId,
             eventId: input.eventId,
             role: "document",
             isPrimary: false,
-        })
-        .onConflictDoNothing()
-        .returning({ id: schema.mediaLinks.id });
-    if (!linked) return { ok: false, error: "media.errors.duplicate" };
+        });
+    } catch (error) {
+        if (isUniqueViolation(error)) return { ok: false, error: "media.errors.duplicate" };
+        throw error;
+    }
 
     await writeAudit({
         treeId: input.treeId,
@@ -959,51 +956,49 @@ export async function setMainPhoto(input: {
 
     // A concurrent change of the main photograph may commit between the two updates below; the
     // unique index then refuses this one. Re-reading the links settles it, so it is tried again.
-    const updated = await retryOnUniqueViolation(() =>
-        db.transaction(async (tx) => {
-            const [link] = await tx
-                .select({ id: schema.mediaLinks.id })
-                .from(schema.mediaLinks)
-                .innerJoin(schema.media, eq(schema.media.id, schema.mediaLinks.mediaId))
-                .where(
-                    and(
-                        eq(schema.mediaLinks.mediaId, input.mediaId),
-                        eq(schema.mediaLinks.personId, input.personId),
-                        // Only a photograph may stand on the card; a document is never a portrait.
-                        eq(schema.media.kind, "photo"),
-                    ),
-                )
-                .limit(1);
-            if (!link) return null;
+    const updated = await retryOnUniqueViolation(async () => {
+        const [link] = await db
+            .select({ id: schema.mediaLinks.id })
+            .from(schema.mediaLinks)
+            .innerJoin(schema.media, eq(schema.media.id, schema.mediaLinks.mediaId))
+            .where(
+                and(
+                    eq(schema.mediaLinks.mediaId, input.mediaId),
+                    eq(schema.mediaLinks.personId, input.personId),
+                    // Only a photograph may stand on the card; a document is never a portrait.
+                    eq(schema.media.kind, "photo"),
+                ),
+            )
+            .limit(1);
+        if (!link) return null;
 
-            const [previous] = await tx
-                .select({ mediaId: schema.mediaLinks.mediaId })
-                .from(schema.mediaLinks)
-                .where(
-                    and(
-                        eq(schema.mediaLinks.personId, input.personId),
-                        eq(schema.mediaLinks.isPrimary, true),
-                    ),
-                )
-                .limit(1);
+        const [previous] = await db
+            .select({ mediaId: schema.mediaLinks.mediaId })
+            .from(schema.mediaLinks)
+            .where(
+                and(
+                    eq(schema.mediaLinks.personId, input.personId),
+                    eq(schema.mediaLinks.isPrimary, true),
+                ),
+            )
+            .limit(1);
 
-            // Clear the old main photograph first: the index allows one per person at a time.
-            await tx
-                .update(schema.mediaLinks)
-                .set({ isPrimary: false, role: "gallery", updatedAt: new Date() })
-                .where(
-                    and(
-                        eq(schema.mediaLinks.personId, input.personId),
-                        ne(schema.mediaLinks.id, link.id),
-                    ),
-                );
-            await tx
-                .update(schema.mediaLinks)
-                .set({ isPrimary: true, role: "portrait", updatedAt: new Date() })
-                .where(eq(schema.mediaLinks.id, link.id));
-            return { previous: previous?.mediaId ?? null };
-        }),
-    );
+        // Clear the old main photograph first: the index allows one per person at a time.
+        await db
+            .update(schema.mediaLinks)
+            .set({ isPrimary: false, role: "gallery", updatedAt: new Date() })
+            .where(
+                and(
+                    eq(schema.mediaLinks.personId, input.personId),
+                    ne(schema.mediaLinks.id, link.id),
+                ),
+            );
+        await db
+            .update(schema.mediaLinks)
+            .set({ isPrimary: true, role: "portrait", updatedAt: new Date() })
+            .where(eq(schema.mediaLinks.id, link.id));
+        return { previous: previous?.mediaId ?? null };
+    });
 
     if (!updated) return { ok: false, error: "media.errors.failed" };
 
@@ -1065,38 +1060,40 @@ export async function removePhotoLink(input: {
     // The link goes; the file stays. The gallery of the tree lists it as unattached (see
     // listLooseMedia, where an editor can delete it), its notes and the tags of the people in it
     // keep their point, and deleting it for good stays a separate, deliberate act.
-    const removed = await retryOnUniqueViolation(() =>
-        db.transaction(async (tx) => {
-            const [row] = await tx
-                .delete(schema.mediaLinks)
-                .where(targetMatches)
-                .returning({ wasMain: schema.mediaLinks.isPrimary });
-            if (!row) return false;
+    const removed = await retryOnUniqueViolation(async () => {
+        const [existing] = await db
+            .select({ id: schema.mediaLinks.id, isPrimary: schema.mediaLinks.isPrimary })
+            .from(schema.mediaLinks)
+            .where(targetMatches)
+            .limit(1);
+        if (!existing) return false;
 
-            if (row.wasMain && "personId" in input.target) {
-                const [next] = await tx
-                    .select({ id: schema.mediaLinks.id })
-                    .from(schema.mediaLinks)
-                    .innerJoin(schema.media, eq(schema.media.id, schema.mediaLinks.mediaId))
-                    .where(
-                        and(
-                            eq(schema.mediaLinks.personId, input.target.personId),
-                            eq(schema.media.kind, "photo"),
-                        ),
-                    )
-                    .orderBy(desc(schema.mediaLinks.createdAt))
-                    .limit(1);
-                if (next) {
-                    await tx
-                        .update(schema.mediaLinks)
-                        .set({ isPrimary: true, role: "portrait", updatedAt: new Date() })
-                        .where(eq(schema.mediaLinks.id, next.id));
-                }
+        const row = await deleteReturning(schema.mediaLinks, schema.mediaLinks.id, existing.id);
+        if (!row) return false;
+
+        if (row.isPrimary && "personId" in input.target) {
+            const [next] = await db
+                .select({ id: schema.mediaLinks.id })
+                .from(schema.mediaLinks)
+                .innerJoin(schema.media, eq(schema.media.id, schema.mediaLinks.mediaId))
+                .where(
+                    and(
+                        eq(schema.mediaLinks.personId, input.target.personId),
+                        eq(schema.media.kind, "photo"),
+                    ),
+                )
+                .orderBy(desc(schema.mediaLinks.createdAt))
+                .limit(1);
+            if (next) {
+                await db
+                    .update(schema.mediaLinks)
+                    .set({ isPrimary: true, role: "portrait", updatedAt: new Date() })
+                    .where(eq(schema.mediaLinks.id, next.id));
             }
+        }
 
-            return true;
-        }),
-    );
+        return true;
+    });
 
     if (!removed) return { ok: false, error: "media.errors.failed" };
 

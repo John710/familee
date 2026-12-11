@@ -13,6 +13,7 @@
 import { and, eq, isNull } from "drizzle-orm";
 
 import { db, schema } from "@/db";
+import { insertReturning, updateReturning } from "@/db/helpers";
 import { diffFields, writeAudit } from "@/lib/audit";
 import { loadDateWords } from "@/lib/date-words";
 import { type ParsedDate, parseFuzzyDate } from "@/lib/fuzzy-date";
@@ -108,49 +109,45 @@ async function savePerson(
         if (!before) return { ok: false, error: "person.notFound" };
     }
 
-    const personId = await db.transaction(async (tx) => {
-        let id: string;
+    let personId: string | null = null;
+    if (existingId === null) {
+        const created = await insertReturning(
+            schema.persons,
+            {
+                treeId: access.treeId,
+                sex: input.sex,
+                notes,
+                createdBy: user.id,
+                updatedBy: user.id,
+            },
+            schema.persons.id,
+        );
+        if (!created) throw new Error("insert into persons returned no row");
+        personId = created.id;
 
-        if (existingId === null) {
-            const [created] = await tx
-                .insert(schema.persons)
-                .values({
-                    treeId: access.treeId,
-                    sex: input.sex,
-                    notes,
-                    createdBy: user.id,
-                    updatedBy: user.id,
-                })
-                .returning({ id: schema.persons.id });
-            if (!created) throw new Error("insert into persons returned no row");
-            id = created.id;
+        await db.insert(schema.personNames).values({
+            personId,
+            type: "birth",
+            isPrimary: true,
+            surname: surname || null,
+            given: given || null,
+            patronymic: patronymic || null,
+            suffix: suffix || null,
+        });
+    } else {
+        personId = existingId;
+        const updated = await updateReturning(
+            schema.persons,
+            schema.persons.id,
+            existingId,
+            { sex: input.sex, notes, updatedBy: user.id, updatedAt: new Date() },
+            and(eq(schema.persons.treeId, access.treeId), isNull(schema.persons.deletedAt)),
+        );
+        // Trashed between the check above and this write: nothing has been written yet.
+        if (!updated) personId = null;
 
-            await tx.insert(schema.personNames).values({
-                personId: id,
-                type: "birth",
-                isPrimary: true,
-                surname: surname || null,
-                given: given || null,
-                patronymic: patronymic || null,
-                suffix: suffix || null,
-            });
-        } else {
-            id = existingId;
-            const [updated] = await tx
-                .update(schema.persons)
-                .set({ sex: input.sex, notes, updatedBy: user.id, updatedAt: new Date() })
-                .where(
-                    and(
-                        eq(schema.persons.id, id),
-                        eq(schema.persons.treeId, access.treeId),
-                        isNull(schema.persons.deletedAt),
-                    ),
-                )
-                .returning({ id: schema.persons.id });
-            // Trashed between the check above and this write: nothing has been written yet.
-            if (!updated) return null;
-
-            await tx
+        if (personId !== null) {
+            await db
                 .update(schema.personNames)
                 .set({
                     surname: surname || null,
@@ -161,17 +158,17 @@ async function savePerson(
                 })
                 .where(
                     and(
-                        eq(schema.personNames.personId, id),
+                        eq(schema.personNames.personId, personId),
                         eq(schema.personNames.isPrimary, true),
                     ),
                 );
         }
+    }
 
-        await upsertLifeEvent(tx, access.treeId, id, "birth", birth.value, user.id, birthPlaceId);
-        await upsertLifeEvent(tx, access.treeId, id, "death", death.value, user.id, deathPlaceId);
-
-        return id;
-    });
+    if (personId !== null) {
+        await upsertLifeEvent(access.treeId, personId, "birth", birth.value, user.id, birthPlaceId);
+        await upsertLifeEvent(access.treeId, personId, "death", death.value, user.id, deathPlaceId);
+    }
     if (personId === null) return { ok: false, error: "person.notFound" };
 
     if (before === null) {
@@ -236,7 +233,6 @@ async function savePerson(
  * event; a date replaces the existing primary one (there is only one of each type).
  */
 async function upsertLifeEvent(
-    tx: Parameters<Parameters<typeof db.transaction>[0]>[0],
     treeId: string,
     personId: string,
     typeCode: "birth" | "death",
@@ -244,7 +240,7 @@ async function upsertLifeEvent(
     userId: string,
     placeId: string | null,
 ) {
-    const [existing] = await tx
+    const [existing] = await db
         .select({ id: schema.events.id })
         .from(schema.events)
         .where(
@@ -258,7 +254,7 @@ async function upsertLifeEvent(
 
     if (value === null) {
         if (existing) {
-            await tx.delete(schema.events).where(eq(schema.events.id, existing.id));
+            await db.delete(schema.events).where(eq(schema.events.id, existing.id));
         }
         return;
     }
@@ -275,9 +271,9 @@ async function upsertLifeEvent(
     };
 
     if (existing) {
-        await tx.update(schema.events).set(fields).where(eq(schema.events.id, existing.id));
+        await db.update(schema.events).set(fields).where(eq(schema.events.id, existing.id));
     } else {
-        await tx.insert(schema.events).values({
+        await db.insert(schema.events).values({
             ...fields,
             treeId,
             personId,

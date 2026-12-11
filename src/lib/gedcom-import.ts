@@ -1,7 +1,7 @@
 /**
  * Familee - writing a GEDCOM import into a tree
  *
- * Takes the plan from src/lib/gedcom-plan.ts and writes it in one transaction: the
+ * Takes the plan from src/lib/gedcom-plan.ts and writes it row by row: the
  * persons with their primary names and life events, the unions with their partners,
  * children and marriage dates. The identifiers of the file (@I1@, @F1@) are kept in
  * gedcom_xref. When the tree already holds a person or a union with one of those
@@ -13,6 +13,7 @@
 import { and, eq, inArray } from "drizzle-orm";
 
 import { db, schema } from "@/db";
+import { insertReturning } from "@/db/helpers";
 import { writeAudit } from "@/lib/audit";
 import { pedigreeErrorKey } from "@/lib/db-errors";
 import { cardToDuplicate, type DuplicatePerson, importJoins, yearOf } from "@/lib/duplicates";
@@ -32,8 +33,6 @@ export type ImportResult =
           joined: number;
       }
     | { ok: false; error: string; message?: string };
-
-type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
 
 export async function importIntoTree(input: {
     treeId: string;
@@ -94,7 +93,7 @@ export async function importIntoTree(input: {
     let joined = 0;
 
     try {
-        await db.transaction(async (tx) => {
+        {
             const personIdOf = new Map<string, string>();
 
             for (const person of plan.persons) {
@@ -104,30 +103,42 @@ export async function importIntoTree(input: {
                 const existingId = joins.get(person.xref);
                 if (existingId) {
                     personIdOf.set(person.xref, existingId);
-                    await tx
-                        .insert(schema.personXrefs)
-                        .values({ treeId, personId: existingId, xref: person.xref })
-                        .onConflictDoNothing();
-                    events += await fillJoined(tx, treeId, existingId, userId, person, words);
+                    const xrefPresent = await db
+                        .select({ id: schema.personXrefs.id })
+                        .from(schema.personXrefs)
+                        .where(
+                            and(
+                                eq(schema.personXrefs.treeId, treeId),
+                                eq(schema.personXrefs.xref, person.xref),
+                            ),
+                        )
+                        .limit(1);
+                    if (xrefPresent.length === 0) {
+                        await db
+                            .insert(schema.personXrefs)
+                            .values({ treeId, personId: existingId, xref: person.xref });
+                    }
+                    events += await fillJoined(treeId, existingId, userId, person, words);
                     joined += 1;
                     continue;
                 }
 
-                const [created] = await tx
-                    .insert(schema.persons)
-                    .values({
+                const created = await insertReturning(
+                    schema.persons,
+                    {
                         treeId,
                         sex: person.sex,
                         notes: person.notes === "" ? null : person.notes,
                         gedcomXref: person.xref,
                         createdBy: userId,
                         updatedBy: userId,
-                    })
-                    .returning({ id: schema.persons.id });
+                    },
+                    schema.persons.id,
+                );
                 if (!created) throw new Error("insert into persons returned no row");
                 personIdOf.set(person.xref, created.id);
 
-                await tx.insert(schema.personNames).values({
+                await db.insert(schema.personNames).values({
                     personId: created.id,
                     type: "birth",
                     isPrimary: true,
@@ -137,8 +148,8 @@ export async function importIntoTree(input: {
                     suffix: person.suffix || null,
                 });
 
-                events += await lifeEvent(tx, treeId, created.id, "birth", person.birth, words);
-                events += await lifeEvent(tx, treeId, created.id, "death", person.death, words);
+                events += await lifeEvent(treeId, created.id, "birth", person.birth, words);
+                events += await lifeEvent(treeId, created.id, "death", person.death, words);
             }
 
             for (const union of plan.unions) {
@@ -149,20 +160,21 @@ export async function importIntoTree(input: {
                 const marriage = union.marriage ? parseFuzzyDate(union.marriage, words) : null;
                 const marriageValue = marriage?.ok ? marriage.value : null;
 
-                const [family] = await tx
-                    .insert(schema.families)
-                    .values({
+                const family = await insertReturning(
+                    schema.families,
+                    {
                         treeId,
                         type: marriageValue || partners.length === 2 ? "marriage" : "unknown",
                         gedcomXref: union.xref,
                         createdBy: userId,
                         updatedBy: userId,
-                    })
-                    .returning({ id: schema.families.id });
+                    },
+                    schema.families.id,
+                );
                 if (!family) throw new Error("insert into families returned no row");
 
                 for (const [index, ref] of partners.entries()) {
-                    await tx.insert(schema.familyPartners).values({
+                    await db.insert(schema.familyPartners).values({
                         treeId,
                         familyId: family.id,
                         personId: personIdOf.get(ref) ?? "",
@@ -172,7 +184,7 @@ export async function importIntoTree(input: {
                 }
 
                 for (const ref of kids) {
-                    await tx.insert(schema.familyChildren).values({
+                    await db.insert(schema.familyChildren).values({
                         treeId,
                         familyId: family.id,
                         personId: personIdOf.get(ref) ?? "",
@@ -182,7 +194,7 @@ export async function importIntoTree(input: {
                 }
 
                 if (marriageValue) {
-                    await tx.insert(schema.events).values({
+                    await db.insert(schema.events).values({
                         ...dateFields(marriageValue),
                         treeId,
                         familyId: family.id,
@@ -194,7 +206,7 @@ export async function importIntoTree(input: {
                     events += 1;
                 }
             }
-        });
+        }
     } catch (error) {
         return { ok: false, error: translate(error) };
     }
@@ -244,14 +256,13 @@ export async function joinsFor(
  * already in them. Returns the number of events written.
  */
 async function fillJoined(
-    tx: Tx,
     treeId: string,
     personId: string,
     userId: string,
     person: PlannedPerson,
     words: DateWords,
 ): Promise<number> {
-    const present = await tx
+    const present = await db
         .select({ typeCode: schema.events.typeCode })
         .from(schema.events)
         .where(
@@ -266,21 +277,21 @@ async function fillJoined(
 
     let added = 0;
     if (!has.has("birth")) {
-        added += await lifeEvent(tx, treeId, personId, "birth", person.birth, words);
+        added += await lifeEvent(treeId, personId, "birth", person.birth, words);
     }
     if (!has.has("death")) {
-        added += await lifeEvent(tx, treeId, personId, "death", person.death, words);
+        added += await lifeEvent(treeId, personId, "death", person.death, words);
     }
 
     const notes = person.notes.trim();
     if (notes !== "") {
-        const [row] = await tx
+        const [row] = await db
             .select({ notes: schema.persons.notes })
             .from(schema.persons)
             .where(and(eq(schema.persons.treeId, treeId), eq(schema.persons.id, personId)));
         const current = row?.notes?.trim() ?? "";
         if (!current.includes(notes)) {
-            await tx
+            await db
                 .update(schema.persons)
                 .set({
                     notes: current === "" ? notes : `${current}\n\n${notes}`,
@@ -310,7 +321,6 @@ export function planDuplicate(person: PlannedPerson): DuplicatePerson {
 }
 
 async function lifeEvent(
-    tx: Tx,
     treeId: string,
     personId: string,
     typeCode: "birth" | "death",
@@ -320,7 +330,7 @@ async function lifeEvent(
     if (input.trim() === "") return 0;
     const parsed = parseFuzzyDate(input, words);
     if (!parsed.ok || !parsed.value) return 0;
-    await tx.insert(schema.events).values({
+    await db.insert(schema.events).values({
         ...dateFields(parsed.value),
         treeId,
         personId,

@@ -10,6 +10,7 @@
 import { and, eq, isNull } from "drizzle-orm";
 
 import { db, schema } from "@/db";
+import { insertReturning } from "@/db/helpers";
 import { diffFields, writeAudit } from "@/lib/audit";
 import { pedigreeErrorKey } from "@/lib/db-errors";
 import { atLeast, type MemberRole } from "@/lib/roles";
@@ -65,31 +66,30 @@ export async function createUnion(input: {
     }
 
     try {
-        const familyId = await db.transaction(async (tx) => {
-            const [family] = await tx
-                .insert(schema.families)
-                .values({
-                    treeId: access.treeId,
-                    type: input.type as (typeof UNION_TYPES)[number],
-                    createdBy: user.id,
-                    updatedBy: user.id,
-                })
-                .returning({ id: schema.families.id });
-            if (!family) throw new Error("insert into families returned no row");
+        const family = await insertReturning(
+            schema.families,
+            {
+                treeId: access.treeId,
+                type: input.type as (typeof UNION_TYPES)[number],
+                createdBy: user.id,
+                updatedBy: user.id,
+            },
+            schema.families.id,
+        );
+        if (!family) throw new Error("insert into families returned no row");
+        const familyId = family.id;
 
-            const partners = [input.personId, input.partnerId].filter(
-                (id): id is string => id !== null,
-            );
-            for (const personId of partners) {
-                await tx.insert(schema.familyPartners).values({
-                    treeId: access.treeId,
-                    familyId: family.id,
-                    personId,
-                    role: partnerRoleFor(sexOf.get(personId) ?? "unknown"),
-                });
-            }
-            return family.id;
-        });
+        const partners = [input.personId, input.partnerId].filter(
+            (id): id is string => id !== null,
+        );
+        for (const personId of partners) {
+            await db.insert(schema.familyPartners).values({
+                treeId: access.treeId,
+                familyId,
+                personId,
+                role: partnerRoleFor(sexOf.get(personId) ?? "unknown"),
+            });
+        }
 
         await writeAudit({
             treeId: access.treeId,

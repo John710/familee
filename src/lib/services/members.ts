@@ -62,20 +62,26 @@ async function findManageableMember(
     };
 }
 
-type Transaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
-
 /**
  * Revokes the pending invitations a member created in one tree. An invitation grants a role on
  * the authority of the admin who made it, so it must not outlive that authority: an admin who is
  * removed or demoted could otherwise still bring people in through links handed out before.
  * Returns the ids of the revoked invitations, for the audit rows.
  */
-async function revokePendingInvitationsBy(
-    tx: Transaction,
-    treeId: string,
-    inviterId: string,
-): Promise<string[]> {
-    const revoked = await tx
+async function revokePendingInvitationsBy(treeId: string, inviterId: string): Promise<string[]> {
+    const pending = await db
+        .select({ id: schema.invitations.id })
+        .from(schema.invitations)
+        .where(
+            and(
+                eq(schema.invitations.treeId, treeId),
+                eq(schema.invitations.invitedBy, inviterId),
+                isNull(schema.invitations.acceptedAt),
+                isNull(schema.invitations.revokedAt),
+            ),
+        );
+    if (pending.length === 0) return [];
+    await db
         .update(schema.invitations)
         .set({ revokedAt: new Date() })
         .where(
@@ -85,9 +91,8 @@ async function revokePendingInvitationsBy(
                 isNull(schema.invitations.acceptedAt),
                 isNull(schema.invitations.revokedAt),
             ),
-        )
-        .returning({ id: schema.invitations.id });
-    return revoked.map((row) => row.id);
+        );
+    return pending.map((row) => row.id);
 }
 
 /** One audit row per invitation revoked along with its author's rights. */
@@ -116,22 +121,20 @@ export async function changeMemberRole(input: {
         : null;
     if (!role) return { ok: false, error: "members.invalidRole" };
 
-    const revoked = await db.transaction(async (tx) => {
-        await tx
-            .update(schema.treeMembers)
-            .set({ role, updatedAt: new Date() })
-            .where(
-                and(
-                    eq(schema.treeMembers.treeId, found.target.treeId),
-                    eq(schema.treeMembers.userId, input.userId),
-                ),
-            );
+    await db
+        .update(schema.treeMembers)
+        .set({ role, updatedAt: new Date() })
+        .where(
+            and(
+                eq(schema.treeMembers.treeId, found.target.treeId),
+                eq(schema.treeMembers.userId, input.userId),
+            ),
+        );
 
-        // Below admin the member can no longer invite, so their open invitations go too.
-        return atLeast(role, "admin")
-            ? []
-            : revokePendingInvitationsBy(tx, found.target.treeId, input.userId);
-    });
+    // Below admin the member can no longer invite, so their open invitations go too.
+    const revoked = atLeast(role, "admin")
+        ? []
+        : await revokePendingInvitationsBy(found.target.treeId, input.userId);
 
     await writeAudit({
         treeId: found.target.treeId,
@@ -152,17 +155,15 @@ export async function removeMember(input: { slug: string; userId: string }): Pro
 
     // The membership row also holds the person chosen as oneself; it goes with it, and so do the
     // invitations the member left open in this tree.
-    const revoked = await db.transaction(async (tx) => {
-        await tx
-            .delete(schema.treeMembers)
-            .where(
-                and(
-                    eq(schema.treeMembers.treeId, found.target.treeId),
-                    eq(schema.treeMembers.userId, input.userId),
-                ),
-            );
-        return revokePendingInvitationsBy(tx, found.target.treeId, input.userId);
-    });
+    await db
+        .delete(schema.treeMembers)
+        .where(
+            and(
+                eq(schema.treeMembers.treeId, found.target.treeId),
+                eq(schema.treeMembers.userId, input.userId),
+            ),
+        );
+    const revoked = await revokePendingInvitationsBy(found.target.treeId, input.userId);
 
     await writeAudit({
         treeId: found.target.treeId,

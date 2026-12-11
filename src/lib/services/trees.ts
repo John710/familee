@@ -39,20 +39,18 @@ export async function createTree(input: {
     if (isReservedSlug(slug)) return { ok: false, error: "tree.slugReserved" };
 
     try {
-        const treeId = await db.transaction(async (tx) => {
-            const [tree] = await tx
-                .insert(schema.trees)
-                .values({ slug, title, createdBy: user.id })
-                .returning({ id: schema.trees.id });
-            if (!tree) throw new Error("insert into trees returned no row");
+        const tree = await insertReturning(
+            schema.trees,
+            { slug, title, createdBy: user.id },
+            schema.trees.id,
+        );
+        if (!tree) throw new Error("insert into trees returned no row");
+        const treeId = tree.id;
 
-            await tx.insert(schema.treeMembers).values({
-                treeId: tree.id,
-                userId: user.id,
-                role: "owner",
-            });
-
-            return tree.id;
+        await db.insert(schema.treeMembers).values({
+            treeId,
+            userId: user.id,
+            role: "owner",
         });
 
         await writeAudit({
