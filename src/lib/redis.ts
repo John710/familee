@@ -11,13 +11,11 @@
 
 import { Redis } from "ioredis";
 
+import { env } from "@/lib/env";
+
 const globalForRedis = globalThis as unknown as { famileeRedis?: Redis };
 
-const redisUrl = process.env.REDIS_URL;
-
-if (!redisUrl) {
-    throw new Error("REDIS_URL is not set. Example: redis://redis:6379/3");
-}
+const redisUrl = env.REDIS_URL;
 
 export const redis: Redis =
     globalForRedis.famileeRedis ??
@@ -34,6 +32,6 @@ export const redis: Redis =
         maxRetriesPerRequest: 2,
     });
 
-if (process.env.NODE_ENV !== "production") {
+if (env.NODE_ENV !== "production") {
     globalForRedis.famileeRedis = redis;
 }

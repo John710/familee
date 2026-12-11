@@ -11,6 +11,8 @@ import { createReadStream } from "node:fs";
 import { mkdir, rm, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
 
+import { env } from "@/lib/env";
+
 export type MediaVariantName = "thumb" | "medium" | "original";
 
 /**
@@ -22,7 +24,7 @@ const KEY_PATTERN =
     /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\/[0-9a-f]{2}\/[0-9a-f]{2}\/[0-9a-f]{64}-(thumb|medium|large|small|original)\.[a-z0-9]{1,8}$/;
 
 export function mediaRoot(): string {
-    return process.env.MEDIA_ROOT ?? "/data/media";
+    return env.MEDIA_ROOT;
 }
 
 /** The folder of one stored file: the tree, then two shards of its digest. */

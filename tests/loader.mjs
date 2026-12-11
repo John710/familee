@@ -11,6 +11,11 @@ import { registerHooks } from "node:module";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
+// Environment variables for tests: lib/env.ts reads them on import.
+process.env.DATABASE_URL ??= "postgres://familee:familee@localhost:5432/familee";
+process.env.REDIS_URL ??= "redis://localhost:6379/3";
+process.env.BETTER_AUTH_SECRET ??= "test-secret-0123456789abcdef0123456789";
+
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
 registerHooks({

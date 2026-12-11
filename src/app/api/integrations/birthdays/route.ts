@@ -9,6 +9,7 @@
 
 import { authenticateApiKey } from "@/lib/api-keys";
 import { birthdaysForUser } from "@/lib/birthdays";
+import { env } from "@/lib/env";
 
 /** How far ahead the endpoint looks by default, and the bounds of a caller's choice. */
 const DEFAULT_DAYS = 14;
@@ -27,10 +28,10 @@ function clampDays(raw: string | null): number {
  * added. Without either, the origin of this request is the best the server can say.
  */
 function publicOrigin(request: Request): string {
-    const configured = process.env.BETTER_AUTH_URL?.trim().replace(/\/$/, "");
+    const configured = env.BETTER_AUTH_URL?.trim().replace(/\/$/, "");
     if (configured) return configured;
 
-    const host = process.env.FAMILEE_HOST?.trim();
+    const host = env.FAMILEE_HOST?.trim();
     if (host) return host.includes("://") ? host.replace(/\/$/, "") : `https://${host}`;
 
     return new URL(request.url).origin;

@@ -1,0 +1,79 @@
+/**
+ * Familee - the environment, read and validated once at startup
+ *
+ * The one place that knows the variable names: server modules read settings from here instead
+ * of reaching for process.env themselves, and a malformed value fails the boot with the
+ * variable's name (never its value). Defaults mirror what the call sites used before this
+ * module existed, so behavior does not change; the missing-value messages of the database and
+ * Redis connections are kept verbatim. The unit-test loader (tests/loader.mjs) provides dummies,
+ * as in HomeHub. MEDIA_ROOT and MEDIA_MAX_UPLOAD_MB stay live reads (getters below): their
+ * consumers and tests set them at runtime, per call.
+ *
+ * Exceptions, deliberately outside: i18n/routing.ts reads FAMILEE_LOCALES and lib/app-version.ts
+ * FAMILEE_VERSION (build-time values handed over by next.config.ts and also read on the client),
+ * lib/age.ts reads APP_TIME_ZONE/TZ per call (a pure module, also reachable from client-adjacent
+ * code), db/migrate.mjs reads DATABASE_URL itself (a standalone script that runs without the
+ * app loader), and i18n/request.ts keeps its NODE_ENV check (it is loaded on every request
+ * path, including tooling that has no database configured).
+ */
+
+import { z } from "zod";
+
+const envSchema = z.object({
+    DATABASE_URL: z
+        .string({
+            error: "DATABASE_URL is not set. Example: postgres://familee:password@postgres:5432/familee",
+        })
+        .min(
+            1,
+            "DATABASE_URL is not set. Example: postgres://familee:password@postgres:5432/familee",
+        ),
+    REDIS_URL: z
+        .string({ error: "REDIS_URL is not set. Example: redis://redis:6379/3" })
+        .min(1, "REDIS_URL is not set. Example: redis://redis:6379/3"),
+    BETTER_AUTH_SECRET: z.string().min(1, "BETTER_AUTH_SECRET is not set (see .env.example)"),
+    BETTER_AUTH_URL: z.string().url().optional(),
+    TRUSTED_PROXIES: z.string().default(""),
+    APP_TIME_ZONE: z.string().optional(),
+    TZ: z.string().optional(),
+    DATABASE_POOL_MAX: z
+        .string()
+        .optional()
+        .transform((value) => Number(value) || 10),
+    MEDIA_ROOT: z.string().default("/data/media"),
+    MEDIA_MAX_UPLOAD_MB: z
+        .string()
+        .optional()
+        .transform((value) => Number(value) || 25),
+    MAP_TILE_URL: z.string().optional(),
+    MAP_ATTRIBUTION: z.string().optional(),
+    FAMILEE_HOST: z.string().optional(),
+    NODE_ENV: z.string().default("development"),
+});
+
+const parsed = envSchema.safeParse(process.env);
+
+if (!parsed.success) {
+    // Only the first problem is reported, and never a value: configuration errors must not
+    // leak secrets into logs.
+    const issue = parsed.error.issues[0];
+    throw new Error(
+        `[env] Invalid environment variable: ${issue?.path.join(".")} — ${issue?.message}`,
+    );
+}
+
+export const env = parsed.data;
+
+// Live reads, WITHOUT the startup freeze above: mediaRoot() and uploadLimit() are called per
+// request and their tests set these variables between calls, so a frozen startup value would
+// silently ignore a changed environment. Same defaults and parsing as the schema entries.
+Object.defineProperties(env, {
+    MEDIA_ROOT: {
+        enumerable: true,
+        get: () => process.env.MEDIA_ROOT ?? "/data/media",
+    },
+    MEDIA_MAX_UPLOAD_MB: {
+        enumerable: true,
+        get: () => Number(process.env.MEDIA_MAX_UPLOAD_MB) || 25,
+    },
+});

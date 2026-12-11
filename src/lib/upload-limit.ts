@@ -10,11 +10,13 @@
  * encoding) is refused: there is nothing to measure it against.
  */
 
+import { env } from "@/lib/env";
+
 const MB = 1024 * 1024;
 
 /** The file limit of one upload, and the same number in bytes. */
 export function uploadLimit(): { limitMb: number; maxBytes: number } {
-    const limitMb = Number(process.env.MEDIA_MAX_UPLOAD_MB) || 25;
+    const limitMb = env.MEDIA_MAX_UPLOAD_MB;
     return { limitMb, maxBytes: limitMb * MB };
 }
 

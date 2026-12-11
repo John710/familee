@@ -14,6 +14,7 @@ import { type MapStop, PlacesMap } from "@/components/map/places-map";
 import { Link } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
 import { formatDay } from "@/lib/day";
+import { env } from "@/lib/env";
 import { routeLengthKm } from "@/lib/geo";
 import { listGeoPlaces, listJourneyPersons, listPersonJourney } from "@/lib/library";
 import { requireUser } from "@/lib/session";
@@ -105,8 +106,8 @@ export default async function MapPage({
                     )}
 
                     <PlacesMap
-                        tileUrl={process.env.MAP_TILE_URL || DEFAULT_TILE_URL}
-                        attribution={process.env.MAP_ATTRIBUTION || DEFAULT_ATTRIBUTION}
+                        tileUrl={env.MAP_TILE_URL || DEFAULT_TILE_URL}
+                        attribution={env.MAP_ATTRIBUTION || DEFAULT_ATTRIBUTION}
                         label={t("map.region")}
                         places={places.map((place) => ({
                             id: place.id,

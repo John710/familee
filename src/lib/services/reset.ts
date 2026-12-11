@@ -13,6 +13,7 @@ import { and, eq } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { writeAudit } from "@/lib/audit";
 import { auth, resetLinkKey } from "@/lib/auth";
+import { env } from "@/lib/env";
 import { listAccountStandings } from "@/lib/invitations";
 import { redis } from "@/lib/redis";
 import { atLeast, canResetAccount, type MemberRole } from "@/lib/roles";
@@ -52,7 +53,7 @@ export async function issueResetLink(input: { slug: string; email: string }): Pr
         return { ok: false, error: "members.resetNotAllowed" };
     }
 
-    const base = process.env.BETTER_AUTH_URL ?? "";
+    const base = env.BETTER_AUTH_URL ?? "";
     await auth.api.requestPasswordReset({
         body: { email, redirectTo: `${base}/reset-password` },
     });

@@ -21,6 +21,7 @@ import { username } from "better-auth/plugins";
 import { eq } from "drizzle-orm";
 
 import { db, schema } from "@/db";
+import { env } from "@/lib/env";
 import { redis } from "@/lib/redis";
 import { redisSecondaryStorage } from "@/lib/secondary-storage";
 import {
@@ -87,15 +88,15 @@ async function reserveSignInAttempt(key: string): Promise<number> {
  * not one of them. Empty in the address-and-port mode, where there is no proxy.
  */
 function trustedProxies(): string[] {
-    return (process.env.TRUSTED_PROXIES ?? "")
+    return (env.TRUSTED_PROXIES ?? "")
         .split(",")
         .map((entry) => entry.trim())
         .filter((entry) => entry !== "");
 }
 
 export const auth = betterAuth({
-    baseURL: process.env.BETTER_AUTH_URL,
-    secret: process.env.BETTER_AUTH_SECRET,
+    baseURL: env.BETTER_AUTH_URL,
+    secret: env.BETTER_AUTH_SECRET,
 
     advanced: {
         ipAddress: {

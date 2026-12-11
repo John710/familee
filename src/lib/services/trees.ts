@@ -11,6 +11,7 @@ import { and, eq, gt, isNull, sql } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { writeAudit } from "@/lib/audit";
 import { isUniqueViolation } from "@/lib/db-errors";
+import { env } from "@/lib/env";
 import { createInvitationToken, INVITATION_DAYS } from "@/lib/invitation-token";
 import { atLeast, INVITABLE_ROLES, type InvitableRole } from "@/lib/roles";
 import { getCurrentUser } from "@/lib/session";
@@ -144,7 +145,7 @@ export async function createInvitation(input: {
         entityId: created.id,
     });
 
-    const base = process.env.BETTER_AUTH_URL ?? "";
+    const base = env.BETTER_AUTH_URL ?? "";
     return {
         ok: true,
         url: `${base}/invite/${token}`,

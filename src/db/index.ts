@@ -11,20 +11,14 @@
 
 import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
-
+import { env } from "@/lib/env";
 import * as schema from "./schema";
 
 type Client = ReturnType<typeof postgres>;
 
-const connectionString = process.env.DATABASE_URL;
+const connectionString = env.DATABASE_URL;
 
-if (!connectionString) {
-    throw new Error(
-        "DATABASE_URL is not set. Example: postgres://familee:password@postgres:5432/familee",
-    );
-}
-
-const isProduction = process.env.NODE_ENV === "production";
+const isProduction = env.NODE_ENV === "production";
 
 /**
  * In dev mode Next.js reloads the modules on every file change. Without
@@ -39,7 +33,7 @@ function createClient(url: string): Client {
          * The database is shared with other applications of the server, so the
          * pool is a modest one. The value comes from DATABASE_POOL_MAX.
          */
-        max: Number(process.env.DATABASE_POOL_MAX ?? 10),
+        max: env.DATABASE_POOL_MAX,
         idle_timeout: 30,
         connect_timeout: 10,
 

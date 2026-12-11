@@ -19,6 +19,7 @@ import { Link } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
 import { todayIn, upcomingBirthdays } from "@/lib/age";
 import { birthdayInput } from "@/lib/birthdays";
+import { env } from "@/lib/env";
 import { listPersonCards } from "@/lib/people";
 import { atLeast } from "@/lib/roles";
 import { requireUser } from "@/lib/session";
@@ -62,7 +63,7 @@ export default async function TreePage({ params }: { params: Promise<Params> }) 
     // A calendar app needs the whole address; BETTER_AUTH_URL is the address of the browser
     // (see .env.example). Without it the path alone is still useful behind the same host.
     const calendarUrl = settings
-        ? `${(process.env.BETTER_AUTH_URL ?? "").replace(/\/$/, "")}/api/calendar/${settings.calendarToken}`
+        ? `${(env.BETTER_AUTH_URL ?? "").replace(/\/$/, "")}/api/calendar/${settings.calendarToken}`
         : null;
 
     const today = todayIn();
