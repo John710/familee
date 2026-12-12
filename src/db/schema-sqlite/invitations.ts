@@ -37,6 +37,9 @@ export const invitations = sqliteTable(
         expiresAt: integer("expires_at", { mode: "timestamp" }).notNull(),
         acceptedAt: integer("accepted_at", { mode: "timestamp" }),
         acceptedBy: text("accepted_by").references(() => users.id, { onDelete: "set null" }),
+        /** A pending acceptance's reservation (lib/services/access.ts): set while the invitee's account is being created, cleared when it is consumed or released. */
+        reservationToken: text("reservation_token"),
+        reservedUntil: integer("reserved_until", { mode: "timestamp" }),
         revokedAt: integer("revoked_at", { mode: "timestamp" }),
         createdAt: integer("created_at", { mode: "timestamp" }).notNull().defaultNow(),
     },

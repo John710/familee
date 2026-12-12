@@ -10,6 +10,7 @@
 
 export * from "./_custom";
 export * from "./api-keys";
+export * from "./app-locks";
 export * from "./audit";
 export * from "./auth";
 export * from "./enums";

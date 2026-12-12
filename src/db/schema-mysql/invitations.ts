@@ -41,6 +41,9 @@ export const invitations = mysqlTable(
         acceptedBy: varchar("accepted_by", { length: 191 }).references(() => users.id, {
             onDelete: "set null",
         }),
+        /** A pending acceptance's reservation (lib/services/access.ts): set while the invitee's account is being created, cleared when it is consumed or released. */
+        reservationToken: text("reservation_token"),
+        reservedUntil: datetime("reserved_until", { mode: "date" }),
         revokedAt: datetime("revoked_at", { mode: "date" }),
         createdAt: datetime("created_at", { mode: "date" })
             .notNull()

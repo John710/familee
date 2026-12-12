@@ -35,6 +35,9 @@ export const invitations = familee.table(
         expiresAt: timestamp("expires_at", { withTimezone: true, mode: "date" }).notNull(),
         acceptedAt: timestamp("accepted_at", { withTimezone: true, mode: "date" }),
         acceptedBy: text("accepted_by").references(() => users.id, { onDelete: "set null" }),
+        /** A pending acceptance's reservation (lib/services/access.ts): set while the invitee's account is being created, cleared when it is consumed or released. */
+        reservationToken: text("reservation_token"),
+        reservedUntil: timestamp("reserved_until", { withTimezone: true, mode: "date" }),
         revokedAt: timestamp("revoked_at", { withTimezone: true, mode: "date" }),
         createdAt: timestamp("created_at", { withTimezone: true, mode: "date" })
             .notNull()

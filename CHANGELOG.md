@@ -2,6 +2,15 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- The HomeHub audit fixes, ported: conditional updates on MySQL now report a lost race
+  honestly, unique/FK/check violations are recognized on PostgreSQL, MySQL and SQLite
+  alike, an invitation is reserved before the invitee's account is created (no orphan
+  account when the race is lost), the first administrator is claimed under a database
+  lease, and mutating API calls from browsers are origin-checked (`TRUSTED_ORIGINS`
+  extends the trusted set).
+
 ## [0.10.0] - 2026-12-12
 
 ### Added

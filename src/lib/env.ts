@@ -27,6 +27,8 @@ const envSchema = z.object({
     DATABASE_URL: z.string().default("file:./data/familee.db"),
     BETTER_AUTH_SECRET: z.string().min(1, "BETTER_AUTH_SECRET is not set (see .env.example)"),
     BETTER_AUTH_URL: z.string().url().optional(),
+    /** Additional browser origins allowed to call the mutating API (comma-separated), on top of BETTER_AUTH_URL. */
+    TRUSTED_ORIGINS: z.string().default(""),
     TRUSTED_PROXIES: z.string().default(""),
     /** OIDC sign-in (genericOAuth): the whole trio must be set together, or none. */
     OIDC_ISSUER: z.string().optional(),

@@ -22,6 +22,7 @@ import { genericOAuth, twoFactor, username } from "better-auth/plugins";
 import { count, eq } from "drizzle-orm";
 
 import { db, dialect, dialectSchema, schema } from "@/db";
+import { acquireDbLock } from "@/lib/db-lock";
 import { env, oidcEnabled } from "@/lib/env";
 import { canOidcCreateAccount, oidcDiscoveryUrl, oidcProfileName } from "@/lib/oidc";
 import { storeResetLink } from "@/lib/reset-link-store";
@@ -174,9 +175,33 @@ export const auth = betterAuth({
     databaseHooks: {
         user: {
             create: {
-                before: async (userRecord) => {
-                    const [row] = await db.select({ value: count() }).from(schema.users);
-                    const userCount = row?.value ?? 0;
+                before: async (userRecord, context) => {
+                    const countUsers = async () => {
+                        const [row] = await db.select({ value: count() }).from(schema.users);
+                        return row?.value ?? 0;
+                    };
+                    let userCount = await countUsers();
+                    if (userCount === 0) {
+                        // The first-admin claim is serialized in the database (lib/db-lock.ts,
+                        // the HomeHub pattern): hold the lease from the re-count until the
+                        // after hook releases it, so two racing first sign-ins cannot both
+                        // become administrators.
+                        const release = await acquireDbLock("initial-setup");
+                        userCount = await countUsers();
+                        if (userCount > 0) {
+                            await release();
+                        } else if (context?.context) {
+                            (
+                                context.context as { famileeSetupRelease?: () => Promise<void> }
+                            ).famileeSetupRelease = release;
+                        } else {
+                            await release();
+                            throw APIError.from("FORBIDDEN", {
+                                code: "REGISTRATION_CLOSED",
+                                message: "Setup requires a request context",
+                            });
+                        }
+                    }
                     if (!canOidcCreateAccount(userCount)) {
                         throw APIError.from("FORBIDDEN", {
                             code: "REGISTRATION_CLOSED",
@@ -184,6 +209,15 @@ export const auth = betterAuth({
                         });
                     }
                     return { data: { ...userRecord, role: "admin" as const } };
+                },
+                after: async (_createdUser, context) => {
+                    const ctx = context?.context as
+                        | { famileeSetupRelease?: () => Promise<void> }
+                        | undefined;
+                    if (ctx?.famileeSetupRelease) {
+                        await ctx.famileeSetupRelease();
+                        delete ctx.famileeSetupRelease;
+                    }
                 },
             },
         },

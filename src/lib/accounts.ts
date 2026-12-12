@@ -4,9 +4,9 @@
  * Better Auth supplies the password hasher; Drizzle writes the user and credential rows
  * back to back. The setup predicate (no account yet) is checked immediately before the
  * insert, and the unique e-mail index is the backstop: a race for the same address ends
- * in AccountExistsError either way. (The first-run setup is an owner action taken once;
- * the two-admins-in-one-millisecond window is accepted — every later account needs an
- * invitation or the setup form, both of which re-check.)
+ * in AccountExistsError either way. The check and the insert run under the database lease
+ * (lib/db-lock.ts, the HomeHub pattern), so two first-run setups racing in different
+ * processes still produce exactly one administrator.
  */
 
 import { randomUUID } from "node:crypto";
@@ -16,6 +16,7 @@ import { eq } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { auth } from "@/lib/auth";
 import { isUniqueViolation } from "@/lib/db-errors";
+import { withDbLock } from "@/lib/db-lock";
 
 export class AccountExistsError extends Error {
     constructor() {
@@ -49,35 +50,42 @@ export async function createAccount(input: {
     // Hash before the checks: expensive work must not sit between them and the insert.
     const password = await ctx.password.hash(input.password);
 
-    if (input.setup && (await hasAnyAccount())) throw new SetupClosedError();
+    // The first-run claim is serialized in the database (lib/db-lock.ts): the lease is
+    // held across the re-check and both inserts, so a racing setup in another process
+    // re-reads hasAnyAccount() only after this one has landed.
+    const create = async () => {
+        if (input.setup && (await hasAnyAccount())) throw new SetupClosedError();
 
-    const [existing] = await db
-        .select({ id: schema.users.id })
-        .from(schema.users)
-        .where(eq(schema.users.email, email))
-        .limit(1);
-    if (existing) throw new AccountExistsError();
+        const [existing] = await db
+            .select({ id: schema.users.id })
+            .from(schema.users)
+            .where(eq(schema.users.email, email))
+            .limit(1);
+        if (existing) throw new AccountExistsError();
 
-    const id = randomUUID();
-    try {
-        await db.insert(schema.users).values({
-            id,
-            email,
-            name: input.name.trim(),
-            emailVerified: false,
-            role: input.setup ? "admin" : "viewer",
+        const id = randomUUID();
+        try {
+            await db.insert(schema.users).values({
+                id,
+                email,
+                name: input.name.trim(),
+                emailVerified: false,
+                role: input.setup ? "admin" : "viewer",
+            });
+        } catch (error) {
+            if (isUniqueViolation(error)) throw new AccountExistsError();
+            throw error;
+        }
+
+        await db.insert(schema.accounts).values({
+            id: randomUUID(),
+            userId: id,
+            providerId: "credential",
+            accountId: id,
+            password,
         });
-    } catch (error) {
-        if (isUniqueViolation(error)) throw new AccountExistsError();
-        throw error;
-    }
+        return { id, email };
+    };
 
-    await db.insert(schema.accounts).values({
-        id: randomUUID(),
-        userId: id,
-        providerId: "credential",
-        accountId: id,
-        password,
-    });
-    return { id, email };
+    return input.setup ? withDbLock("initial-setup", create) : create();
 }

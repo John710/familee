@@ -1,27 +1,23 @@
 /**
- * Familee - the errors Postgres reports, told apart by their SQLSTATE
+ * Familee - the constraint violations the drivers report, told apart on every dialect
  *
- * postgres.js raises a constraint violation as a PostgresError carrying the SQLSTATE in `code`.
- * Drizzle wraps what the driver throws in a DrizzleQueryError and keeps the original in `cause`, so
- * the code is looked for along the chain of causes. A unique violation is 23505, a foreign-key
- * violation 23503, a check violation 23514 (the triggers raise the last two for a place inside
- * itself or from another tree); the callers turn them into a message for the person or into a retry,
- * never into an error page. The checks live here so every caller reads the driver the same way.
+ * postgres.js raises a constraint violation as a PostgresError carrying the SQLSTATE in `code`
+ * (23505 unique, 23503 foreign key, 23514 check); MySQL reports `ER_DUP_ENTRY` (errno 1062) and
+ * the foreign-key errnos 1451/1452, SQLite the `SQLITE_CONSTRAINT_*` codes. Drizzle wraps what
+ * the driver throws in a DrizzleQueryError and keeps the original in `cause`, so the code is
+ * looked for along the chain of causes. The callers turn a recognized violation into a message
+ * for the person or into a retry, never into an error page. The checks live here so every
+ * caller reads the driver the same way (the HomeHub pattern in db/helpers.ts).
  */
 
-/** SQLSTATE of a unique-constraint or unique-index violation. */
-const UNIQUE_VIOLATION = "23505";
-/** SQLSTATE of a foreign-key violation. */
-const FOREIGN_KEY_VIOLATION = "23503";
-/** SQLSTATE of a check-constraint violation. */
-const CHECK_VIOLATION = "23514";
-
-/** Whether the error, or something it was caused by, carries this SQLSTATE. */
-function hasCode(error: unknown, code: string): boolean {
+/** Whether the error, or something it was caused by, carries one of the codes/errnos. */
+function hasAny(error: unknown, codes: readonly string[], errnos: readonly number[]): boolean {
     let current: unknown = error;
     // The chain is short; the bound only guards against a cause that points back at itself.
     for (let depth = 0; depth < 5 && typeof current === "object" && current !== null; depth++) {
-        if ((current as { code?: unknown }).code === code) return true;
+        const value = current as { code?: unknown; errno?: unknown };
+        if (typeof value.code === "string" && codes.includes(value.code)) return true;
+        if (typeof value.errno === "number" && errnos.includes(value.errno)) return true;
         current = (current as { cause?: unknown }).cause;
     }
     return false;
@@ -43,19 +39,30 @@ export function errorText(error: unknown): string {
     return parts.join("\n");
 }
 
-/** Whether the error is a unique-constraint violation. */
+/** Whether the error is a unique-constraint violation, on any dialect. */
 export function isUniqueViolation(error: unknown): boolean {
-    return hasCode(error, UNIQUE_VIOLATION);
+    if (
+        hasAny(
+            error,
+            ["23505", "ER_DUP_ENTRY", "SQLITE_CONSTRAINT_UNIQUE", "SQLITE_CONSTRAINT_PRIMARYKEY"],
+            [1062],
+        )
+    ) {
+        return true;
+    }
+    // Last resort for a wrapper that dropped the code: the drivers' own sentences.
+    return /unique constraint failed|duplicate entry/i.test(errorText(error));
 }
 
-/** Whether the error is a foreign-key violation. */
+/** Whether the error is a foreign-key violation, on any dialect (1451/1452 are MySQL's). */
 export function isForeignKeyViolation(error: unknown): boolean {
-    return hasCode(error, FOREIGN_KEY_VIOLATION);
+    return hasAny(error, ["23503", "SQLITE_CONSTRAINT_FOREIGNKEY"], [1451, 1452]);
 }
 
-/** Whether the error is a check-constraint violation. */
+/** Whether the error is a check-constraint violation, on any dialect (3819 is MySQL's). */
 export function isCheckViolation(error: unknown): boolean {
-    return hasCode(error, CHECK_VIOLATION);
+    if (hasAny(error, ["23514", "SQLITE_CONSTRAINT_CHECK"], [3819])) return true;
+    return /check constraint failed|violates check constraint/i.test(errorText(error));
 }
 
 /**
