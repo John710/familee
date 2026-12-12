@@ -49,6 +49,9 @@ export const users = familee.table(
         /** Per-type notification switches as JSON (see lib/notify-types.ts); null = all on. */
         notificationPrefs: text("notification_prefs"),
 
+        /** The one-time "initial-admin" marker: the unique index admits a single first administrator ever (the HomeHub pattern). */
+        bootstrapKey: text("bootstrap_key"),
+
         banned: boolean("banned").notNull().default(false),
         banReason: text("ban_reason"),
         banExpires: timestamp("ban_expires", { withTimezone: true, mode: "date" }),
@@ -63,6 +66,7 @@ export const users = familee.table(
     (t) => [
         unique("users_email_key").on(t.email),
         uniqueIndex("users_username_key").on(t.username),
+        uniqueIndex("users_bootstrap_unique").on(t.bootstrapKey),
         check("users_locale_format", sql`${t.locale} ~ '^[a-z]{2}(-[A-Za-z0-9]{2,8})?$'`),
     ],
 );

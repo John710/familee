@@ -154,6 +154,13 @@ export const auth = betterAuth({
         storeSessionInDatabase: true,
     },
 
+    user: {
+        additionalFields: {
+            /** The one-time first-administrator marker (see users.bootstrap_key); never accepted from clients. */
+            bootstrapKey: { type: "string", required: false, input: false, returned: false },
+        },
+    },
+
     account: {
         accountLinking: {
             enabled: true,
@@ -208,7 +215,13 @@ export const auth = betterAuth({
                             message: "Registration is closed: an invitation is required",
                         });
                     }
-                    return { data: { ...userRecord, role: "admin" as const } };
+                    return {
+                        data: {
+                            ...userRecord,
+                            role: "admin" as const,
+                            bootstrapKey: "initial-admin",
+                        },
+                    };
                 },
                 after: async (_createdUser, context) => {
                     const ctx = context?.context as

@@ -11,6 +11,9 @@ import {
 } from "drizzle-orm";
 import { db, dialect } from "./index";
 
+/** The one suite copy of the uniqueness check (lib/db-errors.ts, re-exported here as in HomeHub's db/helpers.ts). */
+export { isUniqueViolation } from "@/lib/db-errors";
+
 /**
  * Familee — dialect-agnostic write helpers for the sites that used
  * `INSERT/UPDATE ... RETURNING`, which MySQL does not support.

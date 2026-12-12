@@ -39,19 +39,23 @@ export function errorText(error: unknown): string {
     return parts.join("\n");
 }
 
-/** Whether the error is a unique-constraint violation, on any dialect. */
+/**
+ * Whether the error is a unique-constraint violation, on any dialect — the one
+ * suite copy (re-exported from db/helpers.ts as in HomeHub). Only uniqueness
+ * conflicts are recognized, including errors wrapped by Drizzle: PG 23505,
+ * MySQL ER_DUP_ENTRY/1062, SQLite SQLITE_CONSTRAINT_UNIQUE/PRIMARYKEY.
+ */
 export function isUniqueViolation(error: unknown): boolean {
-    if (
-        hasAny(
-            error,
-            ["23505", "ER_DUP_ENTRY", "SQLITE_CONSTRAINT_UNIQUE", "SQLITE_CONSTRAINT_PRIMARYKEY"],
-            [1062],
-        )
-    ) {
-        return true;
-    }
-    // Last resort for a wrapper that dropped the code: the drivers' own sentences.
-    return /unique constraint failed|duplicate entry/i.test(errorText(error));
+    if (!error || typeof error !== "object") return false;
+    const value = error as { code?: string; errno?: number; cause?: unknown };
+    return (
+        value.code === "23505" ||
+        value.code === "ER_DUP_ENTRY" ||
+        value.code === "SQLITE_CONSTRAINT_UNIQUE" ||
+        value.code === "SQLITE_CONSTRAINT_PRIMARYKEY" ||
+        value.errno === 1062 ||
+        (value.cause !== error && isUniqueViolation(value.cause))
+    );
 }
 
 /** Whether the error is a foreign-key violation, on any dialect (1451/1452 are MySQL's). */

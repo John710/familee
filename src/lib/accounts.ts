@@ -71,6 +71,7 @@ export async function createAccount(input: {
                 name: input.name.trim(),
                 emailVerified: false,
                 role: input.setup ? "admin" : "viewer",
+                bootstrapKey: input.setup ? "initial-admin" : null,
             });
         } catch (error) {
             if (isUniqueViolation(error)) throw new AccountExistsError();

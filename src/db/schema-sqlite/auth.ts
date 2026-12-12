@@ -38,6 +38,9 @@ export const users = sqliteTable(
         /** Per-type notification switches as JSON (see lib/notify-types.ts); null = all on. */
         notificationPrefs: text("notification_prefs"),
 
+        /** The one-time "initial-admin" marker: the unique index admits a single first administrator ever (the HomeHub pattern). */
+        bootstrapKey: text("bootstrap_key"),
+
         banned: integer("banned", { mode: "boolean" }).notNull().default(false),
         banReason: text("ban_reason"),
         banExpires: integer("ban_expires", { mode: "timestamp" }),
@@ -48,6 +51,7 @@ export const users = sqliteTable(
     (t) => [
         unique("users_email_key").on(t.email),
         uniqueIndex("users_username_key").on(t.username),
+        uniqueIndex("users_bootstrap_unique").on(t.bootstrapKey),
     ],
 );
 

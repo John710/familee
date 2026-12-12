@@ -10,6 +10,9 @@
   account when the race is lost), the first administrator is claimed under a database
   lease, and mutating API calls from browsers are origin-checked (`TRUSTED_ORIGINS`
   extends the trusted set).
+- The first administrator is also claimed in the database (a unique bootstrap key), the
+  entrypoint forwards shutdown signals to the server, and the compose file enables init
+  with a shutdown grace period, as in HomeHub.
 
 ## [0.10.0] - 2026-12-12
 
