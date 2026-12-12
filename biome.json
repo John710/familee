@@ -16,6 +16,17 @@
             "!**/.dashboard"
         ]
     },
+    "overrides": [
+        {
+            "includes": [
+                "src/lib/rate-limit-store.ts",
+                "tests/rate-limit-store.test.ts",
+                "src/lib/proxy-ip.ts",
+                "tests/proxy-ip.test.ts"
+            ],
+            "formatter": { "indentWidth": 2 }
+        }
+    ],
     "formatter": {
         "enabled": true,
         "indentStyle": "space",

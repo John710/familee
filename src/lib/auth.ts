@@ -25,6 +25,7 @@ import { db, dialect, dialectSchema, schema } from "@/db";
 import { acquireDbLock } from "@/lib/db-lock";
 import { env, oidcEnabled } from "@/lib/env";
 import { canOidcCreateAccount, oidcDiscoveryUrl, oidcProfileName } from "@/lib/oidc";
+import { proxyIpOptions } from "@/lib/proxy-ip";
 import { storeResetLink } from "@/lib/reset-link-store";
 import {
     clearSignInAttempts,
@@ -101,21 +102,14 @@ const oidcPlugin =
           })
         : undefined;
 
-function trustedProxies(): string[] {
-    return (env.TRUSTED_PROXIES ?? "")
-        .split(",")
-        .map((entry) => entry.trim())
-        .filter((entry) => entry !== "");
-}
+const proxyOptions = proxyIpOptions(env.TRUSTED_PROXIES);
 
 export const auth = betterAuth({
     baseURL: env.BETTER_AUTH_URL,
     secret: env.BETTER_AUTH_SECRET,
 
     advanced: {
-        ipAddress: {
-            trustedProxies: trustedProxies(),
-        },
+        ipAddress: proxyOptions,
     },
 
     database: drizzleAdapter(db, {
@@ -247,8 +241,10 @@ export const auth = betterAuth({
         // Without one (the address-and-port mode) every request would share one counter, so the
         // rule is off there; the limit per account above still holds.
         customRules: {
-            "/sign-in/email": trustedProxies().length > 0 ? { window: 60, max: 10 } : false,
-            "/sign-in/username": trustedProxies().length > 0 ? { window: 60, max: 10 } : false,
+            "/sign-in/email":
+                proxyOptions.trustedProxies.length > 0 ? { window: 60, max: 10 } : false,
+            "/sign-in/username":
+                proxyOptions.trustedProxies.length > 0 ? { window: 60, max: 10 } : false,
         },
     },
 

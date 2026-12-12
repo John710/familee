@@ -19,6 +19,8 @@
  * window, not the storage.
  */
 
+import { FixedWindowCounter } from "@/lib/rate-limit-store";
+
 export const SIGN_IN_ATTEMPTS = 10;
 export const SIGN_IN_WINDOW_SECONDS = 15 * 60;
 
@@ -49,7 +51,7 @@ export function signInAttemptsKey(name: string): string {
     return `familee:signin-attempts:${name.trim().toLowerCase()}`;
 }
 
-const attempts = new Map<string, { count: number; expiresAt: number }>();
+const attempts = new FixedWindowCounter();
 
 /**
  * Takes one place in the counter for the window and returns the count it reached. The window
@@ -58,24 +60,12 @@ const attempts = new Map<string, { count: number; expiresAt: number }>();
  * each take their own place — the reservation is atomic for one instance.
  */
 export function reserveSignInAttempt(key: string): number {
-    const now = Date.now();
-    const entry = attempts.get(key);
-    if (!entry || entry.expiresAt <= now) {
-        if (attempts.size > 10000) {
-            for (const [k, v] of attempts) {
-                if (v.expiresAt <= now) attempts.delete(k);
-            }
-        }
-        attempts.set(key, { count: 1, expiresAt: now + SIGN_IN_WINDOW_SECONDS * 1000 });
-        return 1;
-    }
-    entry.count += 1;
-    return entry.count;
+    return attempts.reserve(key, SIGN_IN_WINDOW_SECONDS * 1000);
 }
 
 /** Clears one account's counter (a successful sign-in). */
 export function clearSignInAttempts(key: string): void {
-    attempts.delete(key);
+    attempts.clear(key);
 }
 
 /**

@@ -6,6 +6,8 @@
 
 ### Fixed
 
+- Bound sign-in counter memory without evicting active limits; share the fixed-window counter and proxy-chain policy with the suite. Ignore forwarded client IPs until trusted proxies are explicitly configured.
+
 - The HomeHub audit fixes, ported: conditional updates on MySQL now report a lost race
   honestly, unique/FK/check violations are recognized on PostgreSQL, MySQL and SQLite
   alike, an invitation is reserved before the invitee's account is created (no orphan
