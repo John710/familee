@@ -22,7 +22,10 @@
                 "src/lib/rate-limit-store.ts",
                 "tests/rate-limit-store.test.ts",
                 "src/lib/proxy-ip.ts",
-                "tests/proxy-ip.test.ts"
+                "tests/proxy-ip.test.ts",
+                "src/lib/db-result.ts",
+                "tests/db-result.test.ts",
+                "tests/db-helpers.test.ts"
             ],
             "formatter": { "indentWidth": 2 }
         }

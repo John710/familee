@@ -321,6 +321,8 @@ places, and checking how the tree lays out on a real family.
 
 ## Development conventions
 
+Invitation reservations and acceptance check affected-row counts directly, so changing a claim's own predicate cannot turn success into failure on MySQL. Ordinary row readbacks retain ownership predicates; MySQL readback is not atomic `RETURNING`.
+
 Sign-in counters have a fixed memory bound: saturation rejects new identities without evicting active limits. Forwarded client addresses require explicit `TRUSTED_PROXIES` IPs/CIDRs; empty configuration ignores forwarded IPs. The origin must be reachable only through those proxies, which must overwrite or append the real sender to `X-Forwarded-For`.
 
 The suite uses the same `.gitattributes`: text files use LF on every platform, while binary assets remain byte-for-byte unchanged.

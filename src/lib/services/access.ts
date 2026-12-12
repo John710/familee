@@ -12,10 +12,10 @@ import { randomUUID } from "node:crypto";
 import { and, eq, gt, isNull, lt, or } from "drizzle-orm";
 
 import { db, schema } from "@/db";
-import { updateReturning } from "@/db/helpers";
 import { AccountExistsError, createAccount, hasAnyAccount, SetupClosedError } from "@/lib/accounts";
 import { writeAudit } from "@/lib/audit";
 import { isUniqueViolation } from "@/lib/db-errors";
+import { affectedRows } from "@/lib/db-result";
 import { hashInvitationToken } from "@/lib/invitation-token";
 import { getCurrentUser } from "@/lib/session";
 import { normalizeEmail, validateName, validatePassword } from "@/lib/validation";
@@ -116,25 +116,25 @@ export async function acceptInvitation(input: {
         // (two minutes) if this request dies holding it.
         reservationToken = randomUUID();
         const now = new Date();
-        const reserved = await updateReturning(
-            schema.invitations,
-            schema.invitations.id,
-            invitation.id,
-            {
+        const reserved = await db
+            .update(schema.invitations)
+            .set({
                 reservationToken,
                 reservedUntil: new Date(now.getTime() + 120_000),
-            },
-            and(
-                isNull(schema.invitations.acceptedAt),
-                isNull(schema.invitations.revokedAt),
-                gt(schema.invitations.expiresAt, now),
-                or(
-                    isNull(schema.invitations.reservationToken),
-                    lt(schema.invitations.reservedUntil, now),
+            })
+            .where(
+                and(
+                    eq(schema.invitations.id, invitation.id),
+                    isNull(schema.invitations.acceptedAt),
+                    isNull(schema.invitations.revokedAt),
+                    gt(schema.invitations.expiresAt, now),
+                    or(
+                        isNull(schema.invitations.reservationToken),
+                        lt(schema.invitations.reservedUntil, now),
+                    ),
                 ),
-            ),
-        );
-        if (!reserved) return { ok: false, error: "auth.invitationUsed" };
+            );
+        if (affectedRows(reserved) === 0) return { ok: false, error: "auth.invitationUsed" };
 
         try {
             const user = await createAccount({
@@ -165,32 +165,36 @@ export async function acceptInvitation(input: {
     // it touches the row only while the invitation is still pending (for a new account:
     // only while this request still holds the reservation), so a double click or a race
     // accepts it only once (the membership insert is on-conflict-do-nothing anyway).
-    const claimedRow = await updateReturning(
-        schema.invitations,
-        schema.invitations.id,
-        invitation.id,
-        reservationToken
-            ? {
-                  acceptedAt: new Date(),
-                  acceptedBy: userId,
-                  reservationToken: null,
-                  reservedUntil: null,
-              }
-            : { acceptedAt: new Date(), acceptedBy: userId },
-        reservationToken
-            ? and(
-                  eq(schema.invitations.reservationToken, reservationToken),
-                  isNull(schema.invitations.acceptedAt),
-                  isNull(schema.invitations.revokedAt),
-                  gt(schema.invitations.expiresAt, new Date()),
-              )
-            : and(
-                  isNull(schema.invitations.acceptedAt),
-                  isNull(schema.invitations.revokedAt),
-                  gt(schema.invitations.expiresAt, new Date()),
-              ),
-    );
-    const claimed = claimedRow !== undefined;
+    const claimResult = await db
+        .update(schema.invitations)
+        .set(
+            reservationToken
+                ? {
+                      acceptedAt: new Date(),
+                      acceptedBy: userId,
+                      reservationToken: null,
+                      reservedUntil: null,
+                  }
+                : { acceptedAt: new Date(), acceptedBy: userId },
+        )
+        .where(
+            and(
+                eq(schema.invitations.id, invitation.id),
+                reservationToken
+                    ? and(
+                          eq(schema.invitations.reservationToken, reservationToken),
+                          isNull(schema.invitations.acceptedAt),
+                          isNull(schema.invitations.revokedAt),
+                          gt(schema.invitations.expiresAt, new Date()),
+                      )
+                    : and(
+                          isNull(schema.invitations.acceptedAt),
+                          isNull(schema.invitations.revokedAt),
+                          gt(schema.invitations.expiresAt, new Date()),
+                      ),
+            ),
+        );
+    const claimed = affectedRows(claimResult) > 0;
 
     if (claimed) {
         try {
