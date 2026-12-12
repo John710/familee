@@ -318,3 +318,7 @@ for a load balancer that must not pay for a query on every request.
 
 The main items still open are: checking the newest features in a browser, citations for families and
 places, and checking how the tree lays out on a real family.
+
+## Development conventions
+
+The suite uses the same `.gitattributes`: text files use LF on every platform, while binary assets remain byte-for-byte unchanged.
