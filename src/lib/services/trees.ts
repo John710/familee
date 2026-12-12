@@ -11,9 +11,10 @@ import { randomUUID } from "node:crypto";
 import { and, eq, gt, isNull } from "drizzle-orm";
 
 import { db, schema } from "@/db";
-import { insertReturning, updateReturning } from "@/db/helpers";
+import { insertReturning } from "@/db/helpers";
 import { writeAudit } from "@/lib/audit";
 import { isUniqueViolation } from "@/lib/db-errors";
+import { affectedRows } from "@/lib/db-result";
 import { env } from "@/lib/env";
 import { createInvitationToken, INVITATION_DAYS } from "@/lib/invitation-token";
 import { atLeast, INVITABLE_ROLES, type InvitableRole } from "@/lib/roles";
@@ -199,26 +200,26 @@ export async function revokeInvitation(input: {
         return { ok: false, error: "auth.noPermission" };
     }
 
-    const revoked = await updateReturning(
-        schema.invitations,
-        schema.invitations.id,
-        input.invitationId,
-        { revokedAt: new Date() },
-        and(
-            eq(schema.invitations.treeId, access.treeId),
-            isNull(schema.invitations.acceptedAt),
-            isNull(schema.invitations.revokedAt),
-        ),
-    );
+    const revoked = await db
+        .update(schema.invitations)
+        .set({ revokedAt: new Date() })
+        .where(
+            and(
+                eq(schema.invitations.id, input.invitationId),
+                eq(schema.invitations.treeId, access.treeId),
+                isNull(schema.invitations.acceptedAt),
+                isNull(schema.invitations.revokedAt),
+            ),
+        );
 
-    if (!revoked) return { ok: false, error: "members.invitationNotFound" };
+    if (affectedRows(revoked) === 0) return { ok: false, error: "members.invitationNotFound" };
 
     await writeAudit({
         treeId: access.treeId,
         userId: user.id,
         action: "delete",
         entityType: "invitation",
-        entityId: revoked.id,
+        entityId: input.invitationId,
     });
 
     return { ok: true };

@@ -15,10 +15,17 @@ sqlite.exec(`
     token_hash TEXT, expires_at TEXT, accepted_at TEXT, accepted_by TEXT, revoked_at TEXT,
     reservation_token TEXT, reserved_until TEXT);
   CREATE TABLE tree_members (tree_id TEXT, user_id TEXT, role TEXT, PRIMARY KEY(tree_id,user_id));
+  CREATE TABLE persons (id TEXT PRIMARY KEY, tree_id TEXT, deleted_at TEXT, deleted_by TEXT);
   INSERT INTO trees VALUES ('tree', 'family');
 `);
 const text = (name: string) => varchar(name, { length: 191 });
 const schema = {
+    persons: mysqlTable("persons", {
+        id: text("id"),
+        treeId: text("tree_id"),
+        deletedAt: datetime("deleted_at", { mode: "date" }),
+        deletedBy: text("deleted_by"),
+    }),
     trees: mysqlTable("trees", { id: text("id"), slug: text("slug") }),
     users: mysqlTable("users", { id: text("id"), email: text("email") }),
     invitations: mysqlTable("invitations", {
@@ -71,6 +78,8 @@ const stubs: Record<string, string> = {
     "@/lib/accounts": `${entry} export const createAccount = state.createAccount; export const hasAnyAccount = async () => true; export class AccountExistsError extends Error {} export class SetupClosedError extends Error {}`,
     "@/lib/session": `${entry} export const getCurrentUser = state.getCurrentUser;`,
     "@/lib/audit": "export const writeAudit = async () => {};",
+    "@/lib/tree-access":
+        'export const getTreeAccess = async slug => ({treeId: slug === "family" ? "tree" : "other-tree", role: "owner"});',
 };
 const hook = registerHooks({
     resolve(specifier, context, next) {
@@ -115,6 +124,38 @@ function row(code: string) {
     >;
 }
 describe("invitation state transitions on MySQL", () => {
+    it("revokes a pending invitation exactly once and keeps its tree boundary", async () => {
+        const { revokeInvitation } = await import("@/lib/services/trees");
+        invite("revoke");
+        current = { id: "owner", email: "owner@example.org" };
+        try {
+            assert.deepEqual(await revokeInvitation({ slug: "other", invitationId: "revoke" }), {
+                ok: false,
+                error: "members.invitationNotFound",
+            });
+            assert.equal(row("revoke").revoked_at, null);
+            assert.deepEqual(await revokeInvitation({ slug: "family", invitationId: "revoke" }), {
+                ok: true,
+            });
+            assert.ok(row("revoke").revoked_at);
+            assert.deepEqual(await revokeInvitation({ slug: "family", invitationId: "revoke" }), {
+                ok: false,
+                error: "members.invitationNotFound",
+            });
+        } finally {
+            current = null;
+        }
+    });
+    it("trashes and restores a person with correct changed-predicate results and tree ownership", async () => {
+        const { trashPersonData, restorePersonData } = await import("@/lib/deletion");
+        sqlite.prepare("INSERT INTO persons (id,tree_id) VALUES ('person','tree')").run();
+        assert.equal(await trashPersonData("other-tree", "person", "owner"), false);
+        assert.equal(await trashPersonData("tree", "person", "owner"), true);
+        assert.equal(await trashPersonData("tree", "person", "owner"), false);
+        assert.equal(await restorePersonData("other-tree", "person"), false);
+        assert.equal(await restorePersonData("tree", "person"), true);
+        assert.equal(await restorePersonData("tree", "person"), false);
+    });
     it("creates the account and membership when reservation changes its own predicate", async () => {
         assert.deepEqual(await accept(invite("success")), {
             ok: true,

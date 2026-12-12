@@ -16,7 +16,7 @@
 import { and, desc, eq, inArray, isNotNull, isNull, or } from "drizzle-orm";
 
 import { db, schema } from "@/db";
-import { updateReturning } from "@/db/helpers";
+import { affectedRows } from "@/lib/db-result";
 
 export type TrashedPerson = {
     personId: string;
@@ -59,28 +59,34 @@ export async function trashPersonData(
     personId: string,
     userId: string | null,
 ): Promise<boolean> {
-    const updated = await updateReturning(
-        schema.persons,
-        schema.persons.id,
-        personId,
-        { deletedAt: new Date(), deletedBy: userId },
-        and(eq(schema.persons.treeId, treeId), isNull(schema.persons.deletedAt)),
-    );
+    const updated = await db
+        .update(schema.persons)
+        .set({ deletedAt: new Date(), deletedBy: userId })
+        .where(
+            and(
+                eq(schema.persons.id, personId),
+                eq(schema.persons.treeId, treeId),
+                isNull(schema.persons.deletedAt),
+            ),
+        );
 
-    return updated !== undefined;
+    return affectedRows(updated) > 0;
 }
 
 /** Takes a person out of the trash. Returns false when there was no such person in it. */
 export async function restorePersonData(treeId: string, personId: string): Promise<boolean> {
-    const updated = await updateReturning(
-        schema.persons,
-        schema.persons.id,
-        personId,
-        { deletedAt: null, deletedBy: null },
-        and(eq(schema.persons.treeId, treeId), isNotNull(schema.persons.deletedAt)),
-    );
+    const updated = await db
+        .update(schema.persons)
+        .set({ deletedAt: null, deletedBy: null })
+        .where(
+            and(
+                eq(schema.persons.id, personId),
+                eq(schema.persons.treeId, treeId),
+                isNotNull(schema.persons.deletedAt),
+            ),
+        );
 
-    return updated !== undefined;
+    return affectedRows(updated) > 0;
 }
 
 /**
