@@ -19,9 +19,13 @@ test("a version is read with the v and without it", () => {
     assert.deepEqual(parseVersion("1"), [1]);
 });
 
+test("a prerelease suffix reads past to the release numbers", () => {
+    assert.deepEqual(parseVersion("0.10.0-beta.3"), [0, 10, 0]);
+    assert.deepEqual(parseVersion("v0.6.0-rc.1"), [0, 6, 0]);
+});
+
 test("a tag that is not a plain version reads as nothing", () => {
     assert.equal(parseVersion("nightly"), null);
-    assert.equal(parseVersion("0.6.0-rc.1"), null);
     assert.equal(parseVersion("v"), null);
     assert.equal(parseVersion("0..1"), null);
     assert.equal(parseVersion("1.2.x"), null);
@@ -42,8 +46,10 @@ test("the later version wins, part by part", () => {
     assert.equal(compareVersions("0.6", "0.6.0"), 0);
     assert.equal(compareVersions("0.6.1", "0.6"), 1);
     assert.equal(compareVersions("0.6", "0.5.9"), 1);
+    /** A beta of the same numbers is neither newer nor older than its release. */
+    assert.equal(compareVersions("0.10.0-beta.3", "0.10.0"), 0);
+    assert.equal(compareVersions("0.10.0-beta.3", "0.9.0"), 1);
     /** No order to give. */
-    assert.equal(compareVersions("0.6.0-rc.1", "0.5.1"), null);
     assert.equal(compareVersions("0.6.0", "nightly"), null);
 });
 

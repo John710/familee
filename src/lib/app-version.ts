@@ -22,16 +22,19 @@ export const ISSUES_URL = `${REPOSITORY_URL}/issues`;
 export const LATEST_RELEASE_URL = `${REPOSITORY_URL}/releases/latest`;
 
 /**
- * The numbers of a version: "0.5.1" and "v0.5.1" both read as [0, 5, 1]. A tag that is not a plain
- * version - "nightly", "0.6.0-rc.1" - is null, and the caller decides what that means.
+ * The numbers of a version: "0.5.1" and "v0.5.1" both read as [0, 5, 1]. A prerelease suffix is
+ * read past ("0.10.0-beta.3" compares as 0.10.0): a beta build must not look older than the
+ * release it is heading to, and the final release of the same numbers is not news to it. A tag
+ * that is not a plain version - "nightly" - is null, and the caller decides what that means.
  */
 export function parseVersion(text: string | null | undefined): number[] | null {
     if (typeof text !== "string") return null;
 
     const tag = text.trim().replace(/^v/i, "");
-    if (!/^\d+(\.\d+)*$/.test(tag)) return null;
+    const core = tag.split("-")[0] ?? "";
+    if (!/^\d+(\.\d+)*$/.test(core)) return null;
 
-    return tag.split(".").map(Number);
+    return core.split(".").map(Number);
 }
 
 /**

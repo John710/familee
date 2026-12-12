@@ -58,6 +58,12 @@ ENV BETTER_AUTH_SECRET=build-time-placeholder-not-used-at-runtime
 ENV BETTER_AUTH_URL=https://build.invalid
 ENV NODE_ENV=production
 
+# The version this build carries into the footer: CI passes the git tag number
+# (with any beta suffix) so a beta image does not pretend to be the release.
+# Empty outside CI: next.config.ts falls back to package.json.
+ARG FAMILEE_VERSION=
+ENV FAMILEE_VERSION=$FAMILEE_VERSION
+
 RUN npm run build
 
 # ─── Final image ────────────────────────────────────────────────────

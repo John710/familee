@@ -13,9 +13,12 @@ import createNextIntlPlugin from "next-intl/plugin";
 const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
 
 /**
- * The version of package.json, read here, at build time. The application shows it in the footer and
+ * The version of this build, read here, at build time. The application shows it in the footer and
  * compares it with the newest release on GitHub, and the Docker image carries the same number in its
  * tag - so it must come from the file, not from an environment variable that a deploy could forget.
+ * The one exception is the Docker build argument FAMILEE_VERSION, which CI sets from the git tag:
+ * a beta image then carries its full tag number ("0.10.0-beta.3") into the footer instead of the
+ * plain release it is heading to.
  */
 function versionFromPackage(): string {
     const manifest = JSON.parse(readFileSync(path.join(process.cwd(), "package.json"), "utf8")) as {
@@ -63,7 +66,7 @@ const nextConfig = {
      */
     env: {
         FAMILEE_LOCALES: JSON.stringify(languagesFromMessages()),
-        FAMILEE_VERSION: versionFromPackage(),
+        FAMILEE_VERSION: process.env.FAMILEE_VERSION || versionFromPackage(),
     },
 
     /** There is no need to advertise the Next.js version in the headers. */
