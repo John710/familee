@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Align the suite text/binary Git attributes so Windows checkouts keep LF without changing binary assets.
+
 ### Fixed
 
 - The HomeHub audit fixes, ported: conditional updates on MySQL now report a lost race
