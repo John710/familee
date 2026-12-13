@@ -339,3 +339,15 @@ The same write-count checks cover invitation revocation and moving a person to o
 Sign-in counters have a fixed memory bound: saturation rejects new identities without evicting active limits. Forwarded client addresses require explicit `TRUSTED_PROXIES` IPs/CIDRs; empty configuration ignores forwarded IPs. The origin must be reachable only through those proxies, which must overwrite or append the real sender to `X-Forwarded-For`.
 
 The suite uses the same `.gitattributes`: text files use LF on every platform, while binary assets remain byte-for-byte unchanged.
+
+### Database contract checks
+
+Database leases, write orchestration, bounded state keys and SQL error classification use the same suite core, with adapters preserving each application's schema, IDs and timestamp encoding. SQLite contracts run in `npm test`. Optional real PostgreSQL/MySQL checks run with an explicit disposable `TEST_DB_URL` whose database name starts with `suite_db_core_`:
+
+```sh
+node --import ./tests/loader.mjs scripts/test-db-core.mjs
+# After applying the application's migrations to a separate disposable fixture:
+TEST_APP=APP node --import ./tests/loader.mjs scripts/test-db-adapter.mjs
+```
+
+Set `TEST_APP` to the project name (`homehub`, `familee` or `finapp`); Familee's PostgreSQL contract also sets `TEST_PG_DRIVER=postgres-js`. The core fixture refuses a nonempty database. Never use a production database. MySQL readback preserves the complete ownership condition and is not atomic SQL RETURNING; state claims use affected-row checks instead.

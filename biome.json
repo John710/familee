@@ -41,7 +41,16 @@
                 "tests/env-contract-vectors.mjs",
                 "src/lib/invite-lease.ts",
                 "tests/invite-lease.test.ts",
-                "tests/invite-pause.mjs"
+                "tests/invite-pause.mjs",
+                "src/lib/db-lease.ts",
+                "src/lib/db-write.ts",
+                "src/lib/sql-errors.ts",
+                "src/lib/state-key.ts",
+                "tests/db-core.test.ts",
+                "tests/db-core-contract.mjs",
+                "scripts/test-db-core.mjs",
+                "scripts/test-db-adapter.mjs",
+                "tests/invite-driver-contract.mjs"
             ],
             "formatter": {
                 "indentWidth": 2
