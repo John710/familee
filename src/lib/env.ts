@@ -18,6 +18,12 @@
  */
 
 import { z } from "zod";
+import {
+    oidcConfigured,
+    optionalHttpUrl,
+    optionalTrimmed,
+    parsePositiveInteger,
+} from "./env-parsers.mjs";
 
 const envSchema = z.object({
     /**
@@ -26,26 +32,32 @@ const envSchema = z.object({
      */
     DATABASE_URL: z.string().default("file:./data/familee.db"),
     BETTER_AUTH_SECRET: z.string().min(1, "BETTER_AUTH_SECRET is not set (see .env.example)"),
-    BETTER_AUTH_URL: z.string().url().optional(),
+    BETTER_AUTH_URL: z
+        .string()
+        .optional()
+        .transform((value) => optionalHttpUrl(value, "BETTER_AUTH_URL")),
     /** Additional browser origins allowed to call the mutating API (comma-separated), on top of BETTER_AUTH_URL. */
     TRUSTED_ORIGINS: z.string().default(""),
     TRUSTED_PROXIES: z.string().default(""),
     /** OIDC sign-in (genericOAuth): the whole trio must be set together, or none. */
-    OIDC_ISSUER: z.string().optional(),
-    OIDC_CLIENT_ID: z.string().optional(),
-    OIDC_CLIENT_SECRET: z.string().optional(),
-    OIDC_PROVIDER_NAME: z.string().optional(),
+    OIDC_ISSUER: z
+        .string()
+        .optional()
+        .transform((value) => optionalHttpUrl(value, "OIDC_ISSUER")),
+    OIDC_CLIENT_ID: z.string().optional().transform(optionalTrimmed),
+    OIDC_CLIENT_SECRET: z.string().optional().transform(optionalTrimmed),
+    OIDC_PROVIDER_NAME: z.string().optional().transform(optionalTrimmed),
     APP_TIME_ZONE: z.string().optional(),
     TZ: z.string().optional(),
     DATABASE_POOL_MAX: z
         .string()
         .optional()
-        .transform((value) => Number(value) || 10),
+        .transform((value) => parsePositiveInteger(value, 10, "DATABASE_POOL_MAX")),
     MEDIA_ROOT: z.string().default("/data/media"),
     MEDIA_MAX_UPLOAD_MB: z
         .string()
         .optional()
-        .transform((value) => Number(value) || 25),
+        .transform((value) => parsePositiveInteger(value, 25, "MEDIA_MAX_UPLOAD_MB")),
     MAP_TILE_URL: z.string().optional(),
     MAP_ATTRIBUTION: z.string().optional(),
     FAMILEE_HOST: z.string().optional(),
@@ -66,20 +78,11 @@ if (!parsed.success) {
 export const env = parsed.data;
 
 /** OIDC is on only when the whole trio is set; a partial set is a misconfiguration. */
-const oidcSetCount = [env.OIDC_ISSUER, env.OIDC_CLIENT_ID, env.OIDC_CLIENT_SECRET].filter(
-    (value) => value !== undefined && value !== "",
-).length;
-if (oidcSetCount !== 0 && oidcSetCount !== 3) {
-    throw new Error(
-        "[env] OIDC_ISSUER, OIDC_CLIENT_ID and OIDC_CLIENT_SECRET must be set together (or none)",
-    );
-}
-
 /** Whether the identity provider sign-in is configured. */
-export const oidcEnabled = oidcSetCount === 3;
+export const oidcEnabled = oidcConfigured(env);
 
 /** The provider name shown on the OIDC button. */
-export const oidcProviderName = env.OIDC_PROVIDER_NAME || "OIDC";
+export const oidcProviderName = env.OIDC_PROVIDER_NAME ?? "OIDC";
 
 // Live reads, WITHOUT the startup freeze above: mediaRoot() and uploadLimit() are called per
 // request and their tests set these variables between calls, so a frozen startup value would
@@ -91,6 +94,6 @@ Object.defineProperties(env, {
     },
     MEDIA_MAX_UPLOAD_MB: {
         enumerable: true,
-        get: () => Number(process.env.MEDIA_MAX_UPLOAD_MB) || 25,
+        get: () => parsePositiveInteger(process.env.MEDIA_MAX_UPLOAD_MB, 25, "MEDIA_MAX_UPLOAD_MB"),
     },
 });

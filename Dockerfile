@@ -101,6 +101,7 @@ COPY --from=builder --chown=node:node /app/db/migrations-mysql ./db/migrations-m
 COPY --from=builder --chown=node:node /app/db/migrate.mjs ./db/migrate.mjs
 COPY --from=builder --chown=node:node /app/db/seed.sql ./db/seed.sql
 COPY --from=builder --chown=node:node /app/scripts/entrypoint.mjs ./scripts/entrypoint.mjs
+COPY --from=builder --chown=node:node /app/src/lib/env-parsers.mjs ./src/lib/env-parsers.mjs
 
 USER node
 EXPOSE 3000

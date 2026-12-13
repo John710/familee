@@ -23,7 +23,7 @@ test("the limit comes from MEDIA_MAX_UPLOAD_MB, and has a default", () => {
         assert.deepEqual(uploadLimit(), { limitMb: 5, maxBytes: 5 * MB });
 
         process.env.MEDIA_MAX_UPLOAD_MB = "not a number";
-        assert.deepEqual(uploadLimit(), { limitMb: 25, maxBytes: 25 * MB });
+        assert.throws(() => uploadLimit(), /MEDIA_MAX_UPLOAD_MB must be an integer/);
     } finally {
         if (previous === undefined) delete process.env.MEDIA_MAX_UPLOAD_MB;
         else process.env.MEDIA_MAX_UPLOAD_MB = previous;

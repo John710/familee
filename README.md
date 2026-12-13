@@ -325,6 +325,8 @@ Dropdowns inherit their overlay keyboard scope: Escape closes an open menu befor
 
 Modal dialogs, tooltips, dropdown keyboard handling and confirmation queues use the same suite core. Dialogs keep focus and page scroll locked across nested windows; confirmations are answered in order and pending requests resolve as cancelled on teardown.
 
+Environment numbers are whole decimal integers: blank values use their documented defaults, and invalid, zero, negative or out-of-range values are refused without logging them. The container validates and normalizes its internal `PORT` (1–65535) before generating secrets, migrating or starting the server. Optional OIDC settings are trimmed; issuer/client ID/client secret must be supplied together, with an HTTP(S) issuer. Signing and encryption secret bytes are not normalized. Web responses use the shared nosniff/frame/referrer/permissions baseline; domain CSP and route exceptions remain explicit.
+
 Invitation reservations and acceptance check affected-row counts directly, so changing a claim's own predicate cannot turn success into failure on MySQL. Ordinary row readbacks retain ownership predicates; MySQL readback is not atomic `RETURNING`.
 
 The same write-count checks cover invitation revocation and moving a person to or from the trash, retaining the tree boundary and distinguishing repeated requests.
