@@ -7,18 +7,19 @@
  * from the route handlers POST /api/setup and POST /api/invite/[token].
  */
 
-import { randomUUID } from "node:crypto";
-
-import { and, eq, gt, isNull, lt, or } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 
 import { db, schema } from "@/db";
 import { AccountExistsError, createAccount, hasAnyAccount, SetupClosedError } from "@/lib/accounts";
 import { writeAudit } from "@/lib/audit";
 import { isUniqueViolation } from "@/lib/db-errors";
-import { affectedRows } from "@/lib/db-result";
 import { hashInvitationToken } from "@/lib/invitation-token";
+import type { InviteCreation } from "@/lib/invite-lease";
+import { invitationCreationGuard, invitationLease } from "@/lib/invite-store";
 import { getCurrentUser } from "@/lib/session";
 import { normalizeEmail, validateName, validatePassword } from "@/lib/validation";
+
+class InvitationLeaseLostError extends Error {}
 
 export type AccessResult =
     | { ok: true; email: string; slug?: string }
@@ -85,131 +86,65 @@ export async function acceptInvitation(input: {
     }
 
     let userId: string;
-    /** Set while a new account is being created for this invitation (see below). */
-    let reservationToken: string | null = null;
     const current = await getCurrentUser();
-
     if (current) {
-        if (current.email !== invitation.email) {
+        if (current.email !== invitation.email)
             return { ok: false, error: "auth.invitationEmailMismatch" };
+        // Existing users also reserve: they cannot steal an active creation lease.
+        const claim = await invitationLease.reserve(invitation.id);
+        if (!claim) return { ok: false, error: "auth.invitationUsed" };
+        if (!(await invitationLease.commit(claim, current.id))) {
+            await invitationLease.release(claim);
+            return { ok: false, error: "auth.invitationUsed" };
         }
         userId = current.id;
     } else {
-        // Nobody is signed in: the invitee needs a new account, or has one already.
         const [existing] = await db
             .select({ id: schema.users.id })
             .from(schema.users)
             .where(eq(schema.users.email, invitation.email))
             .limit(1);
         if (existing) return { ok: false, error: "auth.accountExists" };
-
         const name = validateName(input.name ?? "");
         if (!name) return { ok: false, error: "validation.required" };
-
         const passwordError = validatePassword(input.password ?? "");
         if (passwordError !== null) return { ok: false, error: passwordError };
-
-        // Reserve the invitation BEFORE creating the account (the HomeHub pattern): the
-        // conditional update holds the row for this acceptance only, so the loser of a
-        // double accept sees invitationUsed here and never reaches account creation —
-        // no orphan account without a membership. The reservation expires on its own
-        // (two minutes) if this request dies holding it.
-        reservationToken = randomUUID();
-        const now = new Date();
-        const reserved = await db
-            .update(schema.invitations)
-            .set({
-                reservationToken,
-                reservedUntil: new Date(now.getTime() + 120_000),
-            })
-            .where(
-                and(
-                    eq(schema.invitations.id, invitation.id),
-                    isNull(schema.invitations.acceptedAt),
-                    isNull(schema.invitations.revokedAt),
-                    gt(schema.invitations.expiresAt, now),
-                    or(
-                        isNull(schema.invitations.reservationToken),
-                        lt(schema.invitations.reservedUntil, now),
-                    ),
-                ),
-            );
-        if (affectedRows(reserved) === 0) return { ok: false, error: "auth.invitationUsed" };
-
+        const claim = await invitationLease.reserve(invitation.id);
+        if (!claim) return { ok: false, error: "auth.invitationUsed" };
+        const state: InviteCreation<string, string> = { claim, identity: invitation.email };
         try {
             const user = await createAccount({
                 email: invitation.email,
                 name,
                 password: input.password ?? "",
+                beforeCredentials: async (created) => {
+                    if (!(await invitationCreationGuard.fence(state, created.id))) {
+                        throw new InvitationLeaseLostError();
+                    }
+                },
             });
             userId = user.id;
+            if (!(await invitationCreationGuard.settle(state)))
+                return { ok: false, error: "auth.invitationUsed" };
         } catch (error) {
-            // Creation failed: hand the invitation back so the person can retry.
-            await db
-                .update(schema.invitations)
-                .set({ reservationToken: null, reservedUntil: null })
-                .where(
-                    and(
-                        eq(schema.invitations.id, invitation.id),
-                        eq(schema.invitations.reservationToken, reservationToken),
-                    ),
-                );
-            if (error instanceof AccountExistsError) {
+            await invitationCreationGuard.settle(state);
+            if (error instanceof InvitationLeaseLostError)
+                return { ok: false, error: "auth.invitationUsed" };
+            if (error instanceof AccountExistsError)
                 return { ok: false, error: "auth.accountExists" };
-            }
             throw error;
         }
     }
-
-    // Claim the invitation, then add the membership. The conditional update is the claim:
-    // it touches the row only while the invitation is still pending (for a new account:
-    // only while this request still holds the reservation), so a double click or a race
-    // accepts it only once (the membership insert is on-conflict-do-nothing anyway).
-    const claimResult = await db
-        .update(schema.invitations)
-        .set(
-            reservationToken
-                ? {
-                      acceptedAt: new Date(),
-                      acceptedBy: userId,
-                      reservationToken: null,
-                      reservedUntil: null,
-                  }
-                : { acceptedAt: new Date(), acceptedBy: userId },
-        )
-        .where(
-            and(
-                eq(schema.invitations.id, invitation.id),
-                reservationToken
-                    ? and(
-                          eq(schema.invitations.reservationToken, reservationToken),
-                          isNull(schema.invitations.acceptedAt),
-                          isNull(schema.invitations.revokedAt),
-                          gt(schema.invitations.expiresAt, new Date()),
-                      )
-                    : and(
-                          isNull(schema.invitations.acceptedAt),
-                          isNull(schema.invitations.revokedAt),
-                          gt(schema.invitations.expiresAt, new Date()),
-                      ),
-            ),
-        );
-    const claimed = affectedRows(claimResult) > 0;
-
-    if (claimed) {
-        try {
-            await db.insert(schema.treeMembers).values({
-                treeId: invitation.treeId,
-                userId,
-                role: invitation.role,
-            });
-        } catch (error) {
-            // Already a member (the claim above is the real guard; this is the backstop).
-            if (!isUniqueViolation(error)) throw error;
-        }
+    try {
+        await db.insert(schema.treeMembers).values({
+            treeId: invitation.treeId,
+            userId,
+            role: invitation.role,
+        });
+    } catch (error) {
+        // Already a member (the claim above is the real guard; this is the backstop).
+        if (!isUniqueViolation(error)) throw error;
     }
-
-    if (!claimed) return { ok: false, error: "auth.invitationUsed" };
 
     await writeAudit({
         treeId: invitation.treeId,

@@ -12,6 +12,8 @@
 
 ### Fixed
 
+- Use the suite invitation lease state machine for new and existing members. Fence new account creation before credentials, safely undo failed credential creation, and reject stale reservations without deleting existing members or referenced data.
+
 - Invitation revocation and person trash/restore use conditional write counts instead of re-reading predicates changed by the operation; tree ownership and repeated-request checks remain enforced on MySQL.
 
 - Invitation reservation and acceptance check actual write counts instead of re-reading the changed claim predicate on MySQL. Conditional helpers preserve ownership filters and report zero-row updates/deletions honestly; regression coverage includes real invitation-service failures, retries and competing consumers through MySQL SQL/result shapes.

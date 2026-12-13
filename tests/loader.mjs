@@ -19,9 +19,17 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
 registerHooks({
     resolve(specifier, context, nextResolve) {
-        if (!specifier.startsWith("@/")) return nextResolve(specifier, context);
-
-        const base = path.join(root, "src", specifier.slice(2));
+        let base;
+        if (specifier.startsWith("@/")) {
+            base = path.join(root, "src", specifier.slice(2));
+        } else if (
+            specifier.startsWith(".") &&
+            context.parentURL?.startsWith(pathToFileURL(root).href)
+        ) {
+            base = fileURLToPath(new URL(specifier, context.parentURL));
+        } else {
+            return nextResolve(specifier, context);
+        }
         for (const candidate of [base, `${base}.ts`, `${base}.tsx`, path.join(base, "index.ts")]) {
             try {
                 if (statSync(candidate).isFile()) {

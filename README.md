@@ -156,6 +156,11 @@ Public sign-up is closed. The first person opens `<BETTER_AUTH_URL>/setup` once 
 administrator account. After that the page does not exist any more. Everyone else gets an invitation
 link from an owner or an administrator of a tree. The link works for 7 days and only once.
 
+Invitation acceptance uses the suite's shared 120-second lease. Failed user or credential creation can be retried;
+stale requests cannot keep a second new account. Cleanup touches only this request's fresh,
+unreferenced account, never an existing signed-in member. Once a credential exists, the
+invitation remains consumed even if a later operation fails.
+
 Roles are given per tree: owner, administrator, co-author and viewer. An invitation can give any role
 except owner. Owners and administrators change roles and remove members on the members page. An
 administrator cannot change another administrator or the owner, and nobody can change their own

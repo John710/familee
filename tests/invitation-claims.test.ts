@@ -11,6 +11,8 @@ const sqlite = new Database(":memory:");
 sqlite.exec(`
   CREATE TABLE trees (id TEXT PRIMARY KEY, slug TEXT);
   CREATE TABLE users (id TEXT PRIMARY KEY, email TEXT UNIQUE);
+  CREATE TABLE accounts (id TEXT PRIMARY KEY, user_id TEXT);
+  CREATE TABLE sessions (id TEXT PRIMARY KEY, user_id TEXT);
   CREATE TABLE invitations (id TEXT PRIMARY KEY, tree_id TEXT, email TEXT, role TEXT,
     token_hash TEXT, expires_at TEXT, accepted_at TEXT, accepted_by TEXT, revoked_at TEXT,
     reservation_token TEXT, reserved_until TEXT);
@@ -28,6 +30,8 @@ const schema = {
     }),
     trees: mysqlTable("trees", { id: text("id"), slug: text("slug") }),
     users: mysqlTable("users", { id: text("id"), email: text("email") }),
+    accounts: mysqlTable("accounts", { id: text("id"), userId: text("user_id") }),
+    sessions: mysqlTable("sessions", { id: text("id"), userId: text("user_id") }),
     invitations: mysqlTable("invitations", {
         id: text("id"),
         treeId: text("tree_id"),
@@ -59,11 +63,16 @@ let current: { id: string; email: string } | null = null;
 const state = {
     db,
     schema,
-    async createAccount(input: { email: string }) {
+    async createAccount(input: {
+        email: string;
+        beforeCredentials?: (user: { id: string; email: string }) => Promise<void>;
+    }) {
         creations++;
         if (failCreation) throw new Error("fixture creation failed");
         const id = randomUUID();
         sqlite.prepare("INSERT INTO users VALUES (?, ?)").run(id, input.email);
+        await input.beforeCredentials?.({ id, email: input.email });
+        sqlite.prepare("INSERT INTO accounts VALUES (?, ?)").run(randomUUID(), id);
         return { id, email: input.email };
     },
     async getCurrentUser() {

@@ -17,6 +17,7 @@ import { db, schema } from "@/db";
 import { auth } from "@/lib/auth";
 import { isUniqueViolation } from "@/lib/db-errors";
 import { withDbLock } from "@/lib/db-lock";
+import { discardNewAccount } from "@/lib/invite-store";
 
 export class AccountExistsError extends Error {
     constructor() {
@@ -44,6 +45,7 @@ export async function createAccount(input: {
     name: string;
     password: string;
     setup?: boolean;
+    beforeCredentials?: (user: { id: string; email: string }) => Promise<void>;
 }): Promise<{ id: string; email: string }> {
     const ctx = await auth.$context;
     const email = input.email.trim().toLowerCase();
@@ -78,13 +80,21 @@ export async function createAccount(input: {
             throw error;
         }
 
-        await db.insert(schema.accounts).values({
-            id: randomUUID(),
-            userId: id,
-            providerId: "credential",
-            accountId: id,
-            password,
-        });
+        try {
+            await input.beforeCredentials?.({ id, email });
+            await db.insert(schema.accounts).values({
+                id: randomUUID(),
+                userId: id,
+                providerId: "credential",
+                accountId: id,
+                password,
+            });
+        } catch (error) {
+            // Conditional cleanup refuses any persisted credential/session or domain FK.
+            // An invitation's retained receipt is undone by its own lifecycle guard.
+            await discardNewAccount(id, email);
+            throw error;
+        }
         return { id, email };
     };
 

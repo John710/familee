@@ -38,7 +38,10 @@
                 "src/lib/env-parsers.mjs",
                 "src/lib/security-headers.mjs",
                 "tests/env.test.ts",
-                "tests/env-contract-vectors.mjs"
+                "tests/env-contract-vectors.mjs",
+                "src/lib/invite-lease.ts",
+                "tests/invite-lease.test.ts",
+                "tests/invite-pause.mjs"
             ],
             "formatter": {
                 "indentWidth": 2
