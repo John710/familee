@@ -12,10 +12,12 @@
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 
 import { MediaIcon } from "@/components/media/media-icon";
 import { formatDay } from "@/lib/day";
 import { useBodyScrollLock, useEscapeLayer, useFocusTrap } from "@/lib/focus-trap";
+import { OverlayLayerContext, UI_LAYERS, useOverlayLayer } from "@/lib/ui-layers";
 
 export type Variant = "thumb" | "medium" | "original";
 
@@ -108,14 +110,15 @@ export function Lightbox({
     const current = photos[index];
 
     // The window is mounted only while it is open, so the keyboard stays inside it the whole time.
-    useFocusTrap(boxRef, true);
+    const scope = useOverlayLayer(true, UI_LAYERS.dialog);
+    useFocusTrap(boxRef, true, scope.level, scope);
     useBodyScrollLock(true);
 
     const previous = () => onIndex((index - 1 + total) % total);
     const next = () => onIndex((index + 1) % total);
 
     // Escape closes the window only when no other layer (the palette, a confirmation) lies over it.
-    useEscapeLayer(true, onClose);
+    useEscapeLayer(true, onClose, scope.level, scope);
 
     useEffect(() => {
         const onKey = (event: KeyboardEvent) => {
@@ -129,103 +132,109 @@ export function Lightbox({
         };
     }, [index, total, onIndex]);
 
-    if (!current) return null;
+    if (!current || typeof document === "undefined") return null;
 
     const kind = current.kind ?? "photo";
     const original = photoUrl(slug, current.mediaId, "original");
 
-    return (
-        <div
-            ref={boxRef}
-            role="dialog"
-            aria-modal="true"
-            aria-label={t("media.many")}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4"
-            onTouchStart={(event) => setTouchStart(event.touches[0]?.clientX ?? null)}
-            onTouchEnd={(event) => {
-                const end = event.changedTouches[0]?.clientX;
-                if (touchStart === null || end === undefined) return;
-                const delta = end - touchStart;
-                if (delta > SWIPE_PIXELS) previous();
-                if (delta < -SWIPE_PIXELS) next();
-                setTouchStart(null);
-            }}
-        >
-            {/* The dark background is a button, so a click on it closes the window from the keyboard too. */}
-            <button
-                type="button"
-                tabIndex={-1}
-                aria-label={t("common.close")}
-                className="absolute inset-0 cursor-default"
-                onClick={onClose}
-            />
-            <div className="relative flex max-h-full max-w-full flex-col items-center gap-3">
-                {kind === "photo" ? (
-                    /* biome-ignore lint/performance/noImgElement: the picture is served by our own route, already sized for viewing */
-                    <img
-                        key={current.mediaId}
-                        src={photoUrl(slug, current.mediaId, "medium")}
-                        alt={current.caption ?? t("media.one")}
-                        className="rounded-box max-h-[80dvh] max-w-[92vw] object-contain"
-                    />
-                ) : (
-                    <NonPhoto
-                        kind={kind}
-                        mimeType={current.mimeType ?? ""}
-                        src={original}
-                        name={current.name ?? null}
-                    />
-                )}
-                <div className="flex flex-col items-center gap-1 text-sm text-white/90">
-                    <div className="flex items-center gap-3">
-                        <span>{t("media.counter", { current: index + 1, total })}</span>
-                        {current.date && <span>{formatDay(current.date, locale)}</span>}
-                        <a
-                            href={original}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="link"
-                        >
-                            {t("media.openOriginal")}
-                        </a>
-                    </div>
-                    {current.caption && (
-                        <p className="max-w-[80dvh] text-center text-white/80">{current.caption}</p>
-                    )}
-                    {(current.tagged?.length ?? 0) > 0 && (
-                        <p className="text-xs text-white/60">{current.tagged?.join(", ")}</p>
-                    )}
-                </div>
-            </div>
-
-            <button
-                type="button"
-                className="btn btn-circle btn-ghost absolute top-4 right-4 text-white"
-                aria-label={t("common.close")}
-                onClick={onClose}
+    return createPortal(
+        <OverlayLayerContext.Provider value={scope}>
+            <div
+                style={{ zIndex: scope.level }}
+                ref={boxRef}
+                role="dialog"
+                aria-modal="true"
+                aria-label={t("media.many")}
+                className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4"
+                onTouchStart={(event) => setTouchStart(event.touches[0]?.clientX ?? null)}
+                onTouchEnd={(event) => {
+                    const end = event.changedTouches[0]?.clientX;
+                    if (touchStart === null || end === undefined) return;
+                    const delta = end - touchStart;
+                    if (delta > SWIPE_PIXELS) previous();
+                    if (delta < -SWIPE_PIXELS) next();
+                    setTouchStart(null);
+                }}
             >
-                <X className="size-6" />
-            </button>
-            {total > 1 && (
-                <>
-                    <button
-                        type="button"
-                        className="btn btn-circle btn-ghost absolute top-1/2 left-3 -translate-y-1/2 text-white"
-                        aria-label={t("media.previous")}
-                        onClick={previous}
-                    >
-                        <ChevronLeft className="size-8" />
-                    </button>
-                    <button
-                        type="button"
-                        className="btn btn-circle btn-ghost absolute top-1/2 right-3 -translate-y-1/2 text-white"
-                        aria-label={t("media.next")}
-                        onClick={next}
-                    >
-                        <ChevronRight className="size-8" />
-                    </button>
-                </>
-            )}
-        </div>
+                {/* The dark background is a button, so a click on it closes the window from the keyboard too. */}
+                <button
+                    type="button"
+                    tabIndex={-1}
+                    aria-label={t("common.close")}
+                    className="absolute inset-0 cursor-default"
+                    onClick={onClose}
+                />
+                <div className="relative flex max-h-full max-w-full flex-col items-center gap-3">
+                    {kind === "photo" ? (
+                        /* biome-ignore lint/performance/noImgElement: the picture is served by our own route, already sized for viewing */
+                        <img
+                            key={current.mediaId}
+                            src={photoUrl(slug, current.mediaId, "medium")}
+                            alt={current.caption ?? t("media.one")}
+                            className="rounded-box max-h-[80dvh] max-w-[92vw] object-contain"
+                        />
+                    ) : (
+                        <NonPhoto
+                            kind={kind}
+                            mimeType={current.mimeType ?? ""}
+                            src={original}
+                            name={current.name ?? null}
+                        />
+                    )}
+                    <div className="flex flex-col items-center gap-1 text-sm text-white/90">
+                        <div className="flex items-center gap-3">
+                            <span>{t("media.counter", { current: index + 1, total })}</span>
+                            {current.date && <span>{formatDay(current.date, locale)}</span>}
+                            <a
+                                href={original}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="link"
+                            >
+                                {t("media.openOriginal")}
+                            </a>
+                        </div>
+                        {current.caption && (
+                            <p className="max-w-[80dvh] text-center text-white/80">
+                                {current.caption}
+                            </p>
+                        )}
+                        {(current.tagged?.length ?? 0) > 0 && (
+                            <p className="text-xs text-white/60">{current.tagged?.join(", ")}</p>
+                        )}
+                    </div>
+                </div>
+
+                <button
+                    type="button"
+                    className="btn btn-circle btn-ghost absolute top-4 right-4 text-white"
+                    aria-label={t("common.close")}
+                    onClick={onClose}
+                >
+                    <X className="size-6" />
+                </button>
+                {total > 1 && (
+                    <>
+                        <button
+                            type="button"
+                            className="btn btn-circle btn-ghost absolute top-1/2 left-3 -translate-y-1/2 text-white"
+                            aria-label={t("media.previous")}
+                            onClick={previous}
+                        >
+                            <ChevronLeft className="size-8" />
+                        </button>
+                        <button
+                            type="button"
+                            className="btn btn-circle btn-ghost absolute top-1/2 right-3 -translate-y-1/2 text-white"
+                            aria-label={t("media.next")}
+                            onClick={next}
+                        >
+                            <ChevronRight className="size-8" />
+                        </button>
+                    </>
+                )}
+            </div>
+        </OverlayLayerContext.Provider>,
+        document.body,
     );
 }

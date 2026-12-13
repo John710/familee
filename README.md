@@ -321,6 +321,8 @@ places, and checking how the tree lays out on a real family.
 
 ## Development conventions
 
+Dropdowns inherit their overlay keyboard scope: Escape closes an open menu before its dialog or palette, while a newly opened modal keeps priority over background menus.
+
 Modal dialogs, tooltips, dropdown keyboard handling and confirmation queues use the same suite core. Dialogs keep focus and page scroll locked across nested windows; confirmations are answered in order and pending requests resolve as cancelled on teardown.
 
 Invitation reservations and acceptance check affected-row counts directly, so changing a claim's own predicate cannot turn success into failure on MySQL. Ordinary row readbacks retain ownership predicates; MySQL readback is not atomic `RETURNING`.

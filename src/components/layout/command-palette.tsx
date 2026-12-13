@@ -28,7 +28,7 @@ import {
     selectedItem,
     treeSlugOf,
 } from "@/lib/palette";
-import { UI_LAYERS } from "@/lib/ui-layers";
+import { OverlayLayerContext, UI_LAYERS, useOverlayLayer } from "@/lib/ui-layers";
 
 /** Sent on the window by the button in the top bar; the window listens for it. */
 export const OPEN_PALETTE_EVENT = "familee:open-palette";
@@ -113,7 +113,8 @@ export function CommandPalette() {
     const latest = useRef(0);
     const slug = treeSlugOf(pathname);
 
-    useFocusTrap(boxRef, open, UI_LAYERS.palette);
+    const scope = useOverlayLayer(open, UI_LAYERS.palette);
+    useFocusTrap(boxRef, open, scope.level, scope);
     useBodyScrollLock(open);
 
     // Ctrl+K and Cmd+K open and close the window from anywhere, on every layout of the keyboard; a
@@ -150,7 +151,7 @@ export function CommandPalette() {
 
     // Escape closes wherever the focus is inside the window - on the field or on a result - and
     // only this window when it lies over another one (a lightbox).
-    useEscapeLayer(open, () => setOpen(false), UI_LAYERS.palette);
+    useEscapeLayer(open, () => setOpen(false), scope.level, scope);
 
     // The search runs a quarter of a second after the last keystroke. Only the answer to the last
     // request is kept, so a slow one cannot overwrite a newer list.
@@ -252,109 +253,118 @@ export function CommandPalette() {
     // (105px instead of the screen), so a click beside the window landed on the page behind and
     // never reached the plate that closes it. Under <body> the window covers the screen again.
     return createPortal(
-        <div
-            style={{ zIndex: UI_LAYERS.palette }}
-            className="fixed inset-0 flex items-start justify-center bg-black/40 p-4 pt-[10vh]"
-        >
-            {/* The dark background is a button, so a click on it closes the window from the keyboard too. */}
-            <button
-                type="button"
-                tabIndex={-1}
-                aria-label={tr("common.close")}
-                className="absolute inset-0 cursor-default"
-                onClick={() => setOpen(false)}
-            />
+        <OverlayLayerContext.Provider value={scope}>
             <div
-                ref={boxRef}
-                role="dialog"
-                aria-modal="true"
-                aria-label={t("title")}
-                className="card card-border bg-base-100 relative w-full max-w-lg gap-0 p-0 shadow-xl"
+                style={{ zIndex: scope.level }}
+                className="fixed inset-0 flex items-start justify-center bg-black/40 p-4 pt-[10vh]"
             >
-                <div className="border-base-300 flex items-center gap-3 border-b px-4 py-3">
-                    <Search className="text-base-content/60 size-4 shrink-0" aria-hidden="true" />
-                    <input
-                        ref={inputRef}
-                        type="text"
-                        value={query}
-                        onChange={(event) => setQuery(event.target.value)}
-                        onKeyDown={onFieldKey}
-                        placeholder={t("placeholder")}
-                        aria-label={t("placeholder")}
-                        autoComplete="off"
-                        className="w-full bg-transparent outline-none"
-                    />
-                    {pending && (
-                        <Loader2 className="text-base-content/60 size-4 shrink-0 animate-spin" />
-                    )}
-                </div>
+                {/* The dark background is a button, so a click on it closes the window from the keyboard too. */}
+                <button
+                    type="button"
+                    tabIndex={-1}
+                    aria-label={tr("common.close")}
+                    className="absolute inset-0 cursor-default"
+                    onClick={() => setOpen(false)}
+                />
+                <div
+                    ref={boxRef}
+                    role="dialog"
+                    aria-modal="true"
+                    aria-label={t("title")}
+                    className="card card-border bg-base-100 relative w-full max-w-lg gap-0 p-0 shadow-xl"
+                >
+                    <div className="border-base-300 flex items-center gap-3 border-b px-4 py-3">
+                        <Search
+                            className="text-base-content/60 size-4 shrink-0"
+                            aria-hidden="true"
+                        />
+                        <input
+                            ref={inputRef}
+                            type="text"
+                            value={query}
+                            onChange={(event) => setQuery(event.target.value)}
+                            onKeyDown={onFieldKey}
+                            placeholder={t("placeholder")}
+                            aria-label={t("placeholder")}
+                            autoComplete="off"
+                            className="w-full bg-transparent outline-none"
+                        />
+                        {pending && (
+                            <Loader2 className="text-base-content/60 size-4 shrink-0 animate-spin" />
+                        )}
+                    </div>
 
-                <p role="status" className="sr-only">
-                    {trimmed === ""
-                        ? ""
-                        : t("resultCount", { count: result?.ok ? result.hits.length : 0 })}
-                </p>
+                    <p role="status" className="sr-only">
+                        {trimmed === ""
+                            ? ""
+                            : t("resultCount", { count: result?.ok ? result.hits.length : 0 })}
+                    </p>
 
-                <div className="max-h-[60vh] overflow-y-auto p-2">
-                    {result && !result.ok && (
-                        <p className="text-base-content/60 px-3 py-6 text-center text-sm">
-                            {tr(result.error as "common.notFound")}
-                        </p>
-                    )}
+                    <div className="max-h-[60vh] overflow-y-auto p-2">
+                        {result && !result.ok && (
+                            <p className="text-base-content/60 px-3 py-6 text-center text-sm">
+                                {tr(result.error as "common.notFound")}
+                            </p>
+                        )}
 
-                    {trimmed === "" && result?.ok && (
-                        <p className="text-base-content/60 px-3 pt-2 pb-1 text-xs">{t("hint")}</p>
-                    )}
+                        {trimmed === "" && result?.ok && (
+                            <p className="text-base-content/60 px-3 pt-2 pb-1 text-xs">
+                                {t("hint")}
+                            </p>
+                        )}
 
-                    {nothingFound && (
-                        <p className="text-base-content/60 px-3 py-6 text-center text-sm">
-                            {t("empty")}
-                        </p>
-                    )}
+                        {nothingFound && (
+                            <p className="text-base-content/60 px-3 py-6 text-center text-sm">
+                                {t("empty")}
+                            </p>
+                        )}
 
-                    <ul className="flex flex-col">
-                        {items.map((item) => {
-                            const heading = item.group !== group ? item.group : null;
-                            group = item.group;
-                            const chosen = selected?.key === item.key;
-                            return (
-                                <li key={item.key}>
-                                    {heading && (
-                                        <p className="text-base-content/60 px-3 pt-3 pb-1 text-xs font-medium">
-                                            {heading}
-                                        </p>
-                                    )}
-                                    <Link
-                                        href={item.href}
-                                        onClick={() => {
-                                            saveRecent(item);
-                                            setOpen(false);
-                                        }}
-                                        onMouseEnter={() =>
-                                            setIndex(items.findIndex((one) => one.key === item.key))
-                                        }
-                                        className={`rounded-field flex flex-col gap-0.5 px-3 py-2 ${
-                                            chosen ? "bg-base-200" : ""
-                                        }`}
-                                    >
-                                        <span className="truncate text-sm font-medium">
-                                            {trimmed === ""
-                                                ? item.label
-                                                : highlighted(item.label, trimmed)}
-                                        </span>
-                                        {item.detail && (
-                                            <span className="text-base-content/60 truncate text-xs">
-                                                {item.detail}
-                                            </span>
+                        <ul className="flex flex-col">
+                            {items.map((item) => {
+                                const heading = item.group !== group ? item.group : null;
+                                group = item.group;
+                                const chosen = selected?.key === item.key;
+                                return (
+                                    <li key={item.key}>
+                                        {heading && (
+                                            <p className="text-base-content/60 px-3 pt-3 pb-1 text-xs font-medium">
+                                                {heading}
+                                            </p>
                                         )}
-                                    </Link>
-                                </li>
-                            );
-                        })}
-                    </ul>
+                                        <Link
+                                            href={item.href}
+                                            onClick={() => {
+                                                saveRecent(item);
+                                                setOpen(false);
+                                            }}
+                                            onMouseEnter={() =>
+                                                setIndex(
+                                                    items.findIndex((one) => one.key === item.key),
+                                                )
+                                            }
+                                            className={`rounded-field flex flex-col gap-0.5 px-3 py-2 ${
+                                                chosen ? "bg-base-200" : ""
+                                            }`}
+                                        >
+                                            <span className="truncate text-sm font-medium">
+                                                {trimmed === ""
+                                                    ? item.label
+                                                    : highlighted(item.label, trimmed)}
+                                            </span>
+                                            {item.detail && (
+                                                <span className="text-base-content/60 truncate text-xs">
+                                                    {item.detail}
+                                                </span>
+                                            )}
+                                        </Link>
+                                    </li>
+                                );
+                            })}
+                        </ul>
+                    </div>
                 </div>
             </div>
-        </div>,
+        </OverlayLayerContext.Provider>,
         document.body,
     );
 }
