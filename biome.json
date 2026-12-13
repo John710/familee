@@ -38,7 +38,18 @@
                 "src/lib/env-parsers.mjs",
                 "src/lib/security-headers.mjs",
                 "tests/env.test.ts",
-                "tests/env-contract-vectors.mjs"
+                "tests/env-contract-vectors.mjs",
+                "src/lib/shell-types.ts",
+                "src/components/theme-toggle.tsx",
+                "src/components/locale-switcher.tsx",
+                "src/components/layout/profile-menu.tsx",
+                "src/components/layout/help-dialog.tsx",
+                "src/components/layout/site-footer.tsx",
+                "src/components/layout/version-line.tsx",
+                "tests/shell-controls.test.ts",
+                "tests/dom-fixture.mjs",
+                "src/components/layout/site-header.tsx",
+                "src/components/layout/notification-bell.tsx"
             ],
             "formatter": {
                 "indentWidth": 2

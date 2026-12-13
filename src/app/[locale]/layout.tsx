@@ -12,11 +12,12 @@ import { notFound } from "next/navigation";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import type { ReactNode } from "react";
-import { SiteHeader } from "@/components/layout/site-header";
-import { VersionLine } from "@/components/layout/version-line";
+import { AppHeader } from "@/components/layout/app-header";
+import { SiteFooter } from "@/components/layout/site-footer";
 import { ConfirmProvider } from "@/components/providers/confirm-provider";
 import { ThemeProvider } from "@/components/providers/theme-provider";
 import { routing } from "@/i18n/routing";
+import { shellLabels } from "@/lib/shell-types";
 import "../globals.css";
 
 /**
@@ -95,6 +96,7 @@ export default async function LocaleLayout({
     setRequestLocale(locale);
 
     const t = await getTranslations("app");
+    const labels = shellLabels(await getTranslations("shell"));
 
     return (
         <html
@@ -113,7 +115,7 @@ export default async function LocaleLayout({
                                 {t("skipToContent")}
                             </a>
 
-                            <SiteHeader />
+                            <AppHeader />
 
                             <main
                                 id="content"
@@ -123,17 +125,7 @@ export default async function LocaleLayout({
                                 {children}
                             </main>
 
-                            <footer className="border-base-300 text-base-content/60 border-t px-4 py-6 text-xs">
-                                {/*
-                                    One line: the note about where the data lives, and the version at the
-                                    right of it (a narrow screen simply puts the version after the note),
-                                    so naming the version does not make the footer taller.
-                                */}
-                                <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-center gap-x-4 gap-y-1 text-center sm:justify-between sm:text-left">
-                                    <p>{t("footer")}</p>
-                                    <VersionLine />
-                                </div>
-                            </footer>
+                            <SiteFooter name={t("title")} labels={labels} />
                         </ConfirmProvider>
                     </ThemeProvider>
                 </NextIntlClientProvider>
