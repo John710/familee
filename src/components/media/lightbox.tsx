@@ -15,7 +15,7 @@ import { useEffect, useRef, useState } from "react";
 
 import { MediaIcon } from "@/components/media/media-icon";
 import { formatDay } from "@/lib/day";
-import { useEscapeLayer, useFocusTrap } from "@/lib/focus-trap";
+import { useBodyScrollLock, useEscapeLayer, useFocusTrap } from "@/lib/focus-trap";
 
 export type Variant = "thumb" | "medium" | "original";
 
@@ -109,6 +109,7 @@ export function Lightbox({
 
     // The window is mounted only while it is open, so the keyboard stays inside it the whole time.
     useFocusTrap(boxRef, true);
+    useBodyScrollLock(true);
 
     const previous = () => onIndex((index - 1 + total) % total);
     const next = () => onIndex((index + 1) % total);
@@ -123,11 +124,8 @@ export function Lightbox({
         };
         window.addEventListener("keydown", onKey);
         // The page behind does not scroll while the window is open.
-        const { overflow } = document.body.style;
-        document.body.style.overflow = "hidden";
         return () => {
             window.removeEventListener("keydown", onKey);
-            document.body.style.overflow = overflow;
         };
     }, [index, total, onIndex]);
 

@@ -84,7 +84,7 @@ export function EventPhotos({
     async function removeNow(mediaId: string) {
         const ok = await confirm({
             title: t("media.removeTitle"),
-            message: t("media.removeConfirm"),
+            description: t("media.removeConfirm"),
             confirmLabel: t("common.remove"),
             danger: true,
         });

@@ -105,7 +105,7 @@ export function PersonLibraryPanel({
         const ok = await confirm({
             title:
                 kind === "note" ? t("library.removeNoteTitle") : t("library.removeCitationTitle"),
-            message:
+            description:
                 kind === "note"
                     ? t("library.removeNoteConfirm")
                     : t("library.removeCitationConfirm"),

@@ -54,7 +54,7 @@ export function ApiKeysPanel({ keys }: { keys: ApiKeyRow[] }) {
     async function onRevoke(key: ApiKeyRow) {
         const ok = await confirm({
             title: t("profile.apiKeys.revokeTitle"),
-            message: t("profile.apiKeys.revokeConfirm", { name: key.name }),
+            description: t("profile.apiKeys.revokeConfirm", { name: key.name }),
             confirmLabel: t("profile.apiKeys.revoke"),
             danger: true,
         });

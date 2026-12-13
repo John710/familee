@@ -149,7 +149,7 @@ export function RecordsPanel({
     async function removeRecord(kind: "name" | "event", id: string) {
         const ok = await confirm({
             title: kind === "name" ? t("person.removeNameTitle") : t("person.removeEventTitle"),
-            message:
+            description:
                 kind === "name" ? t("person.removeNameConfirm") : t("person.removeEventConfirm"),
             confirmLabel: t("common.remove"),
             danger: true,

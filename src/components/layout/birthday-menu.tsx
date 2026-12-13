@@ -13,7 +13,7 @@ import { Bell } from "lucide-react";
 import { useId } from "react";
 
 import { PersonThumb } from "@/components/persons/person-thumb";
-import { Tooltip } from "@/components/ui/tooltip";
+import { Tooltip } from "@/components/tooltip";
 import { Link } from "@/i18n/navigation";
 import { useDismissable } from "@/lib/use-dismissable";
 

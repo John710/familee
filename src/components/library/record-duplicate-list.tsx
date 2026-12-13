@@ -55,7 +55,7 @@ export function RecordDuplicateList({
     async function merge(keep: RecordDuplicateEntry, group: RecordDuplicateGroup) {
         const ok = await confirm({
             title: t("duplicates.confirmRecordTitle"),
-            message: t("duplicates.confirmRecordMessage", {
+            description: t("duplicates.confirmRecordMessage", {
                 count: group.entries.length - 1,
                 name: keep.label,
             }),

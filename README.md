@@ -321,6 +321,8 @@ places, and checking how the tree lays out on a real family.
 
 ## Development conventions
 
+Modal dialogs, tooltips, dropdown keyboard handling and confirmation queues use the same suite core. Dialogs keep focus and page scroll locked across nested windows; confirmations are answered in order and pending requests resolve as cancelled on teardown.
+
 Invitation reservations and acceptance check affected-row counts directly, so changing a claim's own predicate cannot turn success into failure on MySQL. Ordinary row readbacks retain ownership predicates; MySQL readback is not atomic `RETURNING`.
 
 The same write-count checks cover invitation revocation and moving a person to or from the trash, retaining the tree boundary and distinguishing repeated requests.

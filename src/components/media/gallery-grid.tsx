@@ -60,7 +60,7 @@ export function GalleryGrid({
     async function deleteNow(mediaId: string) {
         const ok = await confirm({
             title: t("media.deleteTitle"),
-            message: t("media.deleteConfirm"),
+            description: t("media.deleteConfirm"),
             confirmLabel: t("common.delete"),
             danger: true,
         });

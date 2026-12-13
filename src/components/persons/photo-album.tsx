@@ -25,9 +25,9 @@ import { useLocale, useTranslations } from "next-intl";
 import { type DragEvent, useState, useTransition } from "react";
 import { Lightbox, photoUrl } from "@/components/media/lightbox";
 import { MediaIcon } from "@/components/media/media-icon";
+import { Modal } from "@/components/modal";
 import { CropDialog } from "@/components/persons/crop-dialog";
 import { useConfirm } from "@/components/providers/confirm-provider";
-import { Modal } from "@/components/ui/modal";
 import { useRouter } from "@/i18n/navigation";
 import {
     movePhotoAction,
@@ -243,7 +243,7 @@ export function PhotoAlbum({
     async function removeNow(mediaId: string) {
         const ok = await confirm({
             title: t("media.removeTitle"),
-            message: t("media.removeConfirm"),
+            description: t("media.removeConfirm"),
             confirmLabel: t("common.remove"),
             danger: true,
         });

@@ -12,7 +12,7 @@
 import { Bell } from "lucide-react";
 import { useId, useState } from "react";
 
-import { Tooltip } from "@/components/ui/tooltip";
+import { Tooltip } from "@/components/tooltip";
 import { Link } from "@/i18n/navigation";
 import type { NotificationListItem } from "@/lib/notify";
 import { useDismissable } from "@/lib/use-dismissable";

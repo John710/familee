@@ -48,7 +48,7 @@ export function MemberControls({
     async function removeNow() {
         const ok = await confirm({
             title: t("members.removeTitle"),
-            message: t("members.removeConfirm", { name }),
+            description: t("members.removeConfirm", { name }),
             confirmLabel: t("members.remove"),
             danger: true,
         });

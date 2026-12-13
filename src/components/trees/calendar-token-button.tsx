@@ -26,7 +26,7 @@ export function CalendarTokenButton({ slug }: { slug: string }) {
     async function rotate() {
         const ok = await confirm({
             title: t("calendar.newAddressTitle"),
-            message: t("calendar.newAddressConfirm"),
+            description: t("calendar.newAddressConfirm"),
             confirmLabel: t("calendar.newAddress"),
             danger: true,
         });

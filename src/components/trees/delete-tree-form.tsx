@@ -36,7 +36,7 @@ export function DeleteTreeForm({
     async function onConfirm() {
         const ok = await confirm({
             title: t("tree.delete.dialogTitle"),
-            message: t("tree.delete.dialogMessage"),
+            description: t("tree.delete.dialogMessage"),
             confirmLabel: t("tree.delete.button"),
             danger: true,
         });

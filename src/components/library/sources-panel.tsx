@@ -67,7 +67,7 @@ export function SourcesPanel({
     async function confirmRemoval(source: SourceRow) {
         const ok = await confirm({
             title: t("source.removeTitle"),
-            message: t("source.removeConfirm"),
+            description: t("source.removeConfirm"),
             confirmLabel: t("common.remove"),
             danger: true,
         });

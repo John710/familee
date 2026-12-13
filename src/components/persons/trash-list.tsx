@@ -55,7 +55,7 @@ export function TrashList({
     async function purge(row: TrashRow) {
         const ok = await confirm({
             title: t("trash.purgeTitle"),
-            message: t("trash.purgeWarning", { name: row.name }),
+            description: t("trash.purgeWarning", { name: row.name }),
             confirmLabel: t("trash.purge"),
             danger: true,
         });

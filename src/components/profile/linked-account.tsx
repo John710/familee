@@ -54,7 +54,7 @@ export function LinkedAccountSection({
         if (!linkedAccountId) return;
         const ok = await confirm({
             title: t("profile.unlinkSignInTitle"),
-            message: t("profile.unlinkSignInDescription", { provider: providerName }),
+            description: t("profile.unlinkSignInDescription", { provider: providerName }),
             confirmLabel: t("profile.unlinkSignIn"),
             danger: true,
         });

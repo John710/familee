@@ -24,7 +24,7 @@ export function DemoDataButton() {
     async function onConfirm() {
         const ok = await confirm({
             title: t("profile.demo.title"),
-            message: t("profile.demo.warning"),
+            description: t("profile.demo.warning"),
             confirmLabel: t("profile.demo.button"),
             danger: true,
         });

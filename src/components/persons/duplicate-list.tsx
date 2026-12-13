@@ -41,7 +41,7 @@ export function DuplicateList({ slug, groups }: { slug: string; groups: Duplicat
     async function merge(keep: DuplicateEntry, group: DuplicateGroupView) {
         const ok = await confirm({
             title: t("duplicates.confirmTitle"),
-            message: t("duplicates.confirmMessage", {
+            description: t("duplicates.confirmMessage", {
                 count: group.persons.length - 1,
                 name: keep.name || t("common.unknown"),
             }),

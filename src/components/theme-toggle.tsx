@@ -14,7 +14,7 @@ import { useTranslations } from "next-intl";
 import { useTheme } from "next-themes";
 import { useEffect, useState } from "react";
 
-import { Tooltip } from "@/components/ui/tooltip";
+import { Tooltip } from "@/components/tooltip";
 import { useDismissable } from "@/lib/use-dismissable";
 import { cn } from "@/lib/utils";
 

@@ -90,7 +90,7 @@ export function PlacesPanel({
     async function confirmRemoval(place: PlaceRow) {
         const ok = await confirm({
             title: t("place.removeTitle"),
-            message: t("place.removeConfirm"),
+            description: t("place.removeConfirm"),
             confirmLabel: t("common.remove"),
             danger: true,
         });

@@ -34,7 +34,7 @@ export function DeletePersonButton({
     async function onConfirm() {
         const ok = await confirm({
             title: t("person.delete.title"),
-            message: t("person.delete.warning", { photos }),
+            description: t("person.delete.warning", { photos }),
             confirmLabel: t("person.delete.button"),
             danger: true,
         });

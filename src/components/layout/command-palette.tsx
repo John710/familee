@@ -16,11 +16,11 @@ import { Loader2, Search } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { type KeyboardEvent as ReactKeyboardEvent, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { Tooltip } from "@/components/ui/tooltip";
+import { Tooltip } from "@/components/tooltip";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import { type PaletteResult, searchPaletteAction } from "@/lib/api/palette";
 import { formatDay } from "@/lib/day";
-import { useEscapeLayer, useFocusTrap } from "@/lib/focus-trap";
+import { useBodyScrollLock, useEscapeLayer, useFocusTrap } from "@/lib/focus-trap";
 import {
     clampSelection,
     isPaletteShortcut,
@@ -28,6 +28,7 @@ import {
     selectedItem,
     treeSlugOf,
 } from "@/lib/palette";
+import { UI_LAYERS } from "@/lib/ui-layers";
 
 /** Sent on the window by the button in the top bar; the window listens for it. */
 export const OPEN_PALETTE_EVENT = "familee:open-palette";
@@ -112,7 +113,8 @@ export function CommandPalette() {
     const latest = useRef(0);
     const slug = treeSlugOf(pathname);
 
-    useFocusTrap(boxRef, open);
+    useFocusTrap(boxRef, open, UI_LAYERS.palette);
+    useBodyScrollLock(open);
 
     // Ctrl+K and Cmd+K open and close the window from anywhere, on every layout of the keyboard; a
     // button in the top bar sends an event instead.
@@ -148,7 +150,7 @@ export function CommandPalette() {
 
     // Escape closes wherever the focus is inside the window - on the field or on a result - and
     // only this window when it lies over another one (a lightbox).
-    useEscapeLayer(open, () => setOpen(false));
+    useEscapeLayer(open, () => setOpen(false), UI_LAYERS.palette);
 
     // The search runs a quarter of a second after the last keystroke. Only the answer to the last
     // request is kept, so a slow one cannot overwrite a newer list.
@@ -250,7 +252,10 @@ export function CommandPalette() {
     // (105px instead of the screen), so a click beside the window landed on the page behind and
     // never reached the plate that closes it. Under <body> the window covers the screen again.
     return createPortal(
-        <div className="fixed inset-0 z-50 flex items-start justify-center bg-black/40 p-4 pt-[10vh]">
+        <div
+            style={{ zIndex: UI_LAYERS.palette }}
+            className="fixed inset-0 flex items-start justify-center bg-black/40 p-4 pt-[10vh]"
+        >
             {/* The dark background is a button, so a click on it closes the window from the keyboard too. */}
             <button
                 type="button"

@@ -25,9 +25,20 @@
                 "tests/proxy-ip.test.ts",
                 "src/lib/db-result.ts",
                 "tests/db-result.test.ts",
-                "tests/db-helpers.test.ts"
+                "tests/db-helpers.test.ts",
+                "src/lib/focus-trap.ts",
+                "src/lib/use-dismissable.ts",
+                "src/lib/ui-layers.ts",
+                "src/components/tooltip.tsx",
+                "src/components/modal.tsx",
+                "src/components/ui/dialog-shell.tsx",
+                "src/components/ui/confirm-dialog.tsx",
+                "src/components/providers/confirm-provider.tsx",
+                "tests/ui-core.test.ts"
             ],
-            "formatter": { "indentWidth": 2 }
+            "formatter": {
+                "indentWidth": 2
+            }
         }
     ],
     "formatter": {

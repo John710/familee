@@ -169,7 +169,7 @@ export function FamilyPanel({
     async function onRemoveEvent(familyId: string, eventId: string) {
         const ok = await confirm({
             title: t("family.removeEventTitle"),
-            message: t("family.removeEventConfirm"),
+            description: t("family.removeEventConfirm"),
             confirmLabel: t("common.remove"),
             danger: true,
         });
