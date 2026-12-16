@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Share locale negotiation, catalogue fallback and date/number format settings across the suite; API and UI messages fall back to Russian independently of the default URL language.
+
 - Share header/navigation, profile/language/theme controls, help, notification states and footer across the suite. Add shared React/DOM regression contracts and reuse the modal test fixture. Combine upcoming birthdays and activity notifications in one bell, retain portraits/dates/ages/tree links, and expose existing notification preferences/API keys on the settings page.
 
 - Keep dropdown Escape handling inside its owning overlay scope, including nested dialogs and palettes; background menus cannot outrank a newly opened sibling modal. Tooltips also follow deeper overlay levels.
