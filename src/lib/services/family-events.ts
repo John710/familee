@@ -13,11 +13,11 @@ import { db, schema } from "@/db";
 import { deleteReturning, insertReturning } from "@/db/helpers";
 import { clearedFields, diffFields, writeAudit } from "@/lib/audit";
 import { loadDateWords } from "@/lib/date-words";
-import { isUniqueViolation } from "@/lib/db-errors";
 import { parseFuzzyDate } from "@/lib/fuzzy-date";
 import { findPlaceInTree } from "@/lib/library";
 import { atLeast, type MemberRole } from "@/lib/roles";
 import { getCurrentUser } from "@/lib/session";
+import { isUniqueViolation } from "@/lib/sql-errors";
 import { getTreeAccess } from "@/lib/tree-access";
 import { listFamilyEventTypes } from "@/lib/unions";
 

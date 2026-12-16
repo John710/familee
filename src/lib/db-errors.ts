@@ -1,12 +1,6 @@
 /** Familee domain mappings over the suite driver error classification. */
 import { errorText } from "./sql-errors";
 
-export {
-    errorText,
-    isCheckViolation,
-    isForeignKeyViolation,
-    isUniqueViolation,
-} from "./sql-errors";
 /**
  * The translation key for what the pedigree triggers raise (a person made their own ancestor, a
  * second row for the same partner, a link across two trees), or null when the error is another
