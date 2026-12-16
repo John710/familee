@@ -9,14 +9,13 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
+import { mergeErrorKey, pedigreeErrorKey } from "@/lib/db-errors";
 import {
     errorText,
     isCheckViolation,
     isForeignKeyViolation,
     isUniqueViolation,
-    mergeErrorKey,
-    pedigreeErrorKey,
-} from "@/lib/db-errors";
+} from "@/lib/sql-errors";
 
 test("the code is read from the error itself", () => {
     assert.equal(isUniqueViolation({ code: "23505" }), true);

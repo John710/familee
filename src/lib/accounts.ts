@@ -15,9 +15,9 @@ import { eq } from "drizzle-orm";
 
 import { db, schema } from "@/db";
 import { auth } from "@/lib/auth";
-import { isUniqueViolation } from "@/lib/db-errors";
 import { withDbLock } from "@/lib/db-lock";
 import { discardNewAccount } from "@/lib/invite-store";
+import { isUniqueViolation } from "@/lib/sql-errors";
 
 export class AccountExistsError extends Error {
     constructor() {

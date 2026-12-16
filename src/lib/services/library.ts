@@ -11,12 +11,12 @@ import { and, eq, isNull } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { deleteReturning, insertReturning, updateReturning } from "@/db/helpers";
 import { writeAudit } from "@/lib/audit";
-import { isCheckViolation, isForeignKeyViolation } from "@/lib/db-errors";
 import { isValidLatitude, isValidLongitude, parseCoordinate } from "@/lib/geo";
 import { findPlaceInTree } from "@/lib/library";
 import { refreshPlaceSubtree } from "@/lib/places-tree";
 import { atLeast, type MemberRole } from "@/lib/roles";
 import { getCurrentUser } from "@/lib/session";
+import { isCheckViolation, isForeignKeyViolation } from "@/lib/sql-errors";
 import { getTreeAccess } from "@/lib/tree-access";
 
 export type LibraryResult =

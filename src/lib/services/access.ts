@@ -12,11 +12,11 @@ import { eq } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { AccountExistsError, createAccount, hasAnyAccount, SetupClosedError } from "@/lib/accounts";
 import { writeAudit } from "@/lib/audit";
-import { isUniqueViolation } from "@/lib/db-errors";
 import { hashInvitationToken } from "@/lib/invitation-token";
 import type { InviteCreation } from "@/lib/invite-lease";
 import { invitationCreationGuard, invitationLease } from "@/lib/invite-store";
 import { getCurrentUser } from "@/lib/session";
+import { isUniqueViolation } from "@/lib/sql-errors";
 import { normalizeEmail, validateName, validatePassword } from "@/lib/validation";
 
 class InvitationLeaseLostError extends Error {}

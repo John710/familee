@@ -14,7 +14,6 @@ import { db, schema } from "@/db";
 import { deleteReturning } from "@/db/helpers";
 import { writeAudit } from "@/lib/audit";
 import { isDay } from "@/lib/day";
-import { isUniqueViolation } from "@/lib/db-errors";
 import { exifDateFrom, exifDay } from "@/lib/exif-date";
 import { capFilename, classifyMedia, type MediaKind } from "@/lib/media-kind";
 import {
@@ -25,6 +24,7 @@ import {
     writeMediaFile,
 } from "@/lib/media-storage";
 import { processPhoto } from "@/lib/photo-process";
+import { isUniqueViolation } from "@/lib/sql-errors";
 
 export type PhotoError =
     | "media.errors.unsupported"

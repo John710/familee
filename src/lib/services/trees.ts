@@ -13,12 +13,12 @@ import { and, eq, gt, isNull } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { insertReturning } from "@/db/helpers";
 import { writeAudit } from "@/lib/audit";
-import { isUniqueViolation } from "@/lib/db-errors";
 import { affectedRows } from "@/lib/db-result";
 import { env } from "@/lib/env";
 import { createInvitationToken, INVITATION_DAYS } from "@/lib/invitation-token";
 import { atLeast, INVITABLE_ROLES, type InvitableRole } from "@/lib/roles";
 import { getCurrentUser } from "@/lib/session";
+import { isUniqueViolation } from "@/lib/sql-errors";
 import { getTreeAccess } from "@/lib/tree-access";
 import { isReservedSlug, normalizeEmail, validateName, validateSlug } from "@/lib/validation";
 

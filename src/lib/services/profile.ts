@@ -11,8 +11,8 @@ import { and, eq, isNull, ne } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { updateReturning } from "@/db/helpers";
 import { writeAudit } from "@/lib/audit";
-import { isUniqueViolation } from "@/lib/db-errors";
 import { getCurrentUser } from "@/lib/session";
+import { isUniqueViolation } from "@/lib/sql-errors";
 import { getTreeAccess } from "@/lib/tree-access";
 
 export type ProfileResult = { ok: true } | { ok: false; error: string; message?: string };
