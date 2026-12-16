@@ -7,9 +7,8 @@
 
 import { getLocale, getTranslations } from "next-intl/server";
 
-import { type BirthdayItem, BirthdayMenu } from "@/components/layout/birthday-menu";
-import { birthdaysForUser, type UserBirthday } from "@/lib/birthdays";
-import { getCurrentUser } from "@/lib/session";
+import type { BirthdayItem } from "@/components/layout/notification-bell";
+import type { UserBirthday } from "@/lib/birthdays";
 
 /** The lines of the birthday lists, as the reader sees them: the day, the age, the tree. */
 export async function birthdayItems(entries: UserBirthday[]): Promise<BirthdayItem[]> {
@@ -32,14 +31,4 @@ export async function birthdayItems(entries: UserBirthday[]): Promise<BirthdayIt
         turnsLabel: t("birthdays.turns", { count: entry.turns }),
         photoUrl: entry.photoUrl,
     }));
-}
-
-export async function BirthdayBell() {
-    const user = await getCurrentUser();
-    if (!user) return null;
-    const t = await getTranslations();
-    const items = await birthdayItems(await birthdaysForUser(user.id));
-    return (
-        <BirthdayMenu label={t("birthdays.title")} emptyLabel={t("birthdays.none")} items={items} />
-    );
 }

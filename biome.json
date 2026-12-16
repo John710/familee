@@ -50,7 +50,24 @@
                 "tests/db-core-contract.mjs",
                 "scripts/test-db-core.mjs",
                 "scripts/test-db-adapter.mjs",
-                "tests/invite-driver-contract.mjs"
+                "tests/invite-driver-contract.mjs",
+                "src/lib/shell-types.ts",
+                "src/components/theme-toggle.tsx",
+                "src/components/locale-switcher.tsx",
+                "src/components/layout/profile-menu.tsx",
+                "src/components/layout/help-dialog.tsx",
+                "src/components/layout/site-footer.tsx",
+                "src/components/layout/version-line.tsx",
+                "tests/shell-controls.test.ts",
+                "tests/dom-fixture.mjs",
+                "src/components/layout/site-header.tsx",
+                "src/components/layout/notification-bell.tsx",
+                "src/i18n/core.ts",
+                "src/i18n/formats.ts",
+                "src/i18n/server-locale.ts",
+                "src/i18n/request.ts",
+                "src/i18n/settings.ts",
+                "tests/i18n-core.test.ts"
             ],
             "formatter": {
                 "indentWidth": 2
