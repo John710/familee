@@ -1,53 +1,15 @@
-/**
- * Familee - making `@/...` mean `src/...` for the unit tests
- *
- * The application is compiled by Next.js, which reads the alias from tsconfig.json. A unit test runs
- * under plain Node, which does not, so the same prefix is resolved here: the hook is registered when
- * the test runner loads this file (`node --import ./tests/loader.mjs --test tests/`).
- */
-
-import { statSync } from "node:fs";
-import { registerHooks } from "node:module";
+/** Shared suite unit preload: application aliases and disposable worker environment. */
 import path from "node:path";
-import { fileURLToPath, pathToFileURL } from "node:url";
-
-// Environment variables for tests: lib/env.ts reads them on import.
-process.env.DATABASE_URL ??= "postgres://familee:familee@localhost:5432/familee";
-process.env.BETTER_AUTH_SECRET ??= "test-secret-0123456789abcdef0123456789";
+import { fileURLToPath } from "node:url";
+import { installTestEnvironment } from "./test-environment.mjs";
+import "./resolve.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-
-registerHooks({
-    resolve(specifier, context, nextResolve) {
-        let base;
-        if (specifier.startsWith("@/")) {
-            base = path.join(root, "src", specifier.slice(2));
-        } else if (
-            specifier.startsWith(".") &&
-            context.parentURL?.startsWith(pathToFileURL(root).href)
-        ) {
-            base = fileURLToPath(new URL(specifier, context.parentURL));
-        } else {
-            return nextResolve(specifier, context);
-        }
-        for (const candidate of [base, `${base}.ts`, `${base}.tsx`, path.join(base, "index.ts")]) {
-            try {
-                if (statSync(candidate).isFile()) {
-                    return { url: pathToFileURL(candidate).href, shortCircuit: true };
-                }
-            } catch {
-                // not there - try the next candidate
-            }
-        }
-        // A directory specifier (e.g. "@/db/schema") resolves to its index.ts,
-        // as the bundler does; plain Node ESM refuses directory imports.
-        try {
-            if (statSync(base).isDirectory()) {
-                return { url: pathToFileURL(path.join(base, "index.ts")).href, shortCircuit: true };
-            }
-        } catch {
-            // not a directory either - fall through to the default resolver
-        }
-        return nextResolve(specifier, context);
-    },
-});
+const runner = process.execArgv.includes("--test");
+const testFile = process.argv.slice(1).some((arg) => /\.test\.(?:mjs|[cm]?ts|tsx|js)$/.test(arg));
+if (process.execArgv.some((arg) => arg === "--test-isolation=none")) {
+  throw new Error("Unit tests require process isolation");
+}
+// Node's parent runner must not publish a DB URL that its workers could inherit.
+// Standalone SQL contracts import the resolver with their own explicit disposable DSN.
+if (testFile && (!runner || process.env.NODE_TEST_CONTEXT !== undefined)) installTestEnvironment(root);

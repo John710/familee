@@ -72,6 +72,25 @@
             "formatter": {
                 "indentWidth": 2
             }
+        },
+        {
+            "includes": [
+                "scripts/check-suite.mjs",
+                "scripts/suite-files.json",
+                "tests/suite-sync.test.mjs",
+                "tests/loader.mjs",
+                "tests/resolve.mjs",
+                "tests/test-environment.mjs",
+                "tests/test-harness.test.mjs"
+            ],
+            "formatter": {
+                "indentWidth": 2
+            },
+            "json": {
+                "formatter": {
+                    "indentWidth": 2
+                }
+            }
         }
     ],
     "formatter": {
@@ -104,8 +123,14 @@
         }
     },
     "tailwind": {
-        "mergeFunctions": ["cn", "clsx", "twMerge"],
-        "variantFunctions": ["cva"]
+        "mergeFunctions": [
+            "cn",
+            "clsx",
+            "twMerge"
+        ],
+        "variantFunctions": [
+            "cva"
+        ]
     },
     "javascript": {
         "formatter": {

@@ -355,3 +355,9 @@ Set `TEST_APP` to the project name (`homehub`, `familee` or `finapp`); Familee's
 ## Shared application controls
 
 The suite header, desktop/mobile navigation, account menu, language and theme controls, help dialog, notification feed, and footer share one implementation across HomeHub, Familee and FinApp. Help lists the implemented Ctrl/Cmd+K, ?, and Escape shortcuts. Notification failures remain visible and can be retried; failed read requests keep unread counts intact. Shared React/DOM contracts cover these controls alongside the modal contracts.
+
+## Keeping suite copies in sync
+
+Run `node scripts/check-suite.mjs` to verify copied suite sources against the shared manifest. Pass `--peer homehub=../homehub`, `--peer familee=../familee`, `--peer finapp=../finapp`, and `--peer homebro=../homebro` as needed, omitting this project or pointing it to the same checkout. Add `--refresh` only after copying deliberate changes to all four checkouts: refresh rejects different sources and needs all four repositories. Commit identical manifests. Only CRLF is normalized; the HomeBro CPU sampler is checked as an embedded region. The checker neither downloads nor executes peer code.
+
+Unit workers use the same isolated preload as HomeHub: unset inherited `DATABASE_URL` and `DATABASE_URL_FILE` before `npm test`. Each worker owns a temporary SQLite database, data and media directories and removes them on exit. Application settings come from dummy project defaults; production OIDC/secrets/network settings are not inherited. Separate SQL integration contracts use `tests/resolve.mjs` with explicitly prepared disposable databases. Process isolation is required.
