@@ -1,92 +1,13 @@
 "use client";
-
-/**
- * Familee - setting a new password from a reset link.
- *
- * The token comes from the link the administrator handed out. On success the
- * person is sent to the sign-in page. Every session of the account has been ended
- * by then (revokeSessionsOnPasswordReset in src/lib/auth.ts), so whoever knew the
- * old password is signed out too.
- */
-
-import { Check } from "lucide-react";
-import { useRouter } from "next/navigation";
-import { useTranslations } from "next-intl";
-import { type FormEvent, useState, useTransition } from "react";
-
-import { authClient } from "@/lib/auth-client";
-import { PASSWORD_MIN } from "@/lib/validation";
-
-export function ResetPasswordForm({ token, signInPath }: { token: string; signInPath: string }) {
-    const t = useTranslations();
-    const router = useRouter();
-    const [error, setError] = useState<string | null>(null);
-    const [pending, startTransition] = useTransition();
-
-    function onSubmit(event: FormEvent<HTMLFormElement>) {
-        event.preventDefault();
-        const form = new FormData(event.currentTarget);
-        const password = String(form.get("password") ?? "");
-        const repeat = String(form.get("passwordRepeat") ?? "");
-
-        if (password !== repeat) {
-            setError(t("validation.passwordsDiffer"));
-            return;
-        }
-
-        setError(null);
-        startTransition(async () => {
-            const result = await authClient.resetPassword({ newPassword: password, token });
-            if (result.error) {
-                setError(t("auth.resetInvalid"));
-                return;
-            }
-            router.replace(signInPath);
-        });
-    }
-
-    return (
-        <form onSubmit={onSubmit} className="card card-border bg-base-100 w-full max-w-sm">
-            <div className="card-body gap-4">
-                <h1 className="font-serif text-2xl font-semibold">{t("auth.resetTitle")}</h1>
-                <p className="text-base-content/70 text-sm">{t("auth.resetSubtitle")}</p>
-
-                <label className="flex flex-col gap-1.5">
-                    <span className="text-sm font-medium">{t("auth.newPassword")}</span>
-                    <input
-                        name="password"
-                        type="password"
-                        required
-                        minLength={PASSWORD_MIN}
-                        autoComplete="new-password"
-                        className="input w-full"
-                    />
-                    <span className="text-base-content/60 text-xs">{t("auth.passwordHint")}</span>
-                </label>
-
-                <label className="flex flex-col gap-1.5">
-                    <span className="text-sm font-medium">{t("auth.passwordConfirm")}</span>
-                    <input
-                        name="passwordRepeat"
-                        type="password"
-                        required
-                        minLength={PASSWORD_MIN}
-                        autoComplete="new-password"
-                        className="input w-full"
-                    />
-                </label>
-
-                {error && (
-                    <p role="alert" className="text-error text-sm">
-                        {error}
-                    </p>
-                )}
-
-                <button type="submit" className="btn btn-primary w-full" disabled={pending}>
-                    <Check className="size-4" />
-                    {t("auth.resetSubmit")}
-                </button>
-            </div>
-        </form>
-    );
+import {useTranslations} from "next-intl";
+import {useRouter} from "next/navigation";
+import {AccountForm} from "@/components/auth/account-form";
+import {authClient} from "@/lib/auth-client";
+import {PASSWORD_MIN} from "@/lib/validation";
+export function ResetPasswordForm({token,signInPath}:{token:string;signInPath:string}){
+ const t=useTranslations("suiteAuth");const tr=useTranslations("auth");const router=useRouter();
+ return <AccountForm title={t("reset")} hint={t("resetHint")} submitLabel={t("savePassword")}
+  fields={[{name:"password",label:t("password"),type:"password",autoComplete:"new-password",required:true,minLength:PASSWORD_MIN},{name:"passwordConfirm",label:t("passwordConfirm"),type:"password",autoComplete:"new-password",required:true,minLength:PASSWORD_MIN}]}
+  onSubmit={async values=>{const result=await authClient.resetPassword({newPassword:values.password,token});if(result.error)throw new Error(tr("resetInvalid"));router.replace(signInPath);router.refresh();}}/>;
 }
+

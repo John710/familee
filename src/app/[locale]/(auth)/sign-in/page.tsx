@@ -13,7 +13,7 @@ import { SignInForm } from "@/components/auth/sign-in-form";
 import { localizedPath } from "@/i18n/paths";
 import { routing } from "@/i18n/routing";
 import { oidcEnabled, oidcProviderName } from "@/lib/env";
-import { safeNextPath } from "@/lib/safe-path";
+import { safeNextPath } from "@/lib/safe-next";
 import { getCurrentUser } from "@/lib/session";
 
 type Params = { locale: string };
@@ -31,19 +31,19 @@ export default async function SignInPage({
     setRequestLocale(locale);
 
     const { next, error } = await searchParams;
-    const target = safeNextPath(next);
+    const target = safeNextPath(next, "/trees");
 
     if (await getCurrentUser()) {
         redirect(localizedPath(locale, target));
     }
 
     return (
-        <div className="flex justify-center py-10">
+
             <SignInForm
                 next={localizedPath(locale, target)}
                 oidcProviderName={oidcEnabled ? oidcProviderName : undefined}
                 oidcFailed={error !== undefined}
             />
-        </div>
+
     );
 }

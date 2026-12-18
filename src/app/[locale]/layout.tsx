@@ -1,3 +1,5 @@
+import {localeBootstrapScript} from "@/i18n/locale-bootstrap";
+import {localeCookieName,locales} from "@/i18n/catalogue-config";
 /**
  * Familee - the frame of every page under a locale
  *
@@ -12,12 +14,12 @@ import { notFound } from "next/navigation";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import type { ReactNode } from "react";
-import { AppHeader } from "@/components/layout/app-header";
-import { SiteFooter } from "@/components/layout/site-footer";
+
+
 import { ConfirmProvider } from "@/components/providers/confirm-provider";
 import { ThemeProvider } from "@/components/providers/theme-provider";
 import { routing } from "@/i18n/routing";
-import { shellLabels } from "@/lib/shell-types";
+
 import "../globals.css";
 
 /**
@@ -95,8 +97,7 @@ export default async function LocaleLayout({
     /** Makes it possible to render pages with translations statically. */
     setRequestLocale(locale);
 
-    const t = await getTranslations("app");
-    const labels = shellLabels(await getTranslations("shell"));
+
 
     return (
         <html
@@ -104,28 +105,13 @@ export default async function LocaleLayout({
             className={`${inter.variable} ${literata.variable}`}
             suppressHydrationWarning
         >
+            <head><script // biome-ignore lint/security/noDangerouslySetInnerHtml: fixed bootstrap with JSON-escaped build-time configuration
+ dangerouslySetInnerHTML={{__html:localeBootstrapScript({cookieName:localeCookieName,locales,serverLocale:locale})}} /></head>
             <body className="flex min-h-dvh flex-col antialiased">
                 <NextIntlClientProvider>
                     <ThemeProvider>
                         <ConfirmProvider>
-                            <a
-                                href="#content"
-                                className="focus:rounded-field focus:bg-base-100 sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:px-4 focus:py-2 focus:shadow-lg"
-                            >
-                                {t("skipToContent")}
-                            </a>
-
-                            <AppHeader />
-
-                            <main
-                                id="content"
-                                tabIndex={-1}
-                                className="mx-auto w-full max-w-6xl flex-1 px-4 py-8"
-                            >
-                                {children}
-                            </main>
-
-                            <SiteFooter name={t("title")} labels={labels} />
+                            {children}
                         </ConfirmProvider>
                     </ThemeProvider>
                 </NextIntlClientProvider>

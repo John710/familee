@@ -1,7 +1,7 @@
 import { TreeDeciduous } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
 import { HeaderAccount } from "@/components/layout/account-controls";
-import { CommandPalette, CommandPaletteButton } from "@/components/layout/command-palette";
+import { AppPalette, AppPaletteButton } from "@/components/layout/app-palette";
 import { HeaderNotifications } from "@/components/layout/header-notifications";
 import { SiteHeader } from "@/components/layout/site-header";
 import { localeNames } from "@/i18n/locale-names";
@@ -21,7 +21,7 @@ export async function AppHeader() {
             icon={<TreeDeciduous className="size-5 shrink-0" aria-hidden />}
             links={user ? [{ href: localizedPath(locale, "/trees"), label: t("tree.many") }] : []}
             labels={shellLabels(await getTranslations("shell"))}
-            search={user ? <CommandPaletteButton /> : null}
+            search={user ? <AppPaletteButton /> : null}
             bell={user ? <HeaderNotifications birthdays={birthdays} /> : null}
             account={
                 user ? (
@@ -33,7 +33,7 @@ export async function AppHeader() {
                 )
             }
         >
-            {user && <CommandPalette />}
+            {user && <AppPalette />}
         </SiteHeader>
     );
 }

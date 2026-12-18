@@ -49,9 +49,9 @@ export default async function InvitePage({ params }: { params: Promise<Params> }
 
     const header = (
         <header className="flex flex-col gap-1">
-            <h1 className="font-serif text-2xl font-semibold">
+            <h2 className="font-serif text-lg font-semibold">
                 {t("auth.invitationTitle", { tree: invitation.treeTitle })}
-            </h1>
+            </h2>
             <p className="text-base-content/70 text-sm">
                 {t("auth.invitationRole", {
                     role: t(`enums.member_role.${invitation.role}`),
@@ -65,8 +65,8 @@ export default async function InvitePage({ params }: { params: Promise<Params> }
             return <Notice message={t("auth.invitationEmailMismatch")} />;
         }
         return (
-            <section className="card card-border bg-base-100 mx-auto w-full max-w-md">
-                <div className="card-body gap-5">
+            <section className="flex flex-col gap-4">
+                <div className="flex flex-col gap-4">
                     {header}
                     <InviteAcceptForm
                         token={token}
@@ -89,8 +89,8 @@ export default async function InvitePage({ params }: { params: Promise<Params> }
 
     if (existing) {
         return (
-            <section className="card card-border bg-base-100 mx-auto w-full max-w-md">
-                <div className="card-body gap-4">
+            <section className="flex flex-col gap-4">
+                <div className="flex flex-col gap-4">
                     {header}
                     <p className="text-sm">{t("auth.accountExists")}</p>
                     <Link
@@ -105,8 +105,8 @@ export default async function InvitePage({ params }: { params: Promise<Params> }
     }
 
     return (
-        <section className="card card-border bg-base-100 mx-auto w-full max-w-md">
-            <div className="card-body gap-5">
+        <section className="flex flex-col gap-4">
+            <div className="flex flex-col gap-4">
                 {header}
                 <p className="text-base-content/70 text-sm">{invitation.email}</p>
                 <InviteAcceptForm
@@ -122,8 +122,8 @@ export default async function InvitePage({ params }: { params: Promise<Params> }
 
 function Notice({ message }: { message: string }) {
     return (
-        <section className="card card-border bg-base-100 mx-auto w-full max-w-md">
-            <div className="card-body">
+        <section className="flex flex-col gap-4">
+            <div className="flex flex-col gap-4">
                 <p role="status" className="text-sm">
                     {message}
                 </p>
