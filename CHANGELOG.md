@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Use dialect-aware photo event/gallery predicates and portable null-last ordering instead of literal PostgreSQL schema names and PostgreSQL-only ordering syntax.
+
 - Separate photo read models and upload ingestion from photo mutations; update consumers directly and preserve SQL, ownership and file-handling behavior without compatibility re-export modules.
 
 - Share locale negotiation, catalogue fallback and date/number format settings across the suite; API and UI messages fall back to Russian independently of the default URL language.

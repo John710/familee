@@ -1,5 +1,5 @@
 /** Photo and media read models; querying galleries never loads the upload processor. */
-import { and, asc, desc, eq, inArray, sql } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, isNull, sql } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { type MediaVariantName } from "@/lib/media-storage";
 
@@ -192,7 +192,7 @@ export async function listTreePhotos(treeId: string): Promise<TreePhoto[]> {
         .where(eq(schema.media.treeId, treeId))
         // The photographs whose day is known come first, newest of them leading; the rest - the
         // scans and the pictures of an unknown year - follow by the day they were uploaded.
-        .orderBy(sql`${schema.media.takenStart} desc nulls last`, desc(schema.media.createdAt));
+        .orderBy(asc(isNull(schema.media.takenStart)), desc(schema.media.takenStart), desc(schema.media.createdAt));
 
     // The names of the people, so that a photograph of an event names the person the event belongs to.
     const cards = await db
@@ -342,12 +342,12 @@ export async function listLooseMedia(treeId: string): Promise<LooseMedia[]> {
         .from(schema.media)
         .where(
             sql`${schema.media.treeId} = ${treeId}
-                and not exists (select 1 from familee.media_links ml
-                                 left join familee.events e on e.id = ml.event_id
-                                 where ml.media_id = ${schema.media.id}
-                                   and (ml.person_id is not null or e.person_id is not null))`,
+                and not exists (select 1 from ${schema.mediaLinks}
+                                 left join ${schema.events} on ${schema.events.id} = ${schema.mediaLinks.eventId}
+                                 where ${schema.mediaLinks.mediaId} = ${schema.media.id}
+                                   and (${schema.mediaLinks.personId} is not null or ${schema.events.personId} is not null))`,
         )
-        .orderBy(sql`${schema.media.takenStart} desc nulls last`, desc(schema.media.createdAt));
+        .orderBy(asc(isNull(schema.media.takenStart)), desc(schema.media.takenStart), desc(schema.media.createdAt));
     if (rows.length === 0) return [];
 
     const ids = rows.map((row) => row.mediaId);

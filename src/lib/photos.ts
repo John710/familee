@@ -332,12 +332,13 @@ async function eventInTree(treeId: string, eventId: string): Promise<boolean> {
             sql`${schema.events.id} = ${eventId}
                 and ${schema.events.treeId} = ${treeId}
                 and (
-                    exists (select 1 from familee.persons p
-                             where p.id = ${schema.events.personId} and p.deleted_at is null)
-                    or exists (select 1 from familee.family_partners fp
-                               join familee.persons fp_p on fp_p.id = fp.person_id
-                               where fp.family_id = ${schema.events.familyId}
-                                 and fp_p.deleted_at is null)
+                    exists (select 1 from ${schema.persons}
+                             where ${schema.persons.id} = ${schema.events.personId}
+                               and ${schema.persons.deletedAt} is null)
+                    or exists (select 1 from ${schema.familyPartners}
+                               join ${schema.persons} on ${schema.persons.id} = ${schema.familyPartners.personId}
+                               where ${schema.familyPartners.familyId} = ${schema.events.familyId}
+                                 and ${schema.persons.deletedAt} is null)
                 )`,
         )
         .limit(1);
