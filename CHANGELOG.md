@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Reject whitespace-only file secrets before fallback generation and isolate SQL fixture child environments from production settings.
+
 - Replace inherited database defaults with isolated per-worker SQLite/data/media fixtures, dummy settings and cleanup; share pure module resolution with the suite.
 
 - Add an offline shared-source manifest gate and cross-repository drift/refresh contracts, including the CPU sampler embedded in HomeBro.

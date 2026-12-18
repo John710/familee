@@ -377,3 +377,5 @@ Deployment remains an explicit operation. Public examples must use operator-supp
 Photo reads, mutations and upload ingestion have separate modules. Gallery queries avoid loading the upload processor; callers retain the same tree ownership and media contracts.
 
 Photo gallery queries use dialect-aware table identifiers and portable ordering with undated media last.
+
+Whitespace-only file secrets are rejected before fallback generation or startup. SQL fixture child processes inherit OS settings and explicit dummy/fixture values, excluding production secret files, proxies and Node preload flags.
