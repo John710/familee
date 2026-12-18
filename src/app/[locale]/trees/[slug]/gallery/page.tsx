@@ -16,7 +16,7 @@ import { Link } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
 import { listPersonCards } from "@/lib/people";
 import { cropStyle, type PhotoCrop } from "@/lib/photo-crop";
-import { listLooseMedia, listTreePhotos } from "@/lib/photos";
+import { listLooseMedia, listTreePhotos } from "@/lib/photo-queries";
 import { atLeast, type MemberRole } from "@/lib/roles";
 import { requireUser } from "@/lib/session";
 import { getTreeAccess } from "@/lib/tree-access";

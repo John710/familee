@@ -12,7 +12,7 @@ import { Readable } from "node:stream";
 import { contentRange, parseByteRange } from "@/lib/http-range";
 import { inlineable } from "@/lib/media-kind";
 import { type MediaVariantName, mediaFileSize, openMediaFile } from "@/lib/media-storage";
-import { findMediaFile } from "@/lib/photos";
+import { findMediaFile } from "@/lib/photo-queries";
 
 const VARIANTS: readonly MediaVariantName[] = ["thumb", "medium", "original"];
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
