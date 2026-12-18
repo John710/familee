@@ -39,7 +39,7 @@ import { todayIn, upcomingBirthdays } from "@/lib/age";
 import { BIRTHDAY_DAYS, birthdayInput } from "@/lib/birthdays";
 import { listAccountStandings, listMembers, listPendingInvitations } from "@/lib/invitations";
 import { listPersonCards } from "@/lib/people";
-import { listTreePhotos } from "@/lib/photos";
+import { listTreePhotos } from "@/lib/photo-queries";
 import { type AccountStanding, atLeast, canManageMember, canResetAccount } from "@/lib/roles";
 import { requireUser } from "@/lib/session";
 import { getTreeAccess } from "@/lib/tree-access";

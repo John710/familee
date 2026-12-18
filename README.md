@@ -355,3 +355,5 @@ Set `TEST_APP` to the project name (`homehub`, `familee` or `finapp`); Familee's
 ## Shared application controls
 
 The suite header, desktop/mobile navigation, account menu, language and theme controls, help dialog, notification feed, and footer share one implementation across HomeHub, Familee and FinApp. Help lists the implemented Ctrl/Cmd+K, ?, and Escape shortcuts. Notification failures remain visible and can be retried; failed read requests keep unread counts intact. Shared React/DOM contracts cover these controls alongside the modal contracts.
+
+Photo reads, mutations and upload ingestion have separate modules. Gallery queries avoid loading the upload processor; callers retain the same tree ownership and media contracts.

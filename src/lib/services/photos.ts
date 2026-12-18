@@ -11,17 +11,8 @@ import { writeAudit } from "@/lib/audit";
 import { deleteLooseMediaData } from "@/lib/deletion";
 import { removeMediaFiles } from "@/lib/media-storage";
 import { normalizeCrop } from "@/lib/photo-crop";
-import {
-    movePhoto,
-    type PhotoCrop,
-    removePersonPhoto,
-    removePhotoLink,
-    setMainPhoto,
-    setPhotoCaption,
-    setPhotoDate,
-    setPhotoPeople,
-    setPortraitCrop,
-} from "@/lib/photos";
+import { type PhotoCrop } from "@/lib/photo-queries";
+import { movePhoto, removePersonPhoto, removePhotoLink, setMainPhoto, setPhotoCaption, setPhotoDate, setPhotoPeople, setPortraitCrop } from "@/lib/photos";
 import { atLeast, type MemberRole } from "@/lib/roles";
 import { getCurrentUser } from "@/lib/session";
 import { getTreeAccess } from "@/lib/tree-access";

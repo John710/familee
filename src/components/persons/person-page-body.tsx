@@ -30,7 +30,7 @@ import {
     listSources,
 } from "@/lib/library";
 import { getPersonForEdit, listAdditionalNames, listOtherEvents } from "@/lib/people";
-import { listEventPhotos, listPersonPhotos, listPhotoPeople } from "@/lib/photos";
+import { listEventPhotos, listPersonPhotos, listPhotoPeople } from "@/lib/photo-queries";
 import { atLeast } from "@/lib/roles";
 import { listOtherEventTypes } from "@/lib/services/records";
 import { requireUser } from "@/lib/session";

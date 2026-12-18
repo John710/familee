@@ -13,7 +13,7 @@ import { GalleryGrid, type GalleryPhoto } from "@/components/media/gallery-grid"
 import { Link } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
 import { listPersonCards } from "@/lib/people";
-import { listPersonAlbum, listPhotoPeople } from "@/lib/photos";
+import { listPersonAlbum, listPhotoPeople } from "@/lib/photo-queries";
 import { requireUser } from "@/lib/session";
 import { getTreeAccess } from "@/lib/tree-access";
 
