@@ -1,29 +1,37 @@
-# Everything that has no business being inside the image. The smaller the
-# context, the faster the build and the less often it invalidates layer cache.
-.git
-.gitignore
-.dockerignore
-Dockerfile
-docker-compose*.yml
 node_modules
+**/node_modules
 .next
 out
-build
+dist
+.git
+.github
 .env
 .env.*
+**/.env
+**/.env.*
 !.env.example
-*.md
-!README.md
-.idea
-.vscode
+data
 media
 backups
-# Personal material: docs/ holds the family's own GEDCOM and notes. A bare `*.ged` matches only
-# the root, so the patterns reach into every folder.
 docs
+tests
+*.md
+*.mmdb
+**/*.mmdb
 **/*.ged
 **/*.GED
+*.tsbuildinfo
+compose.server.yml
 .mcp.json
 .claude
-tools
-*.tsbuildinfo
+.dashboard
+.qoder
+.zcode
+.idea
+.vscode
+.audit-*
+tools/*
+!tools/shoutrrr
+scripts/test-*
+scripts/check-*
+scripts/release*

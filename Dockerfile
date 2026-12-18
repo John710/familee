@@ -22,7 +22,7 @@
 FROM node:26-alpine AS base
 
 # libc6-compat is required by native modules (sharp) on musl systems.
-RUN apk add --no-cache libc6-compat
+RUN apk add --no-cache ca-certificates libc6-compat tini
 
 ENV NEXT_TELEMETRY_DISABLED=1
 
@@ -39,9 +39,11 @@ COPY package.json package-lock.json ./
 # better-sqlite3 is a native module: in case there is no prebuild for
 # node:26-alpine it is compiled here (the tools never reach the final image).
 RUN apk add --no-cache python3 make g++
-RUN npm ci \
- && mkdir -p /drivers \
- && for p in postgres better-sqlite3 node-addon-api drizzle-orm mysql2 aws-ssl-profiles generate-function iconv-lite long lru.min sql-escaper safer-buffer is-property; do cp -r "node_modules/$p" /drivers/; done
+COPY scripts/stage-drivers.mjs ./scripts/stage-drivers.mjs
+RUN --mount=type=cache,target=/root/.npm npm ci --no-audit --fund=false && \
+    node scripts/stage-drivers.mjs /drivers postgres mysql2 better-sqlite3 drizzle-orm && \
+    rm -rf node_modules/better-sqlite3 && \
+    cp -a /drivers/better-sqlite3 node_modules/better-sqlite3
 
 # ─── Build ──────────────────────────────────────────────────────────
 FROM base AS builder
@@ -77,11 +79,11 @@ ENV NODE_ENV=production \
 
 # tini forwards signals properly: `docker compose stop` shuts Node.js down
 # in an orderly way instead of hitting the timeout.
-RUN apk add --no-cache tini
+
 
 # The photographs directory is the mount point of the familee_media volume.
 # Its owner is the built-in node user (uid 1000) that comes with the image.
-RUN mkdir -p /data/media && chown node:node /data && chown -R node:node /data/media
+RUN mkdir -p /data/media /app/data /app/.next/cache && chown node:node /data && chown -R node:node /data/media /app/data /app/.next/cache
 
 COPY --from=builder --chown=node:node /app/public ./public
 COPY --from=builder --chown=node:node /app/.next/standalone ./
@@ -101,10 +103,14 @@ COPY --from=builder --chown=node:node /app/db/migrations-mysql ./db/migrations-m
 COPY --from=builder --chown=node:node /app/db/migrate.mjs ./db/migrate.mjs
 COPY --from=builder --chown=node:node /app/db/seed.sql ./db/seed.sql
 COPY --from=builder --chown=node:node /app/scripts/entrypoint.mjs ./scripts/entrypoint.mjs
+COPY --from=builder --chown=node:node /app/scripts/runtime-env.mjs ./scripts/runtime-env.mjs
+COPY --from=builder --chown=node:node /app/scripts/runtime-start.mjs ./scripts/runtime-start.mjs
 COPY --from=builder --chown=node:node /app/src/lib/env-parsers.mjs ./src/lib/env-parsers.mjs
 
 USER node
 EXPOSE 3000
+HEALTHCHECK --interval=30s --timeout=10s --start-period=60s --retries=3 \
+  CMD node -e "const port=process.env.PORT?.trim()||'3000';fetch('http://127.0.0.1:'+port+'/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
 
 ENTRYPOINT ["/sbin/tini", "--"]
 CMD ["node", "scripts/entrypoint.mjs"]
