@@ -17,6 +17,7 @@
         ]
     },
     "overrides": [
+        { "includes": ["scripts/suite-files.json"], "json": { "formatter": { "indentWidth": 2 } } },
         {
             "includes": [
                 "src/lib/rate-limit-store.ts",
@@ -67,7 +68,20 @@
                 "src/i18n/server-locale.ts",
                 "src/i18n/request.ts",
                 "src/i18n/settings.ts",
-                "tests/i18n-core.test.ts"
+                "tests/i18n-core.test.ts",
+                "scripts/runtime-env.mjs",
+                "scripts/runtime-start.mjs",
+                "scripts/test-unit.mjs",
+                "scripts/test-container.mjs",
+                "scripts/test-databases.mjs",
+                "scripts/stage-drivers.mjs",
+                "scripts/release-notes.mjs",
+                "scripts/release.mjs",
+                "scripts/check-suite.mjs",
+                "tests/runtime-env.test.mjs",
+                "tests/stage-drivers.test.mjs",
+                "tests/release.test.mjs",
+                "tests/suite-sync.test.mjs"
             ],
             "formatter": {
                 "indentWidth": 2
