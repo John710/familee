@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Publish photo rows and variants atomically and preserve the winning files during concurrent uploads.
+
 - Share iCalendar text serialization across Familee and FinApp while retaining existing event IDs and schedules.
 
 - Reject whitespace-only file secrets before fallback generation and isolate SQL fixture child environments from production settings.

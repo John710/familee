@@ -381,3 +381,5 @@ Photo gallery queries use dialect-aware table identifiers and portable ordering 
 Whitespace-only file secrets are rejected before fallback generation or startup. SQL fixture child processes inherit OS settings and explicit dummy/fixture values, excluding production secret files, proxies and Node preload flags.
 
 Calendar feeds in Familee and FinApp share iCalendar text escaping, UTF-8 line folding, and CRLF serialization. Each app keeps its existing event identifiers and recurrence rules.
+
+Photo ingestion publishes the media row and its variants in one database transaction. Concurrent uploads with the same checksum reuse the committed photo.

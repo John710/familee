@@ -20,6 +20,8 @@
         { "includes": ["scripts/suite-files.json"], "json": { "formatter": { "indentWidth": 2 } } },
         {
             "includes": [
+                "src/lib/db-batch-adapters.ts",
+                "src/lib/db-write-batch.ts",
                 "src/lib/ical-text.ts",
                 "src/lib/rate-limit-store.ts",
                 "tests/rate-limit-store.test.ts",

@@ -10,6 +10,7 @@
  * cached in globalThis to avoid exhausting the server's connections.
  */
 
+import { createNativeWriteBatch } from "@/lib/db-batch-adapters";
 import fs from "node:fs";
 import path from "node:path";
 
@@ -68,7 +69,10 @@ function resolveDbFile(url: string): string {
 }
 
 let dbImpl: unknown;
+let atomicWrites: ReturnType<typeof createNativeWriteBatch>;
+export { atomicWrites as writeBatch };
 if (dialect === "pg" && client) {
+    atomicWrites = createNativeWriteBatch("postgres-js", client);
     dbImpl = drizzlePg(client, {
         schema: pgSchema,
         casing: "snake_case",
@@ -77,6 +81,7 @@ if (dialect === "pg" && client) {
 } else if (dialect === "mysql") {
     const pool = createMysqlPool(databaseUrl);
     dbImpl = drizzleMysql(pool, { schema: mysqlSchema, mode: "default" });
+    atomicWrites = createNativeWriteBatch("mysql", pool);
 } else {
     const dbFile = resolveDbFile(databaseUrl);
     fs.mkdirSync(path.dirname(dbFile), { recursive: true });
@@ -84,6 +89,7 @@ if (dialect === "pg" && client) {
     sqlite.pragma("journal_mode = WAL");
     sqlite.pragma("foreign_keys = ON");
     dbImpl = drizzleSqlite(sqlite, { schema: sqliteSchema });
+    atomicWrites = createNativeWriteBatch("sqlite", sqlite);
 }
 
 /**

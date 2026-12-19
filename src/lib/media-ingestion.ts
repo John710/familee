@@ -2,10 +2,11 @@
 import type { PhotoError } from "@/lib/photos";
 import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { and, eq } from "drizzle-orm";
-import { db, schema } from "@/db";
+import { db, schema, writeBatch } from "@/db";
+import { WriteBatchError } from "@/lib/db-write-batch";
 import { exifDateFrom, exifDay } from "@/lib/exif-date";
 import { classifyMedia, type MediaKind } from "@/lib/media-kind";
-import { binaryKey, type MediaVariantName, removeMediaFiles, variantKeys, writeMediaFile } from "@/lib/media-storage";
+import { binaryKey, mediaFileSize, type MediaVariantName, removeMediaFiles, variantKeys, writeMediaFile } from "@/lib/media-storage";
 import { processPhoto } from "@/lib/photo-process";
 import { isUniqueViolation } from "@/lib/sql-errors";
 
@@ -40,7 +41,7 @@ export async function storeMedia(input: {
             and(eq(schema.media.treeId, input.treeId), eq(schema.media.checksumSha256, checksum)),
         )
         .limit(1);
-    if (existing) return { ok: true, mediaId: existing.id, kind: existing.kind, existed: true };
+    if (existing) return adoptExisting(input.treeId, checksum);
 
     const classified = classifyMedia(input.declaredType, input.originalFilename);
     if (!classified.processable) {
@@ -73,32 +74,24 @@ export async function storeMedia(input: {
         // never throws, so a broken Exif block costs nothing but a missing date.
         const moment = exifDateFrom(input.source);
         const mediaId = randomUUID();
-        try {
-            await db.insert(schema.media).values({
-                id: mediaId,
-                treeId: input.treeId,
-                kind: "photo",
-                storageKey: keys.original,
-                checksumSha256: checksum,
-                originalFilename: input.originalFilename,
-                mimeType: "image/webp",
-                byteSize: photo.variants.original.data.length,
-                width: photo.width,
-                height: photo.height,
-                takenStart: moment ? exifDay(moment) : null,
-                takenQualifier: "exact",
-                takenPrecision: "day",
-                uploadedBy: input.userId,
-            });
-        } catch (error) {
-            // Another request stored the same bytes first: drop ours and adopt theirs.
-            if (isUniqueViolation(error)) {
-                await removeMediaFiles(written);
-                return await adoptExisting(input.treeId, checksum);
-            }
-            throw error;
-        }
-        await db.insert(schema.mediaVariants).values(
+        await writeBatch([
+            db.insert(schema.media).values({
+            id: mediaId,
+            treeId: input.treeId,
+            kind: "photo",
+            storageKey: keys.original,
+            checksumSha256: checksum,
+            originalFilename: input.originalFilename,
+            mimeType: "image/webp",
+            byteSize: photo.variants.original.data.length,
+            width: photo.width,
+            height: photo.height,
+            takenStart: moment ? exifDay(moment) : null,
+            takenQualifier: "exact",
+            takenPrecision: "day",
+            uploadedBy: input.userId,
+        }),
+            db.insert(schema.mediaVariants).values(
             names.map((name) => ({
                 mediaId,
                 variant: name,
@@ -108,10 +101,15 @@ export async function storeMedia(input: {
                 height: photo.variants[name].height,
                 byteSize: photo.variants[name].data.length,
             })),
-        );
+        ),
+        ]);
         return { ok: true, mediaId, kind: "photo", existed: false };
-    } catch {
-        await removeMediaFiles(written);
+    } catch (error) {
+        // Only a proved rollback authorizes file cleanup. An uncertain COMMIT may have published them.
+        if (error instanceof WriteBatchError && error.safeToRemoveFiles) {
+            await removeMediaFiles(written);
+            if (isUniqueViolation(error)) return adoptExisting(input.treeId, checksum);
+        }
         return { ok: false, error: "media.errors.failed" };
     }
 }
@@ -135,13 +133,13 @@ async function storeBinary(input: {
     try {
         await writeMediaFile(key, input.source);
     } catch {
+        await removeMediaFiles([key]);
         return { ok: false, error: "media.errors.failed" };
     }
 
     try {
         const mediaId = randomUUID();
-        try {
-            await db.insert(schema.media).values({
+        await writeBatch([db.insert(schema.media).values({
                 id: mediaId,
                 treeId: input.treeId,
                 kind: input.classified.kind,
@@ -151,17 +149,13 @@ async function storeBinary(input: {
                 mimeType: input.classified.mimeType,
                 byteSize: input.source.length,
                 uploadedBy: input.userId,
-            });
-        } catch (error) {
-            if (isUniqueViolation(error)) {
-                await removeMediaFiles([key]);
-                return await adoptExisting(input.treeId, input.checksum);
-            }
-            throw error;
-        }
+            })]);
         return { ok: true, mediaId, kind: input.classified.kind, existed: false };
-    } catch {
-        await removeMediaFiles([key]);
+    } catch (error) {
+        if (error instanceof WriteBatchError && error.safeToRemoveFiles) {
+            await removeMediaFiles([key]);
+            if (isUniqueViolation(error)) return adoptExisting(input.treeId, input.checksum);
+        }
         return { ok: false, error: "media.errors.failed" };
     }
 }
@@ -172,12 +166,16 @@ async function storeBinary(input: {
  */
 async function adoptExisting(treeId: string, checksum: string): Promise<StoredMedia> {
     const [winner] = await db
-        .select({ id: schema.media.id, kind: schema.media.kind })
+        .select({ id: schema.media.id, kind: schema.media.kind, storageKey: schema.media.storageKey })
         .from(schema.media)
         .where(and(eq(schema.media.treeId, treeId), eq(schema.media.checksumSha256, checksum)))
         .limit(1);
-    return winner
-        ? { ok: true, mediaId: winner.id, kind: winner.kind, existed: true }
-        : { ok: false, error: "media.errors.failed" };
+    if (!winner || (await mediaFileSize(winner.storageKey)) === null) return { ok: false, error: "media.errors.failed" };
+    if (winner.kind === "photo") {
+        const variants = await db.select({ variant: schema.mediaVariants.variant, storageKey: schema.mediaVariants.storageKey }).from(schema.mediaVariants).where(eq(schema.mediaVariants.mediaId, winner.id));
+        // Legacy variant sets are allowed; a photo without its original variant is unpublished.
+        if (!variants.some((row) => row.variant === "original") || (await Promise.all(variants.map((row) => mediaFileSize(row.storageKey)))).some((size) => size === null)) return { ok: false, error: "media.errors.failed" };
+    }
+    return { ok: true, mediaId: winner.id, kind: winner.kind, existed: true };
 }
 
