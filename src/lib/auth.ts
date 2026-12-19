@@ -10,8 +10,7 @@
  * db/migrations/0000_init.sql (usePlural and the camelCase properties of the
  * Drizzle mirror in src/db/schema/auth.ts). There is no cache in front of
  * them: sessions are read from Postgres, the sign-in counter lives in the
- * process (see sign-in-guard.ts) and handed-out reset links wait in the
- * verifications table (see reset-link-store.ts).
+ * process (see sign-in-guard.ts). The underlying reset token is verified by Better Auth.
  */
 
 import { drizzleAdapter } from "@better-auth/drizzle-adapter";
@@ -29,7 +28,7 @@ import { env, oidcEnabled } from "@/lib/env";
 import { canOidcCreateAccount } from "@/lib/oidc";
 import { oidcDiscoveryUrl, oidcProfileName } from "@/lib/oidc-profile";
 import { proxyIpOptions } from "@/lib/proxy-ip";
-import { storeResetLink } from "@/lib/reset-link-store";
+import { deliverResetLink } from "@/lib/reset-link-delivery";
 import {
     clearSignInAttempts,
     isSignInPath,
@@ -127,14 +126,14 @@ export const auth = betterAuth({
         disableSignUp: true,
         minPasswordLength: NEW_PASSWORD_MIN,
         maxPasswordLength: NEW_PASSWORD_MAX,
+        resetPasswordTokenExpiresIn: RESET_LINK_SECONDS,
 
         /**
-         * There is no mail server. The reset link is kept for an hour in the verifications
-         * table (see reset-link-store.ts), and an owner or an administrator of a tree takes
-         * it from the members page and hands it to the person (src/lib/services/reset.ts).
+         * An authorized tree administrator hands the link to the member. The delivery
+         * hook is scoped to the issuance call, so there is no shared mailbox of reset URLs.
          */
         sendResetPassword: async ({ user, url }) => {
-            await storeResetLink(user.email, url, RESET_LINK_SECONDS);
+            deliverResetLink(user.id, url);
         },
         /**
          * A reset is how a stolen account is taken back, so it ends every session of the

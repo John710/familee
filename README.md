@@ -361,3 +361,5 @@ Photo reads, mutations and upload ingestion have separate modules. Gallery queri
 Photo gallery queries use dialect-aware table identifiers and portable ordering with undated media last.
 
 Profile identity, avatars, linked credentials, sessions and API keys share the suite transport. The existing Familee keys and their bearer format remain valid.
+
+When a tree administrator issues a password reset link, the generated URL is returned only to that request. Better Auth manages the expiring reset token.
