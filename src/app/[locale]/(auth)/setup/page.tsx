@@ -30,8 +30,8 @@ export default async function SetupPage({ params }: { params: Promise<Params> })
     }
 
     return (
-        <div className="flex justify-center py-10">
+
             <SetupForm next={localizedPath(locale, "/trees")} />
-        </div>
+
     );
 }
