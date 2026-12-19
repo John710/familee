@@ -387,3 +387,22 @@ Photo ingestion publishes the media row and its variants in one database transac
 The release checker shares one lookup across simultaneous requests and caches failed lookups for less time than successful ones.
 
 Run the shared catalogue checker with npm run test:i18n. Every catalogue in the root messages directory must contain the same nonempty text keys, including the required Russian and English catalogues.
+
+### Notification key and persistent directories
+
+Familee includes the same checked Go notification sender as HomeHub and FinApp, installed as `familee-shoutrrr`. The container reads `APP_ENCRYPTION_KEY_FILE`, or preserves the raw base64 `APP_ENCRYPTION_KEY`; when neither is configured it keeps a generated 32-byte key as `.encryption-key` in the existing data directory. Back up that key with encrypted notification settings. The existing session key is kept separately.
+
+The default SQLite file is `/app/data/familee.db`; the default media and generated-key directory is `/data`. Both locations must be persisted when using SQLite. `VOLUME` declares mount points and may create anonymous volumes; it is not a backup or a guarantee that data survives `down`/`up` or volume renewal. Use explicit named or bind mounts. This volume-only fragment belongs inside a complete Compose configuration with its own resource limits, file secrets, selected network addresses and reverse-proxy settings:
+
+```yaml
+services:
+  familee:
+    volumes:
+      - app_database:/app/data
+      - app_media:/data
+volumes:
+  app_database:
+  app_media:
+```
+
+Database/data/media access is checked before generating keys. Startup never changes existing ownership, migrates directories or replaces unreadable keys. Prepare the required permissions explicitly while writers are stopped; keep an independent backup.

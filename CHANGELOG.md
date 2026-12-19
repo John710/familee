@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Package the suite notification sender and prepare persistent data and file secrets for shared delivery settings.
+
 - Use the shared checker for the root message catalogues.
 
 - Use the shared release parser and cache, coalescing concurrent lookups.

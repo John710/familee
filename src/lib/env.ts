@@ -32,6 +32,8 @@ const envSchema = z.object({
      */
     DATABASE_URL: z.string().default("file:./data/familee.db"),
     BETTER_AUTH_SECRET: z.string().min(1, "BETTER_AUTH_SECRET is not set (see .env.example)"),
+    // Preserve raw existing key bytes; the crypto adapter validates the base64 encoding.
+    APP_ENCRYPTION_KEY: z.string().optional(),
     BETTER_AUTH_URL: z
         .string()
         .optional()

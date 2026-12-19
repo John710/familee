@@ -23,7 +23,7 @@ import {
 } from "./runtime-env.mjs";
 import { startApplication } from "./runtime-start.mjs";
 
-loadSecretFiles(["DATABASE_URL", "BETTER_AUTH_SECRET", "OIDC_CLIENT_SECRET"]);
+loadSecretFiles(["DATABASE_URL", "BETTER_AUTH_SECRET", "APP_ENCRYPTION_KEY", "OIDC_CLIENT_SECRET"]);
 
 // Validate before generating secrets, migrating a database or starting Next's standalone server.
 process.env.PORT = String(parsePositiveInteger(process.env.PORT, 3000, "PORT", 65535));
@@ -33,13 +33,18 @@ const dataDir = process.env.DATA_DIR
     ? path.resolve(process.cwd(), process.env.DATA_DIR)
     : path.dirname(path.resolve(process.cwd(), mediaRoot));
 requireWritableDirectory(dataDir);
+requireWritableDirectory(path.resolve(mediaRoot));
+const databaseUrl = process.env.DATABASE_URL ?? "file:./data/familee.db";
+if (!/^(postgres|postgresql|mysql):\/\//.test(databaseUrl)) {
+    const databaseFile = path.resolve(databaseUrl.replace(/^file:/, ""));
+    requireWritableDirectory(path.dirname(databaseFile));
+    requireWritableDatabase(databaseFile);
+}
 
 ensurePersistedSecret("BETTER_AUTH_SECRET", ".better-auth-secret", dataDir, () =>
     randomBytes(32).toString("base64"),
 );
 
-requireWritableDirectory(path.resolve(mediaRoot));
-const databaseUrl = process.env.DATABASE_URL ?? "file:./data/familee.db";
-if (!/^(postgres|postgresql|mysql):\/\//.test(databaseUrl))
-    requireWritableDatabase(path.resolve(databaseUrl.replace(/^file:/, "")));
+ensurePersistedSecret("APP_ENCRYPTION_KEY", ".encryption-key", dataDir, () => randomBytes(32).toString("base64"));
+
 startApplication(path.join(process.cwd(), "db/migrate.mjs"), process.env.SKIP_MIGRATIONS === "1");

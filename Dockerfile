@@ -19,6 +19,15 @@
 # ─── Shared base ────────────────────────────────────────────────────
 # The image is named in FROM itself, not through an ARG: Dependabot reads only a literal FROM
 # (.github/dependabot.yml) and proposes the next Node release here.
+FROM --platform=$BUILDPLATFORM golang:1.27-alpine AS notifications
+WORKDIR /sender
+COPY tools/shoutrrr/go.mod tools/shoutrrr/go.sum ./
+RUN --mount=type=cache,target=/go/pkg/mod go mod download
+COPY tools/shoutrrr/*.go ./
+ARG TARGETARCH
+RUN --mount=type=cache,target=/go/pkg/mod --mount=type=cache,target=/root/.cache/go-build \
+    CGO_ENABLED=0 GOOS=linux GOARCH=$TARGETARCH go build -trimpath -ldflags="-s -w" -o /familee-shoutrrr .
+
 FROM node:26-alpine AS base
 
 # libc6-compat is required by native modules (sharp) on musl systems.
@@ -71,6 +80,7 @@ RUN npm run build
 # ─── Final image ────────────────────────────────────────────────────
 FROM base AS runner
 WORKDIR /app
+COPY --from=notifications /familee-shoutrrr /usr/local/bin/familee-shoutrrr
 
 ENV NODE_ENV=production \
     PORT=3000 \
@@ -107,6 +117,7 @@ COPY --from=builder --chown=node:node /app/scripts/runtime-env.mjs ./scripts/run
 COPY --from=builder --chown=node:node /app/scripts/runtime-start.mjs ./scripts/runtime-start.mjs
 COPY --from=builder --chown=node:node /app/src/lib/env-parsers.mjs ./src/lib/env-parsers.mjs
 
+VOLUME /app/data /data
 USER node
 EXPOSE 3000
 HEALTHCHECK --interval=30s --timeout=10s --start-period=60s --retries=3 \
