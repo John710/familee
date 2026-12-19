@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Add dialect-equivalent storage for browser subscriptions and notification delivery settings.
+
 - Package the suite notification sender and prepare persistent data and file secrets for shared delivery settings.
 
 - Use the shared checker for the root message catalogues.

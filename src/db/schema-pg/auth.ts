@@ -47,6 +47,10 @@ export const users = familee.table(
         twoFactorEnabled: boolean("two_factor_enabled").default(false),
 
         /** Per-type notification switches as JSON (see lib/notify-types.ts); null = all on. */
+        vapidPublicKey: text("vapid_public_key"),
+        vapidPrivateKey: text("vapid_private_key"),
+        vapidSubject: text("vapid_subject"),
+        shoutrrrUrl: text("shoutrrr_url"),
         notificationPrefs: text("notification_prefs"),
 
         /** The one-time "initial-admin" marker: the unique index admits a single first administrator ever (the HomeHub pattern). */

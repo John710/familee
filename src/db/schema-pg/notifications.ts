@@ -5,7 +5,7 @@
  * writes of other members; read and marked read by /api/notifications.
  */
 
-import { index, jsonb, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import { index, uniqueIndex, jsonb, text, timestamp, uuid, varchar } from "drizzle-orm/pg-core";
 
 import { users } from "./auth";
 import { familee } from "./enums";
@@ -38,3 +38,21 @@ export const notifications = familee.table(
 
 export type Notification = typeof notifications.$inferSelect;
 export type NewNotification = typeof notifications.$inferInsert;
+
+/** The endpoint digest provides the same unique key across SQL collations. */
+export const pushSubscriptions = familee.table(
+    "push_subscriptions",
+    {
+        id: uuid("id").primaryKey(),
+        userId: text("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+        endpoint: text("endpoint").notNull(),
+        endpointHash: varchar("endpoint_hash", { length: 64 }).notNull(),
+        p256Dh: text("p256dh").notNull(),
+        auth: text("auth").notNull(),
+        createdAt: timestamp("created_at", { withTimezone: true, mode: "date" }).notNull(),
+    },
+    (t) => [
+        uniqueIndex("push_subscriptions_endpoint_hash_unique").on(t.endpointHash),
+        index("push_subscriptions_user_idx").on(t.userId),
+    ],
+);

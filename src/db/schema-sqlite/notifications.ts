@@ -1,4 +1,4 @@
-import { index, integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
+import { index, uniqueIndex, integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
 
 /**
  * Familee - notifications about tree activity
@@ -39,3 +39,21 @@ export const notifications = sqliteTable(
 
 export type Notification = typeof notifications.$inferSelect;
 export type NewNotification = typeof notifications.$inferInsert;
+
+/** The endpoint digest provides the same unique key across SQL collations. */
+export const pushSubscriptions = sqliteTable(
+    "push_subscriptions",
+    {
+        id: text("id").primaryKey(),
+        userId: text("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+        endpoint: text("endpoint").notNull(),
+        endpointHash: text("endpoint_hash").notNull(),
+        p256Dh: text("p256dh").notNull(),
+        auth: text("auth").notNull(),
+        createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
+    },
+    (t) => [
+        uniqueIndex("push_subscriptions_endpoint_hash_unique").on(t.endpointHash),
+        index("push_subscriptions_user_idx").on(t.userId),
+    ],
+);
