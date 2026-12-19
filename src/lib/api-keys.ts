@@ -7,24 +7,12 @@
  * returns the owning user, or null.
  */
 
-import { createHash, randomBytes } from "node:crypto";
+import { hashApiKeyToken } from "@/lib/api-key-token";
 
 import { eq } from "drizzle-orm";
 
 import { db, schema } from "@/db";
 import type { CurrentUser } from "@/lib/session";
-
-/** The prefix that makes a key recognisable in a configuration file. */
-const PREFIX = "fl_";
-
-export function createApiKeyToken(): { token: string; tokenHash: string; last4: string } {
-    const token = `${PREFIX}${randomBytes(32).toString("base64url")}`;
-    return { token, tokenHash: hashApiKeyToken(token), last4: token.slice(-4) };
-}
-
-export function hashApiKeyToken(token: string): string {
-    return createHash("sha256").update(token, "utf8").digest("hex");
-}
 
 /**
  * The owner of the key in the Authorization header, or null. The token is never compared to a

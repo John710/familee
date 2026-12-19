@@ -24,7 +24,7 @@ import { db, schema } from "@/db";
 import { routing } from "@/i18n/routing";
 import { auth } from "@/lib/auth";
 import { oidcEnabled, oidcProviderName } from "@/lib/env";
-import { linkedAccountInfo } from "@/lib/oidc";
+import { linkedAccountInfo } from "@/lib/oidc-profile";
 import { profileCover } from "@/lib/profile-cover";
 import { listApiKeys } from "@/lib/services/api-keys";
 import { requireUser } from "@/lib/session";

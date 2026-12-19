@@ -406,3 +406,7 @@ volumes:
 ```
 
 Database/data/media access is checked before generating keys. Startup never changes existing ownership, migrates directories or replaces unreadable keys. Prepare the required permissions explicitly while writers are stopped; keep an independent backup.
+
+Profile identity, avatars, linked credentials, sessions and API keys share the suite transport. The existing Familee keys and their bearer format remain valid.
+
+When a tree administrator issues a password reset link, the generated URL is returned only to that request. Better Auth manages the expiring reset token.

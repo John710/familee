@@ -15,7 +15,7 @@ import { writeAudit } from "@/lib/audit";
 import { auth } from "@/lib/auth";
 import { env } from "@/lib/env";
 import { listAccountStandings } from "@/lib/invitations";
-import { takeResetLink } from "@/lib/reset-link-store";
+import { collectResetLink } from "@/lib/reset-link-delivery";
 import { atLeast, canResetAccount, type MemberRole } from "@/lib/roles";
 import { getCurrentUser } from "@/lib/session";
 import { getTreeAccess } from "@/lib/tree-access";
@@ -56,12 +56,11 @@ export async function issueResetLink(input: { slug: string; email: string }): Pr
     }
 
     const base = env.BETTER_AUTH_URL ?? "";
-    await auth.api.requestPasswordReset({
-        body: { email, redirectTo: `${base}/reset-password` },
-    });
-
-    // The link is taken at once: it is not kept anywhere after it is shown.
-    const url = await takeResetLink(email);
+    const url = await collectResetLink(member.userId, () =>
+        auth.api.requestPasswordReset({
+            body: { email, redirectTo: base + "/reset-password" },
+        }),
+    );
     if (!url) return { ok: false, error: "members.resetFailed" };
 
     await writeAudit({
