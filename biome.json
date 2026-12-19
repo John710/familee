@@ -24,6 +24,7 @@
                 "src/lib/db-write-batch.ts",
                 "scripts/check-messages.mjs",
                 "src/lib/ical-text.ts",
+                "src/lib/utils.ts",
                 "src/lib/release-client.ts",
                 "src/lib/release-version.ts",
                 "tests/release-client.test.ts",
