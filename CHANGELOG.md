@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Use the shared release parser and cache, coalescing concurrent lookups.
+
 - Publish photo rows and variants atomically and preserve the winning files during concurrent uploads.
 
 - Share iCalendar text serialization across Familee and FinApp while retaining existing event IDs and schedules.

@@ -383,3 +383,5 @@ Whitespace-only file secrets are rejected before fallback generation or startup.
 Calendar feeds in Familee and FinApp share iCalendar text escaping, UTF-8 line folding, and CRLF serialization. Each app keeps its existing event identifiers and recurrence rules.
 
 Photo ingestion publishes the media row and its variants in one database transaction. Concurrent uploads with the same checksum reuse the committed photo.
+
+The release checker shares one lookup across simultaneous requests and caches failed lookups for less time than successful ones.

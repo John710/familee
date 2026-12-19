@@ -9,7 +9,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { compareVersions, isNewer, parseVersion, versionFromRelease } from "@/lib/app-version";
+import { isNewer } from "@/lib/app-version";
+import { compareVersions, parseVersion, versionFromRelease } from "@/lib/release-version";
 
 test("a version is read with the v and without it", () => {
     assert.deepEqual(parseVersion("0.5.1"), [0, 5, 1]);
