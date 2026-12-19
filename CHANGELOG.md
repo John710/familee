@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Use the common profile and settings composition, and keep domain management and notification preferences available.
+
 - Share locale negotiation, catalogue fallback and date/number format settings across the suite; API and UI messages fall back to Russian independently of the default URL language.
 
 - Share header/navigation, profile/language/theme controls, help, notification states and footer across the suite. Add shared React/DOM regression contracts and reuse the modal test fixture. Combine upcoming birthdays and activity notifications in one bell, retain portraits/dates/ages/tree links, and expose existing notification preferences/API keys on the settings page.
