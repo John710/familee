@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Share iCalendar text serialization across Familee and FinApp while retaining existing event IDs and schedules.
+
 - Reject whitespace-only file secrets before fallback generation and isolate SQL fixture child environments from production settings.
 
 - Replace inherited database defaults with isolated per-worker SQLite/data/media fixtures, dummy settings and cleanup; share pure module resolution with the suite.

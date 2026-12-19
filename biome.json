@@ -20,6 +20,7 @@
         { "includes": ["scripts/suite-files.json"], "json": { "formatter": { "indentWidth": 2 } } },
         {
             "includes": [
+                "src/lib/ical-text.ts",
                 "src/lib/rate-limit-store.ts",
                 "tests/rate-limit-store.test.ts",
                 "src/lib/proxy-ip.ts",
