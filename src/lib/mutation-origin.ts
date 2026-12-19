@@ -1,3 +1,4 @@
+import { createMutationOriginPolicy } from "@/lib/mutation-origin-policy";
 /**
  * Familee - cookie-authenticated API mutations accept only trusted browser origins
  *
@@ -12,40 +13,11 @@
 
 import { env } from "@/lib/env";
 
-const trusted = new Set(
-    [env.BETTER_AUTH_URL, ...env.TRUSTED_ORIGINS.split(",")]
-        .map((value) => (value ?? "").trim())
-        .filter(Boolean)
-        .map((value) => {
-            try {
-                return new URL(value).origin;
-            } catch {
-                return "";
-            }
-        })
-        .filter(Boolean),
-);
+const trustedMutation = createMutationOriginPolicy([env.BETTER_AUTH_URL, ...env.TRUSTED_ORIGINS.split(",")], { hostFallback: true });
 
 /** The rejection response, or null when the mutation may proceed. */
 export function rejectUntrustedMutation(request: Request): Response | null {
-    const origin = request.headers.get("origin");
-    const site = request.headers.get("sec-fetch-site");
-    let allowed: boolean;
-    if (origin !== null) {
-        allowed = trusted.has(origin);
-        if (!allowed && trusted.size === 0) {
-            // No configured origin: the site itself is the only trusted origin.
-            try {
-                const host = request.headers.get("host");
-                allowed = host !== null && new URL(origin).host === host;
-            } catch {
-                allowed = false;
-            }
-        }
-    } else {
-        allowed = site !== "cross-site" && site !== "same-site";
-    }
-    if (!allowed) {
+    if (!trustedMutation(request)) {
         return Response.json({ error: "FORBIDDEN", message: "Forbidden" }, { status: 403 });
     }
     return null;

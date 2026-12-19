@@ -359,3 +359,5 @@ The suite header, desktop/mobile navigation, account menu, language and theme co
 Photo reads, mutations and upload ingestion have separate modules. Gallery queries avoid loading the upload processor; callers retain the same tree ownership and media contracts.
 
 Photo gallery queries use dialect-aware table identifiers and portable ordering with undated media last.
+
+Profile identity, avatars, linked credentials, sessions and API keys share the suite transport. The existing Familee keys and their bearer format remain valid.

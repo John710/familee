@@ -16,15 +16,18 @@
 
 import { drizzleAdapter } from "@better-auth/drizzle-adapter";
 import { betterAuth } from "better-auth";
-import { APIError, createAuthMiddleware } from "better-auth/api";
+import { APIError, createAuthMiddleware, getSessionFromCtx } from "better-auth/api";
 import { nextCookies } from "better-auth/next-js";
 import { genericOAuth, twoFactor, username } from "better-auth/plugins";
-import { count, eq } from "drizzle-orm";
+import { and, count, eq } from "drizzle-orm";
 
 import { db, dialect, dialectSchema, schema } from "@/db";
+import { hasPasswordCredential } from "@/lib/password-credential";
+import { NEW_PASSWORD_MIN, NEW_PASSWORD_MAX } from "@/lib/profile-contract";
 import { acquireDbLock } from "@/lib/db-lock";
 import { env, oidcEnabled } from "@/lib/env";
-import { canOidcCreateAccount, oidcDiscoveryUrl, oidcProfileName } from "@/lib/oidc";
+import { canOidcCreateAccount } from "@/lib/oidc";
+import { oidcDiscoveryUrl, oidcProfileName } from "@/lib/oidc-profile";
 import { proxyIpOptions } from "@/lib/proxy-ip";
 import { storeResetLink } from "@/lib/reset-link-store";
 import {
@@ -122,8 +125,8 @@ export const auth = betterAuth({
         enabled: true,
         /** No public sign-up: see the note above. */
         disableSignUp: true,
-        minPasswordLength: 12,
-        maxPasswordLength: 128,
+        minPasswordLength: NEW_PASSWORD_MIN,
+        maxPasswordLength: NEW_PASSWORD_MAX,
 
         /**
          * There is no mail server. The reset link is kept for an hour in the verifications
@@ -257,6 +260,23 @@ export const auth = betterAuth({
      */
     hooks: {
         before: createAuthMiddleware(async (ctx) => {
+            if (ctx.path === "/unlink-account" && typeof ctx.body?.accountId === "string") {
+              const session = await getSessionFromCtx(ctx);
+              if (session) {
+                const userId = session.user.id;
+                const accounts = schema.accounts;
+                const [target] = await db.select({ provider: accounts.providerId })
+                  .from(accounts)
+                  .where(and(eq(accounts.id, ctx.body.accountId), eq(accounts.userId, userId)))
+                  .limit(1);
+                if (target?.provider === "oidc" && !(await hasPasswordCredential(userId))) {
+                  throw APIError.from("FORBIDDEN", {
+                    code: "PASSWORD_CREDENTIAL_REQUIRED",
+                    message: "A password credential is required before unlinking OIDC",
+                  });
+                }
+              }
+            }
             if (!isSignInPath(ctx.path)) return;
             const key = await signInCounterKey(ctx.path, ctx.body);
             if (!key) return;

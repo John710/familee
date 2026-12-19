@@ -6,12 +6,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import {
-    canOidcCreateAccount,
-    linkedAccountInfo,
-    oidcDiscoveryUrl,
-    oidcProfileName,
-} from "@/lib/oidc";
+import { canOidcCreateAccount } from "@/lib/oidc";
+import { linkedAccountInfo, oidcDiscoveryUrl, oidcProfileName } from "@/lib/oidc-profile";
 
 test("oidcDiscoveryUrl appends the well-known path to an issuer", () => {
     assert.equal(
