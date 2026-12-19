@@ -29,9 +29,5 @@ export default async function SetupPage({ params }: { params: Promise<Params> })
         notFound();
     }
 
-    return (
-
-            <SetupForm next={localizedPath(locale, "/trees")} />
-
-    );
+    return <SetupForm next={localizedPath(locale, "/trees")} />;
 }

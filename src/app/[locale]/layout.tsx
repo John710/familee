@@ -1,5 +1,5 @@
-import {localeBootstrapScript} from "@/i18n/locale-bootstrap";
-import {localeCookieName,locales} from "@/i18n/catalogue-config";
+import { localeBootstrapScript } from "@/i18n/locale-bootstrap";
+import { localeCookieName, locales } from "@/i18n/catalogue-config";
 /**
  * Familee - the frame of every page under a locale
  *
@@ -14,7 +14,6 @@ import { notFound } from "next/navigation";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import type { ReactNode } from "react";
-
 
 import { ConfirmProvider } from "@/components/providers/confirm-provider";
 import { ThemeProvider } from "@/components/providers/theme-provider";
@@ -97,22 +96,27 @@ export default async function LocaleLayout({
     /** Makes it possible to render pages with translations statically. */
     setRequestLocale(locale);
 
-
-
     return (
         <html
             lang={locale}
             className={`${inter.variable} ${literata.variable}`}
             suppressHydrationWarning
         >
-            <head><script // biome-ignore lint/security/noDangerouslySetInnerHtml: fixed bootstrap with JSON-escaped build-time configuration
- dangerouslySetInnerHTML={{__html:localeBootstrapScript({cookieName:localeCookieName,locales,serverLocale:locale})}} /></head>
+            <head>
+                <script // biome-ignore lint/security/noDangerouslySetInnerHtml: fixed bootstrap with JSON-escaped build-time configuration
+                    dangerouslySetInnerHTML={{
+                        __html: localeBootstrapScript({
+                            cookieName: localeCookieName,
+                            locales,
+                            serverLocale: locale,
+                        }),
+                    }}
+                />
+            </head>
             <body className="flex min-h-dvh flex-col antialiased">
                 <NextIntlClientProvider>
                     <ThemeProvider>
-                        <ConfirmProvider>
-                            {children}
-                        </ConfirmProvider>
+                        <ConfirmProvider>{children}</ConfirmProvider>
                     </ThemeProvider>
                 </NextIntlClientProvider>
             </body>

@@ -38,12 +38,10 @@ export default async function SignInPage({
     }
 
     return (
-
-            <SignInForm
-                next={localizedPath(locale, target)}
-                oidcProviderName={oidcEnabled ? oidcProviderName : undefined}
-                oidcFailed={error !== undefined}
-            />
-
+        <SignInForm
+            next={localizedPath(locale, target)}
+            oidcProviderName={oidcEnabled ? oidcProviderName : undefined}
+            oidcFailed={error !== undefined}
+        />
     );
 }

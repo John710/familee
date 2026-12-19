@@ -37,21 +37,13 @@ export default async function ResetPasswordPage({
 
     if (!token || error) {
         return (
-    
-                <section>
-
-                        <p role="status" className="text-sm">
-                            {t("resetInvalid")}
-                        </p>
-            
-                </section>
-    
+            <section>
+                <p role="status" className="text-sm">
+                    {t("resetInvalid")}
+                </p>
+            </section>
         );
     }
 
-    return (
-
-            <ResetPasswordForm token={token} signInPath={localizedPath(locale, "/sign-in")} />
-
-    );
+    return <ResetPasswordForm token={token} signInPath={localizedPath(locale, "/sign-in")} />;
 }
