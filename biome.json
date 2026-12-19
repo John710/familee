@@ -106,6 +106,7 @@
                 "src/lib/delivery-providers.ts",
                 "src/components/auth/account-form.tsx",
                 "src/components/auth/auth-shell.tsx",
+                "src/components/auth/sign-in-form.tsx",
                 "src/components/layout/command-palette.tsx",
                 "src/components/layout/site-frame.tsx",
                 "src/components/profile/api-keys-panel.tsx",
