@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Connect the shared notification settings to owner-scoped Web Push and Shoutrrr delivery.
+
 - Add dialect-equivalent storage for browser subscriptions and notification delivery settings.
 
 - Package the suite notification sender and prepare persistent data and file secrets for shared delivery settings.

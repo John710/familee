@@ -14,6 +14,7 @@ import { getTranslations } from "next-intl/server";
 
 import { db, schema } from "@/db";
 import type { Locale } from "@/i18n/routing";
+import { sendPushToAll, sendShoutrrr } from "@/lib/delivery-senders";
 import {
     type AuditEntryLike,
     notificationTypeFor,
@@ -60,6 +61,8 @@ export async function notifyTreeActivity(entry: AuditEntry): Promise<void> {
             userId: schema.users.id,
             locale: schema.users.locale,
             prefs: schema.users.notificationPrefs,
+            push: schema.users.vapidPublicKey,
+            targets: schema.users.shoutrrrUrl,
         })
         .from(schema.treeMembers)
         .innerJoin(schema.users, eq(schema.users.id, schema.treeMembers.userId))
@@ -74,12 +77,13 @@ export async function notifyTreeActivity(entry: AuditEntry): Promise<void> {
     for (const member of members) {
         if (parseNotificationPrefs(member.prefs)[type] === false) continue;
         const t = await getTranslations({ locale: member.locale as Locale });
+        const title = t(`notifications.${type}` as "notifications.person_created", {
+            actor: actorName,
+        });
         await db.insert(schema.notifications).values({
             userId: member.userId,
             type,
-            title: t(`notifications.${type}` as "notifications.person_created", {
-                actor: actorName,
-            }),
+            title,
             message: tree.title,
             data: {
                 href,
@@ -88,6 +92,16 @@ export async function notifyTreeActivity(entry: AuditEntry): Promise<void> {
                 entityId: entry.entityId,
             },
         });
+        // The standalone server sends external notifications without delaying the edit or bell.
+        // Every delivery error is isolated from the write and its audit row.
+        if (member.push) {
+            void sendPushToAll(member.userId, JSON.stringify({
+                title, body: tree.title, tag: type, data: { url: href },
+            })).catch(() => undefined);
+        }
+        if (member.targets) {
+            void sendShoutrrr(member.targets, { title, message: tree.title }).catch(() => undefined);
+        }
     }
 }
 

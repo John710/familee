@@ -414,3 +414,5 @@ When a tree administrator issues a password reset link, the generated URL is ret
 Profile and Settings use the suite’s shared account controls. Notification preferences are under Settings. Existing domain management tools remain available.
 
 The web apps use the same theme stylesheet and delivery settings. Push registration is managed separately for each browser, and saved Shoutrrr targets stay on the server.
+
+Browser push and Shoutrrr are managed from the shared notification settings. The server stores private VAPID keys and Shoutrrr targets in the encrypted format and never returns them to the settings page. Tests use the signed-in account and are rate limited.
