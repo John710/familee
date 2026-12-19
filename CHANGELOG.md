@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Use shared theme and notification delivery controls across the web apps.
+
 - Use the common profile and settings composition, and keep domain management and notification preferences available.
 
 - Share locale negotiation, catalogue fallback and date/number format settings across the suite; API and UI messages fall back to Russian independently of the default URL language.
