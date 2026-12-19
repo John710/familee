@@ -385,3 +385,5 @@ Calendar feeds in Familee and FinApp share iCalendar text escaping, UTF-8 line f
 Photo ingestion publishes the media row and its variants in one database transaction. Concurrent uploads with the same checksum reuse the committed photo.
 
 The release checker shares one lookup across simultaneous requests and caches failed lookups for less time than successful ones.
+
+Run the shared catalogue checker with npm run test:i18n. Every catalogue in the root messages directory must contain the same nonempty text keys, including the required Russian and English catalogues.

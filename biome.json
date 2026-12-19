@@ -22,6 +22,7 @@
             "includes": [
                 "src/lib/db-batch-adapters.ts",
                 "src/lib/db-write-batch.ts",
+                "scripts/check-messages.mjs",
                 "src/lib/ical-text.ts",
                 "src/lib/release-client.ts",
                 "src/lib/release-version.ts",

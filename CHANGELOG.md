@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Use the shared checker for the root message catalogues.
+
 - Use the shared release parser and cache, coalescing concurrent lookups.
 
 - Publish photo rows and variants atomically and preserve the winning files during concurrent uploads.

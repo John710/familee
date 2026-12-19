@@ -1,66 +1,50 @@
-/**
- * Familee - checks the message catalogues
- *
- * Every human-readable string lives in messages/*.json. The catalogues must
- * have exactly the same keys and no empty values, so that a language never
- * shows a blank label. Run it with `npm run test:i18n`.
- *
- * The script has no dependencies on purpose: it runs on a bare Node.js.
- */
-
+/** Check that the root message catalogues have the same nonempty text keys. */
 import { readdirSync, readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 
-const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-// The languages come from the messages folder, the same list the application reads.
-const locales = readdirSync(join(root, "messages"))
-    .filter((file) => file.endsWith(".json"))
-    .map((file) => file.slice(0, -".json".length))
-    .sort();
-
-/** Turns nested objects into a flat map: { "events.birth": "Birth", ... }. */
-function flatten(node, prefix = "", out = {}) {
-    for (const [key, value] of Object.entries(node)) {
-        const full = prefix ? `${prefix}.${key}` : key;
-        if (value !== null && typeof value === "object") {
-            flatten(value, full, out);
-        } else {
-            out[full] = value;
-        }
-    }
-    return out;
-}
-
-const catalogues = Object.fromEntries(
-    locales.map((locale) => {
-        const text = readFileSync(join(root, "messages", `${locale}.json`), "utf8");
-        return [locale, flatten(JSON.parse(text))];
-    }),
-);
-
-const allKeys = new Set(locales.flatMap((locale) => Object.keys(catalogues[locale])));
+const directory = new URL("../messages/", import.meta.url);
+const files = readdirSync(directory, { withFileTypes: true })
+  .filter((entry) => entry.isFile() && entry.name.endsWith(".json"))
+  .map((entry) => entry.name)
+  .sort();
 const problems = [];
 
+function flatten(node, file, prefix, out) {
+  if (typeof node === "string" && node.trim() && prefix) {
+    out.add(prefix);
+    return;
+  }
+  if (!node || typeof node !== "object" || Array.isArray(node) || !Object.keys(node).length) {
+    problems.push(file + ": expected nonempty text or namespace at " + (prefix || "<root>"));
+    return;
+  }
+  for (const [key, value] of Object.entries(node)) {
+    if (!key || key.includes(".")) {
+      problems.push(file + ": invalid key under " + (prefix || "<root>") + ": " + key);
+      continue;
+    }
+    flatten(value, file, prefix ? prefix + "." + key : key, out);
+  }
+}
+
+for (const required of ["ru.json", "en.json"]) {
+  if (!files.includes(required)) problems.push("Missing required catalogue: " + required);
+}
+const catalogues = files.map((file) => {
+  const keys = new Set();
+  flatten(JSON.parse(readFileSync(new URL(file, directory), "utf8")), file, "", keys);
+  return { file, keys };
+});
+const allKeys = new Set(catalogues.flatMap(({ keys }) => [...keys]));
+
 for (const key of [...allKeys].sort()) {
-    for (const locale of locales) {
-        if (!(key in catalogues[locale])) {
-            problems.push(`${locale}: missing key "${key}"`);
-        }
-    }
+  for (const { file, keys } of catalogues) {
+    if (!keys.has(key)) problems.push(file + ": missing key " + key);
+  }
 }
 
-for (const locale of locales) {
-    for (const [key, value] of Object.entries(catalogues[locale])) {
-        if (typeof value !== "string" || value.trim() === "") {
-            problems.push(`${locale}: empty or non-text value at "${key}"`);
-        }
-    }
+if (problems.length) {
+  console.error(problems.join("\n"));
+  process.exitCode = 1;
+} else {
+  console.log("messages: " + files.join(", ") + " - " + allKeys.size + " keys, no gaps");
 }
-
-if (problems.length > 0) {
-    console.error(problems.join("\n"));
-    process.exit(1);
-}
-
-console.log(`messages: ${locales.join(", ")} - ${allKeys.size} keys, no gaps`);
