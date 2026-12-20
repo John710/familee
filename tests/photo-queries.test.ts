@@ -45,15 +45,13 @@ it("gallery reads exclude other trees, keep undated files last and reject a miss
             tree = randomUUID(),
             otherTree = randomUUID();
         const at = new Date("2026-06-01T00:00:00Z");
-        await db
-            .insert(schema.users)
-            .values({
-                id: owner,
-                email: "photo-fixture@example.test",
-                name: "Fixture",
-                createdAt: at,
-                updatedAt: at,
-            });
+        await db.insert(schema.users).values({
+            id: owner,
+            email: "photo-fixture@example.test",
+            name: "Fixture",
+            createdAt: at,
+            updatedAt: at,
+        });
         await db.insert(schema.trees).values([
             {
                 id: tree,

@@ -9,7 +9,7 @@
  * otherwise be pinned to a day nobody recorded.
  */
 
-import { escapeCalendarText, serializeCalendarLines } from "./ical-text.ts";
+import { escapeCalendarText, serializeCalendarLines } from "./ical-text";
 
 /** One yearly event of the feed. */
 export type CalendarEntry = {

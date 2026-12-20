@@ -17,7 +17,7 @@
         ]
     },
     "overrides": [
-        { "includes": ["scripts/suite-files.json"], "json": { "formatter": { "indentWidth": 2 } } },
+        { "includes": ["scripts/suite-files.json"], "formatter": { "enabled": false } },
         {
             "includes": [
                 "src/lib/db-batch-adapters.ts",
@@ -112,6 +112,7 @@
                 "src/lib/profile-contract.ts",
                 "src/lib/profile-key-api.ts",
                 "tests/profile-transport.test.ts",
+                "tests/safe-next.test.ts",
                 "src/app/suite-theme.css",
                 "src/components/settings/delivery-settings.tsx",
                 "src/lib/delivery-providers.ts",
@@ -146,7 +147,6 @@
         {
             "includes": [
                 "scripts/check-suite.mjs",
-                "scripts/suite-files.json",
                 "tests/suite-sync.test.mjs",
                 "tests/loader.mjs",
                 "tests/resolve.mjs",

@@ -2,6 +2,7 @@
 import { useLocale, useTranslations } from "next-intl";
 /** Familee domain search adapts server-authorized tree commands and records to the common palette. */
 import { useCallback } from "react";
+import { useT } from "@/i18n/client";
 import { usePathname, useRouter } from "@/i18n/navigation";
 import { formatDay } from "@/lib/day";
 import { treeSlugOf } from "@/lib/palette";
@@ -18,7 +19,7 @@ export function AppPaletteButton() {
 }
 export function AppPalette() {
     const t = useTranslations("palette");
-    const tr = useTranslations();
+    const tr = useT();
     const locale = useLocale();
     const router = useRouter();
     const slug = treeSlugOf(usePathname());
