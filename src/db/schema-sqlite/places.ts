@@ -54,8 +54,12 @@ export const places = sqliteTable(
             .default(sql`'[]'`),
 
         notes: text("notes"),
-        createdAt: integer("created_at", { mode: "timestamp" }).notNull().defaultNow(),
-        updatedAt: integer("updated_at", { mode: "timestamp" }).notNull().defaultNow(),
+        createdAt: integer("created_at", { mode: "timestamp" })
+            .notNull()
+            .default(sql`(unixepoch())`),
+        updatedAt: integer("updated_at", { mode: "timestamp" })
+            .notNull()
+            .default(sql`(unixepoch())`),
     },
     (t) => [
         check("places_no_self_parent", sql`${t.parentId} is null or ${t.parentId} <> ${t.id}`),

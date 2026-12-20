@@ -1,3 +1,4 @@
+import { sql } from "drizzle-orm";
 import {
     foreignKey,
     index,
@@ -37,7 +38,9 @@ export const personXrefs = sqliteTable(
         /** As it stands in the file: "@I17@". */
         xref: text("xref").notNull(),
 
-        createdAt: integer("created_at", { mode: "timestamp" }).notNull().defaultNow(),
+        createdAt: integer("created_at", { mode: "timestamp" })
+            .notNull()
+            .default(sql`(unixepoch())`),
     },
     (t) => [
         /**

@@ -56,8 +56,12 @@ export const families = sqliteTable(
         updatedBy: text("updated_by").references(() => users.id, {
             onDelete: "set null",
         }),
-        createdAt: integer("created_at", { mode: "timestamp" }).notNull().defaultNow(),
-        updatedAt: integer("updated_at", { mode: "timestamp" }).notNull().defaultNow(),
+        createdAt: integer("created_at", { mode: "timestamp" })
+            .notNull()
+            .default(sql`(unixepoch())`),
+        updatedAt: integer("updated_at", { mode: "timestamp" })
+            .notNull()
+            .default(sql`(unixepoch())`),
     },
     (t) => [
         unique("families_tree_id_id_key").on(t.treeId, t.id),
@@ -79,7 +83,9 @@ export const familyPartners = sqliteTable(
         personId: text("person_id").notNull(),
         role: partnerRoleEnum("role").notNull().default("unknown"),
         sortOrder: integer("sort_order").notNull().default(0),
-        createdAt: integer("created_at", { mode: "timestamp" }).notNull().defaultNow(),
+        createdAt: integer("created_at", { mode: "timestamp" })
+            .notNull()
+            .default(sql`(unixepoch())`),
     },
     (t) => [
         primaryKey({
@@ -121,7 +127,9 @@ export const familyChildren = sqliteTable(
 
         birthOrder: integer("birth_order"),
         notes: text("notes"),
-        createdAt: integer("created_at", { mode: "timestamp" }).notNull().defaultNow(),
+        createdAt: integer("created_at", { mode: "timestamp" })
+            .notNull()
+            .default(sql`(unixepoch())`),
     },
     (t) => [
         primaryKey({

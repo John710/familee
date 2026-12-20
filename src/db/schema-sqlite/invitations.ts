@@ -41,7 +41,9 @@ export const invitations = sqliteTable(
         reservationToken: text("reservation_token"),
         reservedUntil: integer("reserved_until", { mode: "timestamp" }),
         revokedAt: integer("revoked_at", { mode: "timestamp" }),
-        createdAt: integer("created_at", { mode: "timestamp" }).notNull().defaultNow(),
+        createdAt: integer("created_at", { mode: "timestamp" })
+            .notNull()
+            .default(sql`(unixepoch())`),
     },
     (t) => [
         unique("invitations_token_hash_key").on(t.tokenHash),

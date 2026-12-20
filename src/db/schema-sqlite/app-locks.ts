@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { sql } from "drizzle-orm";
 import { index, integer, sqliteTable, text, unique } from "drizzle-orm/sqlite-core";
 /**
  * Familee - database-backed leases
@@ -19,7 +20,9 @@ export const appLocks = sqliteTable(
         lockKey: text("lock_key").notNull(),
         /** The holder's random token; only its owner may refresh or release the row. */
         token: text("token").notNull(),
-        updatedAt: integer("updated_at", { mode: "timestamp" }).notNull().defaultNow(),
+        updatedAt: integer("updated_at", { mode: "timestamp" })
+            .notNull()
+            .default(sql`(unixepoch())`),
     },
     (t) => [
         unique("app_locks_lock_key_key").on(t.lockKey),

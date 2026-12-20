@@ -32,8 +32,12 @@ export const repositories = sqliteTable(
         address: text("address"),
         website: text("website"),
         notes: text("notes"),
-        createdAt: integer("created_at", { mode: "timestamp" }).notNull().defaultNow(),
-        updatedAt: integer("updated_at", { mode: "timestamp" }).notNull().defaultNow(),
+        createdAt: integer("created_at", { mode: "timestamp" })
+            .notNull()
+            .default(sql`(unixepoch())`),
+        updatedAt: integer("updated_at", { mode: "timestamp" })
+            .notNull()
+            .default(sql`(unixepoch())`),
     },
     (t) => [index("repositories_tree_idx").on(t.treeId)],
 );
@@ -60,8 +64,12 @@ export const sources = sqliteTable(
         textExcerpt: text("text_excerpt"),
         url: text("url"),
         gedcomXref: text("gedcom_xref"),
-        createdAt: integer("created_at", { mode: "timestamp" }).notNull().defaultNow(),
-        updatedAt: integer("updated_at", { mode: "timestamp" }).notNull().defaultNow(),
+        createdAt: integer("created_at", { mode: "timestamp" })
+            .notNull()
+            .default(sql`(unixepoch())`),
+        updatedAt: integer("updated_at", { mode: "timestamp" })
+            .notNull()
+            .default(sql`(unixepoch())`),
     },
     (t) => [
         unique("sources_gedcom_xref_key").on(t.treeId, t.gedcomXref),
@@ -98,8 +106,12 @@ export const citations = sqliteTable(
 
         dateOriginal: text("date_original"),
         textExcerpt: text("text_excerpt"),
-        createdAt: integer("created_at", { mode: "timestamp" }).notNull().defaultNow(),
-        updatedAt: integer("updated_at", { mode: "timestamp" }).notNull().defaultNow(),
+        createdAt: integer("created_at", { mode: "timestamp" })
+            .notNull()
+            .default(sql`(unixepoch())`),
+        updatedAt: integer("updated_at", { mode: "timestamp" })
+            .notNull()
+            .default(sql`(unixepoch())`),
     },
     (t) => [
         check(

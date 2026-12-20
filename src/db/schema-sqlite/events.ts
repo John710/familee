@@ -50,7 +50,7 @@ export const eventTypes = sqliteTable("event_types", {
     /** The caption to use when no connected language has a translation. */
     labelFallback: text("label_fallback"),
 
-    createdAt: integer("created_at", { mode: "timestamp" }).notNull().defaultNow(),
+    createdAt: integer("created_at", { mode: "timestamp" }).notNull().default(sql`(unixepoch())`),
 });
 
 export const events = sqliteTable(
@@ -103,8 +103,12 @@ export const events = sqliteTable(
         updatedBy: text("updated_by").references(() => users.id, {
             onDelete: "set null",
         }),
-        createdAt: integer("created_at", { mode: "timestamp" }).notNull().defaultNow(),
-        updatedAt: integer("updated_at", { mode: "timestamp" }).notNull().defaultNow(),
+        createdAt: integer("created_at", { mode: "timestamp" })
+            .notNull()
+            .default(sql`(unixepoch())`),
+        updatedAt: integer("updated_at", { mode: "timestamp" })
+            .notNull()
+            .default(sql`(unixepoch())`),
     },
     (t) => [
         /** MATCH SIMPLE: when person_id is null the key check is skipped. */

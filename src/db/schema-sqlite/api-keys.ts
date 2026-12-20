@@ -1,3 +1,4 @@
+import { sql } from "drizzle-orm";
 import { index, integer, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
 
 /**
@@ -33,7 +34,9 @@ export const apiKey = sqliteTable(
         /** The last four characters of the token, to tell them apart. */
         last4: text("last4"),
 
-        createdAt: integer("created_at", { mode: "timestamp" }).notNull().defaultNow(),
+        createdAt: integer("created_at", { mode: "timestamp" })
+            .notNull()
+            .default(sql`(unixepoch())`),
         lastUsedAt: integer("last_used_at", { mode: "timestamp" }),
     },
     (t) => [

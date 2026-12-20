@@ -72,8 +72,12 @@ export const persons = sqliteTable(
         updatedBy: text("updated_by").references(() => users.id, {
             onDelete: "set null",
         }),
-        createdAt: integer("created_at", { mode: "timestamp" }).notNull().defaultNow(),
-        updatedAt: integer("updated_at", { mode: "timestamp" }).notNull().defaultNow(),
+        createdAt: integer("created_at", { mode: "timestamp" })
+            .notNull()
+            .default(sql`(unixepoch())`),
+        updatedAt: integer("updated_at", { mode: "timestamp" })
+            .notNull()
+            .default(sql`(unixepoch())`),
     },
     (t) => [
         /** The point of the composite foreign keys: links never cross trees. */
@@ -117,8 +121,12 @@ export const personNames = sqliteTable(
         locale: text("locale"),
 
         notes: text("notes"),
-        createdAt: integer("created_at", { mode: "timestamp" }).notNull().defaultNow(),
-        updatedAt: integer("updated_at", { mode: "timestamp" }).notNull().defaultNow(),
+        createdAt: integer("created_at", { mode: "timestamp" })
+            .notNull()
+            .default(sql`(unixepoch())`),
+        updatedAt: integer("updated_at", { mode: "timestamp" })
+            .notNull()
+            .default(sql`(unixepoch())`),
 
         /**
          * "Surname Given Patronymic" as a single string. The expression repeats

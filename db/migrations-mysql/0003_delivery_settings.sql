@@ -1,8 +1,10 @@
-ALTER TABLE users
-    ADD COLUMN vapid_public_key text,
-    ADD COLUMN vapid_private_key text,
-    ADD COLUMN vapid_subject text,
-    ADD COLUMN shoutrrr_url text;
+ALTER TABLE users ADD COLUMN vapid_public_key text;
+--> statement-breakpoint
+ALTER TABLE users ADD COLUMN vapid_private_key text;
+--> statement-breakpoint
+ALTER TABLE users ADD COLUMN vapid_subject text;
+--> statement-breakpoint
+ALTER TABLE users ADD COLUMN shoutrrr_url text;
 --> statement-breakpoint
 CREATE TABLE push_subscriptions (
     id varchar(64) PRIMARY KEY NOT NULL,

@@ -80,9 +80,14 @@ it("rolls back a rejected variant insert and retries without losing the checksum
     assert.ok(first.ok && second.ok);
     assert.equal(first.mediaId, second.mediaId);
     assert.notEqual(first.existed, second.existed);
-    assert.equal((await db.select().from(schema.media)).length, 1);
+    const rows = await db.select().from(schema.media);
+    assert.equal(rows.length, 1);
+    assert.ok(Math.abs((rows[0]?.createdAt.getTime() ?? 0) - Date.now()) < 60_000);
     const variants = await db.select().from(schema.mediaVariants);
     assert.equal(variants.length, 3);
+    for (const variant of variants) {
+        assert.ok(Math.abs(variant.createdAt.getTime() - Date.now()) < 60_000);
+    }
     assert.deepEqual(
         storedFiles().sort(),
         variants

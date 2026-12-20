@@ -55,8 +55,12 @@ export const notes = sqliteTable(
         createdBy: text("created_by").references(() => users.id, {
             onDelete: "set null",
         }),
-        createdAt: integer("created_at", { mode: "timestamp" }).notNull().defaultNow(),
-        updatedAt: integer("updated_at", { mode: "timestamp" }).notNull().defaultNow(),
+        createdAt: integer("created_at", { mode: "timestamp" })
+            .notNull()
+            .default(sql`(unixepoch())`),
+        updatedAt: integer("updated_at", { mode: "timestamp" })
+            .notNull()
+            .default(sql`(unixepoch())`),
     },
     (t) => [
         check("notes_body_not_empty", sql`trim(${t.body}) <> ''`),

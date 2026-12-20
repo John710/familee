@@ -1,3 +1,4 @@
+import { sql } from "drizzle-orm";
 import { index, integer, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
 
 /**
@@ -29,7 +30,9 @@ export const notifications = sqliteTable(
         /** The link target and facts the bell needs: {href, treeId, entityType, entityId}. */
         data: text("data", { mode: "json" }).notNull().default({}),
         readAt: integer("read_at", { mode: "timestamp" }),
-        createdAt: integer("created_at", { mode: "timestamp" }).notNull().defaultNow(),
+        createdAt: integer("created_at", { mode: "timestamp" })
+            .notNull()
+            .default(sql`(unixepoch())`),
     },
     (t) => [
         index("notifications_user_read_idx").on(t.userId, t.readAt),

@@ -22,7 +22,7 @@ import { users } from "./auth";
  */
 export const schemaMigrations = sqliteTable("schema_migrations", {
     version: text("version").primaryKey(),
-    appliedAt: integer("applied_at", { mode: "timestamp" }).notNull().defaultNow(),
+    appliedAt: integer("applied_at", { mode: "timestamp" }).notNull().default(sql`(unixepoch())`),
 });
 
 export const trees = sqliteTable(
@@ -54,8 +54,12 @@ export const trees = sqliteTable(
         createdBy: text("created_by").references(() => users.id, {
             onDelete: "set null",
         }),
-        createdAt: integer("created_at", { mode: "timestamp" }).notNull().defaultNow(),
-        updatedAt: integer("updated_at", { mode: "timestamp" }).notNull().defaultNow(),
+        createdAt: integer("created_at", { mode: "timestamp" })
+            .notNull()
+            .default(sql`(unixepoch())`),
+        updatedAt: integer("updated_at", { mode: "timestamp" })
+            .notNull()
+            .default(sql`(unixepoch())`),
     },
     (t) => [
         unique("trees_slug_key").on(t.slug),

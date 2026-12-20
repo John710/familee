@@ -1,3 +1,4 @@
+import { sql } from "drizzle-orm";
 import { index, integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
 
 /**
@@ -37,7 +38,9 @@ export const auditLog = sqliteTable(
         entityId: text("entity_id"),
         changes: text("changes", { mode: "json" }).$type<Record<string, AuditChange>>(),
         ipAddress: text("ip_address"),
-        createdAt: integer("created_at", { mode: "timestamp" }).notNull().defaultNow(),
+        createdAt: integer("created_at", { mode: "timestamp" })
+            .notNull()
+            .default(sql`(unixepoch())`),
     },
     (t) => [
         index("audit_log_tree_created_idx").on(t.treeId, t.createdAt),

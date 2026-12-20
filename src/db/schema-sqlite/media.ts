@@ -79,8 +79,12 @@ export const media = sqliteTable(
         uploadedBy: text("uploaded_by").references(() => users.id, {
             onDelete: "set null",
         }),
-        createdAt: integer("created_at", { mode: "timestamp" }).notNull().defaultNow(),
-        updatedAt: integer("updated_at", { mode: "timestamp" }).notNull().defaultNow(),
+        createdAt: integer("created_at", { mode: "timestamp" })
+            .notNull()
+            .default(sql`(unixepoch())`),
+        updatedAt: integer("updated_at", { mode: "timestamp" })
+            .notNull()
+            .default(sql`(unixepoch())`),
     },
     (t) => [
         /** One and the same file cannot be uploaded to a tree twice. */
@@ -122,7 +126,9 @@ export const mediaVariants = sqliteTable(
         width: integer("width").notNull(),
         height: integer("height").notNull(),
         byteSize: integer("byte_size", { mode: "number" }).notNull(),
-        createdAt: integer("created_at", { mode: "timestamp" }).notNull().defaultNow(),
+        createdAt: integer("created_at", { mode: "timestamp" })
+            .notNull()
+            .default(sql`(unixepoch())`),
     },
     (t) => [
         unique("media_variants_key").on(t.mediaId, t.variant, t.format),
@@ -173,8 +179,12 @@ export const mediaLinks = sqliteTable(
 
         caption: text("caption"),
         sortOrder: integer("sort_order").notNull().default(0),
-        createdAt: integer("created_at", { mode: "timestamp" }).notNull().defaultNow(),
-        updatedAt: integer("updated_at", { mode: "timestamp" }).notNull().defaultNow(),
+        createdAt: integer("created_at", { mode: "timestamp" })
+            .notNull()
+            .default(sql`(unixepoch())`),
+        updatedAt: integer("updated_at", { mode: "timestamp" })
+            .notNull()
+            .default(sql`(unixepoch())`),
     },
     (t) => [
         foreignKey({
@@ -238,7 +248,9 @@ export const mediaPeople = sqliteTable(
         createdBy: text("created_by").references(() => users.id, {
             onDelete: "set null",
         }),
-        createdAt: integer("created_at", { mode: "timestamp" }).notNull().defaultNow(),
+        createdAt: integer("created_at", { mode: "timestamp" })
+            .notNull()
+            .default(sql`(unixepoch())`),
     },
     (t) => [
         /**

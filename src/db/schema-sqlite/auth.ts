@@ -1,3 +1,4 @@
+import { sql } from "drizzle-orm";
 import { index, integer, sqliteTable, text, unique, uniqueIndex } from "drizzle-orm/sqlite-core";
 /**
  * Familee - users and access
@@ -49,8 +50,12 @@ export const users = sqliteTable(
         banReason: text("ban_reason"),
         banExpires: integer("ban_expires", { mode: "timestamp" }),
 
-        createdAt: integer("created_at", { mode: "timestamp" }).notNull().defaultNow(),
-        updatedAt: integer("updated_at", { mode: "timestamp" }).notNull().defaultNow(),
+        createdAt: integer("created_at", { mode: "timestamp" })
+            .notNull()
+            .default(sql`(unixepoch())`),
+        updatedAt: integer("updated_at", { mode: "timestamp" })
+            .notNull()
+            .default(sql`(unixepoch())`),
     },
     (t) => [
         unique("users_email_key").on(t.email),
@@ -70,8 +75,12 @@ export const sessions = sqliteTable(
         expiresAt: integer("expires_at", { mode: "timestamp" }).notNull(),
         ipAddress: text("ip_address"),
         userAgent: text("user_agent"),
-        createdAt: integer("created_at", { mode: "timestamp" }).notNull().defaultNow(),
-        updatedAt: integer("updated_at", { mode: "timestamp" }).notNull().defaultNow(),
+        createdAt: integer("created_at", { mode: "timestamp" })
+            .notNull()
+            .default(sql`(unixepoch())`),
+        updatedAt: integer("updated_at", { mode: "timestamp" })
+            .notNull()
+            .default(sql`(unixepoch())`),
     },
     (t) => [
         unique("sessions_token_key").on(t.token),
@@ -101,8 +110,12 @@ export const accounts = sqliteTable(
          */
         password: text("password"),
 
-        createdAt: integer("created_at", { mode: "timestamp" }).notNull().defaultNow(),
-        updatedAt: integer("updated_at", { mode: "timestamp" }).notNull().defaultNow(),
+        createdAt: integer("created_at", { mode: "timestamp" })
+            .notNull()
+            .default(sql`(unixepoch())`),
+        updatedAt: integer("updated_at", { mode: "timestamp" })
+            .notNull()
+            .default(sql`(unixepoch())`),
     },
     (t) => [
         unique("accounts_provider_account_key").on(t.providerId, t.accountId),
@@ -117,8 +130,12 @@ export const verifications = sqliteTable(
         identifier: text("identifier").notNull(),
         value: text("value").notNull(),
         expiresAt: integer("expires_at", { mode: "timestamp" }).notNull(),
-        createdAt: integer("created_at", { mode: "timestamp" }).notNull().defaultNow(),
-        updatedAt: integer("updated_at", { mode: "timestamp" }).notNull().defaultNow(),
+        createdAt: integer("created_at", { mode: "timestamp" })
+            .notNull()
+            .default(sql`(unixepoch())`),
+        updatedAt: integer("updated_at", { mode: "timestamp" })
+            .notNull()
+            .default(sql`(unixepoch())`),
     },
     (t) => [index("verifications_identifier_idx").on(t.identifier)],
 );

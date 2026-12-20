@@ -1,3 +1,4 @@
+import { sql } from "drizzle-orm";
 import {
     index,
     integer,
@@ -48,8 +49,12 @@ export const treeMembers = sqliteTable(
         invitedBy: text("invited_by").references(() => users.id, {
             onDelete: "set null",
         }),
-        createdAt: integer("created_at", { mode: "timestamp" }).notNull().defaultNow(),
-        updatedAt: integer("updated_at", { mode: "timestamp" }).notNull().defaultNow(),
+        createdAt: integer("created_at", { mode: "timestamp" })
+            .notNull()
+            .default(sql`(unixepoch())`),
+        updatedAt: integer("updated_at", { mode: "timestamp" })
+            .notNull()
+            .default(sql`(unixepoch())`),
     },
     (t) => [
         primaryKey({
