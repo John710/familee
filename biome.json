@@ -17,6 +17,7 @@
         ]
     },
     "overrides": [
+        { "includes": [".github/workflows/docker.yml"], "formatter": { "indentWidth": 2 } },
         { "includes": ["scripts/suite-files.json"], "formatter": { "enabled": false } },
         {
             "includes": [
