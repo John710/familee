@@ -151,13 +151,16 @@ function migrationStatements(text) {
 
 /** Match the fixed additive DDL used by these migrations. Unknown DDL must never be skipped. */
 function additiveObject(statement) {
-    const column = /^ALTER TABLE [`"]?(w+)[`"]?s+ADD COLUMN [`"]?(w+)/i.exec(statement);
-    if (column) return { type: "column", table: column[1], name: column[2] };
-    const index = /^CREATE (?:UNIQUE )?INDEX (?:IF NOT EXISTS )?[`"]?(w+)[`"]?s+ON [`"]?(w+)/i.exec(
+    const column = /^ALTER TABLE [`"]?([A-Za-z0-9_]+)[`"]?\s+ADD COLUMN [`"]?([A-Za-z0-9_]+)/i.exec(
         statement,
     );
+    if (column) return { type: "column", table: column[1], name: column[2] };
+    const index =
+        /^CREATE (?:UNIQUE )?INDEX (?:IF NOT EXISTS )?[`"]?([A-Za-z0-9_]+)[`"]?\s+ON [`"]?([A-Za-z0-9_]+)/i.exec(
+            statement,
+        );
     if (index) return { type: "index", table: index[2], name: index[1] };
-    const table = /^CREATE TABLE (?:IF NOT EXISTS )?[`"]?(w+)/i.exec(statement);
+    const table = /^CREATE TABLE (?:IF NOT EXISTS )?[`"]?([A-Za-z0-9_]+)/i.exec(statement);
     if (table) return { type: "table", table: table[1], name: table[1] };
     throw new Error("Unrecognized additive Familee migration statement");
 }
