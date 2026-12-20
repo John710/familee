@@ -2,7 +2,7 @@
  * Familee - the sign-in page
  *
  * A person who is already signed in is sent on to the page they asked for, if it is a path of this
- * archive (the `next` parameter is checked by lib/safe-path.ts). Anybody else gets the form.
+ * archive (the `next` parameter is checked by lib/safe-next.ts). Anybody else gets the form.
  */
 
 import { notFound, redirect } from "next/navigation";
