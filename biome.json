@@ -123,6 +123,7 @@
                 "src/components/layout/command-palette.tsx",
                 "src/components/layout/site-frame.tsx",
                 "src/components/profile/api-keys-panel.tsx",
+                "src/components/profile/notification-prefs-section.tsx",
                 "src/components/profile/identity-section.tsx",
                 "src/components/profile/linked-account.tsx",
                 "src/components/profile/password-section.tsx",
