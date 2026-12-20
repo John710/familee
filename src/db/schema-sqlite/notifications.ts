@@ -1,4 +1,4 @@
-import { index, uniqueIndex, integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
+import { index, integer, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
 
 /**
  * Familee - notifications about tree activity
@@ -45,7 +45,9 @@ export const pushSubscriptions = sqliteTable(
     "push_subscriptions",
     {
         id: text("id").primaryKey(),
-        userId: text("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+        userId: text("user_id")
+            .notNull()
+            .references(() => users.id, { onDelete: "cascade" }),
         endpoint: text("endpoint").notNull(),
         endpointHash: text("endpoint_hash").notNull(),
         p256Dh: text("p256dh").notNull(),

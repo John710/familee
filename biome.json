@@ -101,6 +101,17 @@
                 "src/lib/secret-crypto.mjs",
                 "public/sw.js",
                 "tests/profile-delivery.test.ts",
+                "src/components/auth/oidc-adapter.ts",
+                "src/lib/api-key-token.ts",
+                "src/lib/avatar-store.ts",
+                "src/lib/image-content.ts",
+                "src/lib/mutation-origin-policy.ts",
+                "src/lib/oidc-profile.ts",
+                "src/lib/profile-api.ts",
+                "src/lib/profile-auth-api.ts",
+                "src/lib/profile-contract.ts",
+                "src/lib/profile-key-api.ts",
+                "tests/profile-transport.test.ts",
                 "src/app/suite-theme.css",
                 "src/components/settings/delivery-settings.tsx",
                 "src/lib/delivery-providers.ts",
@@ -182,14 +193,8 @@
         }
     },
     "tailwind": {
-        "mergeFunctions": [
-            "cn",
-            "clsx",
-            "twMerge"
-        ],
-        "variantFunctions": [
-            "cva"
-        ]
+        "mergeFunctions": ["cn", "clsx", "twMerge"],
+        "variantFunctions": ["cva"]
     },
     "javascript": {
         "formatter": {

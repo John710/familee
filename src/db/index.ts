@@ -10,10 +10,8 @@
  * cached in globalThis to avoid exhausting the server's connections.
  */
 
-import { createNativeWriteBatch } from "@/lib/db-batch-adapters";
 import fs from "node:fs";
 import path from "node:path";
-
 import BetterSqlite3 from "better-sqlite3";
 import type { BetterSQLite3Database } from "drizzle-orm/better-sqlite3";
 import { drizzle as drizzleSqlite } from "drizzle-orm/better-sqlite3";
@@ -21,6 +19,7 @@ import { drizzle as drizzleMysql } from "drizzle-orm/mysql2";
 import { drizzle as drizzlePg } from "drizzle-orm/postgres-js";
 import { createPool as createMysqlPool } from "mysql2/promise";
 import postgres from "postgres";
+import { createNativeWriteBatch } from "@/lib/db-batch-adapters";
 
 import { env } from "@/lib/env";
 
@@ -70,7 +69,9 @@ function resolveDbFile(url: string): string {
 
 let dbImpl: unknown;
 let atomicWrites: ReturnType<typeof createNativeWriteBatch>;
+
 export { atomicWrites as writeBatch };
+
 if (dialect === "pg" && client) {
     atomicWrites = createNativeWriteBatch("postgres-js", client);
     dbImpl = drizzlePg(client, {

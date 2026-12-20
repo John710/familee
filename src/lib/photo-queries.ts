@@ -1,7 +1,7 @@
 /** Photo and media read models; querying galleries never loads the upload processor. */
 import { and, asc, desc, eq, inArray, isNull, sql } from "drizzle-orm";
 import { db, schema } from "@/db";
-import { type MediaVariantName } from "@/lib/media-storage";
+import type { MediaVariantName } from "@/lib/media-storage";
 
 export type PhotoCrop = { x: number; y: number; w: number; h: number };
 
@@ -192,7 +192,11 @@ export async function listTreePhotos(treeId: string): Promise<TreePhoto[]> {
         .where(eq(schema.media.treeId, treeId))
         // The photographs whose day is known come first, newest of them leading; the rest - the
         // scans and the pictures of an unknown year - follow by the day they were uploaded.
-        .orderBy(asc(isNull(schema.media.takenStart)), desc(schema.media.takenStart), desc(schema.media.createdAt));
+        .orderBy(
+            asc(isNull(schema.media.takenStart)),
+            desc(schema.media.takenStart),
+            desc(schema.media.createdAt),
+        );
 
     // The names of the people, so that a photograph of an event names the person the event belongs to.
     const cards = await db
@@ -347,7 +351,11 @@ export async function listLooseMedia(treeId: string): Promise<LooseMedia[]> {
                                  where ${schema.mediaLinks.mediaId} = ${schema.media.id}
                                    and (${schema.mediaLinks.personId} is not null or ${schema.events.personId} is not null))`,
         )
-        .orderBy(asc(isNull(schema.media.takenStart)), desc(schema.media.takenStart), desc(schema.media.createdAt));
+        .orderBy(
+            asc(isNull(schema.media.takenStart)),
+            desc(schema.media.takenStart),
+            desc(schema.media.createdAt),
+        );
     if (rows.length === 0) return [];
 
     const ids = rows.map((row) => row.mediaId);

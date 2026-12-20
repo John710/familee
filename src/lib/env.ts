@@ -34,7 +34,10 @@ const envSchema = z.object({
     BETTER_AUTH_SECRET: z.string().min(1, "BETTER_AUTH_SECRET is not set (see .env.example)"),
     // Preserve raw existing key bytes; the crypto adapter validates the base64 encoding.
     APP_ENCRYPTION_KEY: z.string().optional(),
-    ALLOW_PRIVATE_NETWORKS: z.enum(["true", "false"]).default("false").transform((value) => value === "true"),
+    ALLOW_PRIVATE_NETWORKS: z
+        .enum(["true", "false"])
+        .default("false")
+        .transform((value) => value === "true"),
     ALLOWED_HOSTS: z.string().default(""),
     BETTER_AUTH_URL: z
         .string()

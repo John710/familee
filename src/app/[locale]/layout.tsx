@@ -1,5 +1,5 @@
-import { localeBootstrapScript } from "@/i18n/locale-bootstrap";
 import { localeCookieName, locales } from "@/i18n/catalogue-config";
+import { localeBootstrapScript } from "@/i18n/locale-bootstrap";
 /**
  * Familee - the frame of every page under a locale
  *

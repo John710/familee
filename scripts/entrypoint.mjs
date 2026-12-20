@@ -45,6 +45,8 @@ ensurePersistedSecret("BETTER_AUTH_SECRET", ".better-auth-secret", dataDir, () =
     randomBytes(32).toString("base64"),
 );
 
-ensurePersistedSecret("APP_ENCRYPTION_KEY", ".encryption-key", dataDir, () => randomBytes(32).toString("base64"));
+ensurePersistedSecret("APP_ENCRYPTION_KEY", ".encryption-key", dataDir, () =>
+    randomBytes(32).toString("base64"),
+);
 
 startApplication(path.join(process.cwd(), "db/migrate.mjs"), process.env.SKIP_MIGRATIONS === "1");

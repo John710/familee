@@ -1,12 +1,12 @@
 import { eq } from "drizzle-orm";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { DemoDataButton } from "@/components/profile/demo-data-button";
 import { ProfilePage as SharedProfilePage } from "@/components/profile/profile-page";
 import { ProfileSection } from "@/components/profile/profile-ui";
 import { SelfPersonSelect } from "@/components/profile/self-person-select";
-import { DemoDataButton } from "@/components/profile/demo-data-button";
 import { db, schema } from "@/db";
-import { requireUser } from "@/lib/session";
 import { profileCover } from "@/lib/profile-cover";
+import { requireUser } from "@/lib/session";
 import { listPersonOptions } from "@/lib/unions";
 export default async function ProfilePage({ params }: { params: Promise<{ locale: string }> }) {
     const { locale } = await params;

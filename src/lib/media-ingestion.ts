@@ -1,13 +1,21 @@
 /** Store uploaded media and adopt checksum winners without overwriting another request's files. */
-import type { PhotoError } from "@/lib/photos";
+
 import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { and, eq } from "drizzle-orm";
 import { db, schema, writeBatch } from "@/db";
 import { WriteBatchError } from "@/lib/db-write-batch";
 import { exifDateFrom, exifDay } from "@/lib/exif-date";
 import { classifyMedia, type MediaKind } from "@/lib/media-kind";
-import { binaryKey, mediaFileSize, type MediaVariantName, removeMediaFiles, variantKeys, writeMediaFile } from "@/lib/media-storage";
+import {
+    binaryKey,
+    type MediaVariantName,
+    mediaFileSize,
+    removeMediaFiles,
+    variantKeys,
+    writeMediaFile,
+} from "@/lib/media-storage";
 import { processPhoto } from "@/lib/photo-process";
+import type { PhotoError } from "@/lib/photos";
 import { isUniqueViolation } from "@/lib/sql-errors";
 
 /**
@@ -76,32 +84,32 @@ export async function storeMedia(input: {
         const mediaId = randomUUID();
         await writeBatch([
             db.insert(schema.media).values({
-            id: mediaId,
-            treeId: input.treeId,
-            kind: "photo",
-            storageKey: keys.original,
-            checksumSha256: checksum,
-            originalFilename: input.originalFilename,
-            mimeType: "image/webp",
-            byteSize: photo.variants.original.data.length,
-            width: photo.width,
-            height: photo.height,
-            takenStart: moment ? exifDay(moment) : null,
-            takenQualifier: "exact",
-            takenPrecision: "day",
-            uploadedBy: input.userId,
-        }),
+                id: mediaId,
+                treeId: input.treeId,
+                kind: "photo",
+                storageKey: keys.original,
+                checksumSha256: checksum,
+                originalFilename: input.originalFilename,
+                mimeType: "image/webp",
+                byteSize: photo.variants.original.data.length,
+                width: photo.width,
+                height: photo.height,
+                takenStart: moment ? exifDay(moment) : null,
+                takenQualifier: "exact",
+                takenPrecision: "day",
+                uploadedBy: input.userId,
+            }),
             db.insert(schema.mediaVariants).values(
-            names.map((name) => ({
-                mediaId,
-                variant: name,
-                format: "webp",
-                storageKey: keys[name],
-                width: photo.variants[name].width,
-                height: photo.variants[name].height,
-                byteSize: photo.variants[name].data.length,
-            })),
-        ),
+                names.map((name) => ({
+                    mediaId,
+                    variant: name,
+                    format: "webp",
+                    storageKey: keys[name],
+                    width: photo.variants[name].width,
+                    height: photo.variants[name].height,
+                    byteSize: photo.variants[name].data.length,
+                })),
+            ),
         ]);
         return { ok: true, mediaId, kind: "photo", existed: false };
     } catch (error) {
@@ -139,7 +147,8 @@ async function storeBinary(input: {
 
     try {
         const mediaId = randomUUID();
-        await writeBatch([db.insert(schema.media).values({
+        await writeBatch([
+            db.insert(schema.media).values({
                 id: mediaId,
                 treeId: input.treeId,
                 kind: input.classified.kind,
@@ -149,7 +158,8 @@ async function storeBinary(input: {
                 mimeType: input.classified.mimeType,
                 byteSize: input.source.length,
                 uploadedBy: input.userId,
-            })]);
+            }),
+        ]);
         return { ok: true, mediaId, kind: input.classified.kind, existed: false };
     } catch (error) {
         if (error instanceof WriteBatchError && error.safeToRemoveFiles) {
@@ -166,16 +176,32 @@ async function storeBinary(input: {
  */
 async function adoptExisting(treeId: string, checksum: string): Promise<StoredMedia> {
     const [winner] = await db
-        .select({ id: schema.media.id, kind: schema.media.kind, storageKey: schema.media.storageKey })
+        .select({
+            id: schema.media.id,
+            kind: schema.media.kind,
+            storageKey: schema.media.storageKey,
+        })
         .from(schema.media)
         .where(and(eq(schema.media.treeId, treeId), eq(schema.media.checksumSha256, checksum)))
         .limit(1);
-    if (!winner || (await mediaFileSize(winner.storageKey)) === null) return { ok: false, error: "media.errors.failed" };
+    if (!winner || (await mediaFileSize(winner.storageKey)) === null)
+        return { ok: false, error: "media.errors.failed" };
     if (winner.kind === "photo") {
-        const variants = await db.select({ variant: schema.mediaVariants.variant, storageKey: schema.mediaVariants.storageKey }).from(schema.mediaVariants).where(eq(schema.mediaVariants.mediaId, winner.id));
+        const variants = await db
+            .select({
+                variant: schema.mediaVariants.variant,
+                storageKey: schema.mediaVariants.storageKey,
+            })
+            .from(schema.mediaVariants)
+            .where(eq(schema.mediaVariants.mediaId, winner.id));
         // Legacy variant sets are allowed; a photo without its original variant is unpublished.
-        if (!variants.some((row) => row.variant === "original") || (await Promise.all(variants.map((row) => mediaFileSize(row.storageKey)))).some((size) => size === null)) return { ok: false, error: "media.errors.failed" };
+        if (
+            !variants.some((row) => row.variant === "original") ||
+            (await Promise.all(variants.map((row) => mediaFileSize(row.storageKey)))).some(
+                (size) => size === null,
+            )
+        )
+            return { ok: false, error: "media.errors.failed" };
     }
     return { ok: true, mediaId: winner.id, kind: winner.kind, existed: true };
 }
-

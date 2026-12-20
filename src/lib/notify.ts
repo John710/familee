@@ -95,12 +95,20 @@ export async function notifyTreeActivity(entry: AuditEntry): Promise<void> {
         // The standalone server sends external notifications without delaying the edit or bell.
         // Every delivery error is isolated from the write and its audit row.
         if (member.push) {
-            void sendPushToAll(member.userId, JSON.stringify({
-                title, body: tree.title, tag: type, data: { url: href },
-            })).catch(() => undefined);
+            void sendPushToAll(
+                member.userId,
+                JSON.stringify({
+                    title,
+                    body: tree.title,
+                    tag: type,
+                    data: { url: href },
+                }),
+            ).catch(() => undefined);
         }
         if (member.targets) {
-            void sendShoutrrr(member.targets, { title, message: tree.title }).catch(() => undefined);
+            void sendShoutrrr(member.targets, { title, message: tree.title }).catch(
+                () => undefined,
+            );
         }
     }
 }

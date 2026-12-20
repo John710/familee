@@ -28,17 +28,24 @@ export const sendShoutrrr = createShoutrrrDelivery({
 });
 
 export async function sendPushToAll(userId: string, payload: string) {
-    const [vapid] = await db.select({
-        publicKey: users.vapidPublicKey,
-        privateKey: users.vapidPrivateKey,
-        subject: users.vapidSubject,
-    }).from(users).where(eq(users.id, userId)).limit(1);
+    const [vapid] = await db
+        .select({
+            publicKey: users.vapidPublicKey,
+            privateKey: users.vapidPrivateKey,
+            subject: users.vapidSubject,
+        })
+        .from(users)
+        .where(eq(users.id, userId))
+        .limit(1);
     if (!vapid?.publicKey || !vapid.privateKey) return { sent: 0, failed: 0 };
-    const rows = await db.select({
-        endpoint: subscriptions.endpoint,
-        p256dh: subscriptions.p256Dh,
-        auth: subscriptions.auth,
-    }).from(subscriptions).where(eq(subscriptions.userId, userId));
+    const rows = await db
+        .select({
+            endpoint: subscriptions.endpoint,
+            p256dh: subscriptions.p256Dh,
+            auth: subscriptions.auth,
+        })
+        .from(subscriptions)
+        .where(eq(subscriptions.userId, userId));
     let privateKey: string;
     try {
         privateKey = decryptSecret(vapid.privateKey);
@@ -49,7 +56,11 @@ export async function sendPushToAll(userId: string, payload: string) {
     return deliverWebPush({
         subscriptions: rows,
         payload,
-        vapid: { publicKey: vapid.publicKey, privateKey, subject: vapid.subject || "mailto:admin@localhost" },
+        vapid: {
+            publicKey: vapid.publicKey,
+            privateKey,
+            subject: vapid.subject || "mailto:admin@localhost",
+        },
         async post(endpoint, request) {
             const response = await guardedFetch(endpoint, {
                 method: "POST",
@@ -62,12 +73,16 @@ export async function sendPushToAll(userId: string, payload: string) {
             return response.status;
         },
         async retire(sub) {
-            await db.delete(subscriptions).where(and(
-                eq(subscriptions.userId, userId),
-                eq(subscriptions.endpoint, sub.endpoint),
-                eq(subscriptions.p256Dh, sub.p256dh),
-                eq(subscriptions.auth, sub.auth),
-            ));
+            await db
+                .delete(subscriptions)
+                .where(
+                    and(
+                        eq(subscriptions.userId, userId),
+                        eq(subscriptions.endpoint, sub.endpoint),
+                        eq(subscriptions.p256Dh, sub.p256dh),
+                        eq(subscriptions.auth, sub.auth),
+                    ),
+                );
         },
     });
 }

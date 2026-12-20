@@ -1,6 +1,6 @@
 "use client";
-import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { AccountForm } from "@/components/auth/account-form";
 import { authClient } from "@/lib/auth-client";
 export function ResetPasswordForm({ token, signInPath }: { token: string; signInPath: string }) {

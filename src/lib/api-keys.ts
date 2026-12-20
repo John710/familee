@@ -7,11 +7,9 @@
  * returns the owning user, or null.
  */
 
-import { hashApiKeyToken } from "@/lib/api-key-token";
-
 import { eq } from "drizzle-orm";
-
 import { db, schema } from "@/db";
+import { hashApiKeyToken } from "@/lib/api-key-token";
 import type { CurrentUser } from "@/lib/session";
 
 /**

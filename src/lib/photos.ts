@@ -1,13 +1,14 @@
 /** Photo mutations retain tree ownership, membership, link and portrait invariants. */
-import { storeMedia } from "@/lib/media-ingestion";
-import type { PhotoCrop } from "@/lib/photo-queries";
+
 import { randomUUID } from "node:crypto";
 import { and, asc, desc, eq, inArray, isNull, ne, sql } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { deleteReturning } from "@/db/helpers";
 import { writeAudit } from "@/lib/audit";
 import { isDay } from "@/lib/day";
+import { storeMedia } from "@/lib/media-ingestion";
 import { capFilename } from "@/lib/media-kind";
+import type { PhotoCrop } from "@/lib/photo-queries";
 import { isUniqueViolation } from "@/lib/sql-errors";
 
 export type PhotoError =
@@ -696,4 +697,3 @@ export async function removePersonPhoto(input: {
         userId: input.userId,
     });
 }
-

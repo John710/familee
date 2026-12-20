@@ -1,5 +1,13 @@
 import { sql } from "drizzle-orm";
-import { datetime, index, uniqueIndex, json, mysqlTable, text, varchar } from "drizzle-orm/mysql-core";
+import {
+    datetime,
+    index,
+    json,
+    mysqlTable,
+    text,
+    uniqueIndex,
+    varchar,
+} from "drizzle-orm/mysql-core";
 
 /**
  * Familee - notifications about tree activity
@@ -48,7 +56,9 @@ export const pushSubscriptions = mysqlTable(
     "push_subscriptions",
     {
         id: varchar("id", { length: 64 }).primaryKey(),
-        userId: varchar("user_id", { length: 191 }).notNull().references(() => users.id, { onDelete: "cascade" }),
+        userId: varchar("user_id", { length: 191 })
+            .notNull()
+            .references(() => users.id, { onDelete: "cascade" }),
         endpoint: text("endpoint").notNull(),
         endpointHash: varchar("endpoint_hash", { length: 64 }).notNull(),
         p256Dh: text("p256dh").notNull(),

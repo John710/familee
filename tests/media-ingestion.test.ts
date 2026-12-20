@@ -19,7 +19,9 @@ after(() => {
     rmSync(directory, { recursive: true, force: true });
 });
 
-for (const name of readdirSync("db/migrations-sqlite").filter((file) => file.endsWith(".sql")).sort()) {
+for (const name of readdirSync("db/migrations-sqlite")
+    .filter((file) => file.endsWith(".sql"))
+    .sort()) {
     sqlite.exec(readFileSync(path.join("db/migrations-sqlite", name), "utf8"));
 }
 const { db, schema } = await import("@/db");
@@ -36,16 +38,35 @@ it("rolls back a rejected variant insert and retries without losing the checksum
     const treeId = randomUUID();
     const at = new Date();
     await db.insert(schema.users).values({
-        id: userId, email: "media-publication@example.test", name: "Fixture", createdAt: at, updatedAt: at,
+        id: userId,
+        email: "media-publication@example.test",
+        name: "Fixture",
+        createdAt: at,
+        updatedAt: at,
     });
     await db.insert(schema.trees).values({
-        id: treeId, slug: "publication", title: "Publication", createdBy: userId, createdAt: at, updatedAt: at,
+        id: treeId,
+        slug: "publication",
+        title: "Publication",
+        createdBy: userId,
+        createdAt: at,
+        updatedAt: at,
     });
     const source = await sharp({
         create: { width: 16, height: 16, channels: 3, background: "#80a66d" },
-    }).png().toBuffer();
-    const upload = { source, originalFilename: "fixture.png", declaredType: "image/png", userId, treeId };
-    sqlite.exec("CREATE TRIGGER reject_variant BEFORE INSERT ON media_variants BEGIN SELECT RAISE(ABORT, 'fixture rejection'); END");
+    })
+        .png()
+        .toBuffer();
+    const upload = {
+        source,
+        originalFilename: "fixture.png",
+        declaredType: "image/png",
+        userId,
+        treeId,
+    };
+    sqlite.exec(
+        "CREATE TRIGGER reject_variant BEFORE INSERT ON media_variants BEGIN SELECT RAISE(ABORT, 'fixture rejection'); END",
+    );
     try {
         assert.deepEqual(await storeMedia(upload), { ok: false, error: "media.errors.failed" });
         assert.deepEqual(await db.select().from(schema.media), []);
@@ -62,7 +83,10 @@ it("rolls back a rejected variant insert and retries without losing the checksum
     assert.equal((await db.select().from(schema.media)).length, 1);
     const variants = await db.select().from(schema.mediaVariants);
     assert.equal(variants.length, 3);
-    assert.deepEqual(storedFiles().sort(), variants.map(({ storageKey }) =>
-        path.join(mediaDirectory, ...storageKey.split("/"))
-    ).sort());
+    assert.deepEqual(
+        storedFiles().sort(),
+        variants
+            .map(({ storageKey }) => path.join(mediaDirectory, ...storageKey.split("/")))
+            .sort(),
+    );
 });

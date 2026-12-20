@@ -13,7 +13,10 @@ import { createMutationOriginPolicy } from "@/lib/mutation-origin-policy";
 
 import { env } from "@/lib/env";
 
-const trustedMutation = createMutationOriginPolicy([env.BETTER_AUTH_URL, ...env.TRUSTED_ORIGINS.split(",")], { hostFallback: true });
+const trustedMutation = createMutationOriginPolicy(
+    [env.BETTER_AUTH_URL, ...env.TRUSTED_ORIGINS.split(",")],
+    { hostFallback: true },
+);
 
 /** The rejection response, or null when the mutation may proceed. */
 export function rejectUntrustedMutation(request: Request): Response | null {

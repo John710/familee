@@ -1,18 +1,18 @@
 "use client";
+import { useLocale, useTranslations } from "next-intl";
 /** Familee domain search adapts server-authorized tree commands and records to the common palette. */
 import { useCallback } from "react";
-import { useLocale, useTranslations } from "next-intl";
+import { usePathname, useRouter } from "@/i18n/navigation";
+import { formatDay } from "@/lib/day";
+import { treeSlugOf } from "@/lib/palette";
+import type { PaletteResult } from "@/lib/services/palette";
 import {
     CommandPalette,
     CommandPaletteButton,
-    paletteLabels,
     type PaletteItem,
     type PaletteSection,
+    paletteLabels,
 } from "./command-palette";
-import { usePathname, useRouter } from "@/i18n/navigation";
-import { treeSlugOf } from "@/lib/palette";
-import { formatDay } from "@/lib/day";
-import type { PaletteResult } from "@/lib/services/palette";
 export function AppPaletteButton() {
     return <CommandPaletteButton labels={paletteLabels(useTranslations("suitePalette"))} />;
 }

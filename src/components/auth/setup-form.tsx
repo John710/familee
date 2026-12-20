@@ -1,6 +1,6 @@
 "use client";
-import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { AccountForm } from "@/components/auth/account-form";
 import { setupAction } from "@/lib/api/access";
 import { authClient } from "@/lib/auth-client";

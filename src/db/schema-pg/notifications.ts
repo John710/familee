@@ -5,7 +5,7 @@
  * writes of other members; read and marked read by /api/notifications.
  */
 
-import { index, uniqueIndex, jsonb, text, timestamp, uuid, varchar } from "drizzle-orm/pg-core";
+import { index, jsonb, text, timestamp, uniqueIndex, uuid, varchar } from "drizzle-orm/pg-core";
 
 import { users } from "./auth";
 import { familee } from "./enums";
@@ -44,7 +44,9 @@ export const pushSubscriptions = familee.table(
     "push_subscriptions",
     {
         id: uuid("id").primaryKey(),
-        userId: text("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+        userId: text("user_id")
+            .notNull()
+            .references(() => users.id, { onDelete: "cascade" }),
         endpoint: text("endpoint").notNull(),
         endpointHash: varchar("endpoint_hash", { length: 64 }).notNull(),
         p256Dh: text("p256dh").notNull(),
