@@ -229,6 +229,8 @@ a second instance that must not touch the schema.
 
 ## Languages
 
+The duplicate-merge summary uses the locale’s plural forms for the number of records merged.
+
 The interface is in English by default, and Russian is at `/ru`. To add a language, create one file,
 `messages/<code>.json`. The easiest start is a copy of `messages/en.json`: translate the values and set
 `locale.name` to the name of the language, written in that language. The languages are read from the

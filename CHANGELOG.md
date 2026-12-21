@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Use Russian plural forms in the result of merging duplicate records.
+
 - Connect the shared notification settings to owner-scoped Web Push and Shoutrrr delivery.
 
 - Add dialect-equivalent storage for browser subscriptions and notification delivery settings.
