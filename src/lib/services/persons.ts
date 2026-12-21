@@ -24,8 +24,7 @@ import { getCurrentUser } from "@/lib/session";
 import { getTreeAccess } from "@/lib/tree-access";
 
 export type PersonResult<T extends object = object> =
-    | ({ ok: true } & T)
-    | { ok: false; error: string; message?: string };
+    ({ ok: true } & T) | { ok: false; error: string; message?: string };
 
 export type PersonInput = {
     slug: string;

@@ -17,8 +17,7 @@ import { getCurrentUser } from "@/lib/session";
 import { getTreeAccess } from "@/lib/tree-access";
 
 export type LogoResult =
-    | { ok: true; logoData: string | null }
-    | { ok: false; error: string; message?: string };
+    { ok: true; logoData: string | null } | { ok: false; error: string; message?: string };
 
 const MAX_UPLOAD_BYTES = 5 * 1024 * 1024;
 const SIDE = 256;

@@ -26,14 +26,7 @@
  */
 
 export type DateQualifier =
-    | "exact"
-    | "about"
-    | "estimated"
-    | "calculated"
-    | "before"
-    | "after"
-    | "between"
-    | "from_to";
+    "exact" | "about" | "estimated" | "calculated" | "before" | "after" | "between" | "from_to";
 
 export type ParsedDate = {
     qualifier: DateQualifier;
@@ -45,8 +38,7 @@ export type ParsedDate = {
 };
 
 export type DateParseResult =
-    | { ok: true; value: ParsedDate | null }
-    | { ok: false; error: string; message?: string };
+    { ok: true; value: ParsedDate | null } | { ok: false; error: string; message?: string };
 
 /** The words the parser knows, per meaning. Each list holds the alternatives of one word. */
 export type DateWords = {

@@ -7,8 +7,7 @@
 import { apiSend } from "@/lib/api/client";
 
 export type LogoResult =
-    | { ok: true; logoData: string | null }
-    | { ok: false; error: string; message?: string };
+    { ok: true; logoData: string | null } | { ok: false; error: string; message?: string };
 
 export function setTreeLogoAction(input: {
     slug: string;
