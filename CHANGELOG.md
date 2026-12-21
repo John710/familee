@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Prevent vertical clipping of brand names and show hover tooltips only after positioning them.
+
 ## [0.11.0] - 2026-12-21
 
 - Use Russian plural forms in the result of merging duplicate records.
