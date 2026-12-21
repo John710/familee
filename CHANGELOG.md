@@ -2,7 +2,11 @@
 
 ## [Unreleased]
 
+## [0.11.1] - 2026-12-22
+
 - Prevent vertical clipping of brand names and show hover tooltips only after positioning them.
+
+- Update shared frontend, tooling and notification dependencies and align the GitHub Actions workflow.
 
 ## [0.11.0] - 2026-12-21
 
