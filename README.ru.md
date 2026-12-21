@@ -7,6 +7,13 @@
 <p align="center">Семейное древо и архив на своём сервере.</p>
 
 <p align="center">
+  <a href="https://github.com/John710/familee/pkgs/container/familee"><img alt="Docker Image" src="https://ghcr-badge.egpl.dev/john710/familee/size?color=%2344cc11&amp;tag=latest&amp;label=размер+образа"></a>
+  <a href="https://github.com/John710/familee/releases"><img alt="GitHub release" src="https://img.shields.io/github/v/release/John710/familee?color=%2344cc11"></a>
+  <a href="https://github.com/John710/familee/actions"><img alt="GitHub Actions" src="https://img.shields.io/github/actions/workflow/status/John710/familee/docker.yml?label=сборка"></a>
+  <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-blue.svg"></a>
+</p>
+
+<p align="center">
   <a href="#быстрый-старт">Быстрый старт</a>
   · <a href="docs/guide.ru.md">Руководство</a>
   · <a href="https://github.com/John710/familee/releases">Релизы</a>
