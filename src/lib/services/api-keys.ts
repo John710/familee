@@ -18,8 +18,7 @@ export type ApiKeyListRow = {
 };
 
 export type ApiKeyCreateResult =
-    | { ok: true; token: string }
-    | { ok: false; error: string; message?: string };
+    { ok: true; token: string } | { ok: false; error: string; message?: string };
 export type ApiKeyRevokeResult = { ok: true } | { ok: false; error: string; message?: string };
 
 export async function listApiKeys(userId: string): Promise<ApiKeyListRow[]> {

@@ -27,13 +27,7 @@ import { addChildAction, createUnionAction } from "@/lib/api/unions";
 
 type UnionType = "marriage" | "partnership" | "civil_union" | "single_parent" | "unknown";
 type Relation =
-    | "biological"
-    | "adopted"
-    | "step"
-    | "foster"
-    | "guardianship"
-    | "sealing"
-    | "unknown";
+    "biological" | "adopted" | "step" | "foster" | "guardianship" | "sealing" | "unknown";
 
 /** One event of a union, as the panel reads and writes it. */
 export type UnionEvent = EventFormRow & { citations: EventCitationRow[] };

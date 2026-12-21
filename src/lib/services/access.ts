@@ -22,8 +22,7 @@ import { normalizeEmail, validateName, validatePassword } from "@/lib/validation
 class InvitationLeaseLostError extends Error {}
 
 export type AccessResult =
-    | { ok: true; email: string; slug?: string }
-    | { ok: false; error: string; message?: string };
+    { ok: true; email: string; slug?: string } | { ok: false; error: string; message?: string };
 
 export async function setup(input: {
     name: string;

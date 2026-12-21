@@ -28,8 +28,7 @@ export type MergeResult =
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export type RecordMergeResult =
-    | { ok: true; moved: number }
-    | { ok: false; error: string; message?: string };
+    { ok: true; moved: number } | { ok: false; error: string; message?: string };
 
 /** Writes the line in the history of a finished merge. */
 async function auditMerge(entry: {

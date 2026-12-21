@@ -7,8 +7,7 @@
 import { apiSend } from "@/lib/api/client";
 
 export type ApiKeyCreateResult =
-    | { ok: true; token: string }
-    | { ok: false; error: string; message?: string };
+    { ok: true; token: string } | { ok: false; error: string; message?: string };
 export type ApiKeyRevokeResult = { ok: true } | { ok: false; error: string; message?: string };
 
 export function createApiKeyAction(input: { name: string }): Promise<ApiKeyCreateResult> {
