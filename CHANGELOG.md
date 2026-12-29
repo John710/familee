@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Ship only the standalone runtime, required migrations and startup scripts in the container image.
+
 ## [0.12.0] - 2026-12-29
 
 - Add mobile navigation within the active family tree.
@@ -109,7 +111,7 @@
 - Database writes that used `RETURNING` now go through dialect-agnostic
   insert/update/delete helpers (`src/db/helpers.ts`), ahead of multi-dialect support.
 - Three database dialects by `DATABASE_URL`: SQLite (zero-config default), PostgreSQL and
-  MySQL/MariaDB — three schema copies, squashed baseline migrations per dialect, the merge
+  MySQL/MariaDB вЂ” three schema copies, squashed baseline migrations per dialect, the merge
   procedures and denormalized place paths ported to TypeScript, and no transactions
   anywhere. Existing PostgreSQL installs keep their migration history untouched.
 - API errors use the strict suite envelope `{error, message}` with real HTTP statuses

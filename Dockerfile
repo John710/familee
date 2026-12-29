@@ -16,7 +16,7 @@
 # directory when unset. The compose file keeps a psql-based tools service
 # under the tools profile for the demo seed and the smoke tests.
 
-# ─── Shared base ────────────────────────────────────────────────────
+# в”Ђв”Ђв”Ђ Shared base в”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђ
 # The image is named in FROM itself, not through an ARG: Dependabot reads only a literal FROM
 # (.github/dependabot.yml) and proposes the next Node release here.
 FROM --platform=$BUILDPLATFORM golang:1.27-alpine AS notifications
@@ -28,14 +28,14 @@ ARG TARGETARCH
 RUN --mount=type=cache,target=/go/pkg/mod --mount=type=cache,target=/root/.cache/go-build \
     CGO_ENABLED=0 GOOS=linux GOARCH=$TARGETARCH go build -trimpath -ldflags="-s -w" -o /familee-shoutrrr .
 
-FROM node:26-alpine AS base
+FROM node:26-alpine3.25 AS base
 
 # libc6-compat is required by native modules (sharp) on musl systems.
 RUN apk add --no-cache ca-certificates libc6-compat tini
 
 ENV NEXT_TELEMETRY_DISABLED=1
 
-# ─── Dependencies ───────────────────────────────────────────────────
+# в”Ђв”Ђв”Ђ Dependencies в”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђ
 FROM base AS deps
 WORKDIR /app
 
@@ -54,7 +54,7 @@ RUN --mount=type=cache,target=/root/.npm npm ci --no-audit --fund=false && \
     rm -rf node_modules/better-sqlite3 && \
     cp -a /drivers/better-sqlite3 node_modules/better-sqlite3
 
-# ─── Build ──────────────────────────────────────────────────────────
+# в”Ђв”Ђв”Ђ Build в”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђ
 FROM base AS builder
 WORKDIR /app
 
@@ -76,15 +76,21 @@ ARG FAMILEE_VERSION=
 ENV FAMILEE_VERSION=$FAMILEE_VERSION
 
 RUN npm run build
+COPY --from=deps /drivers /drivers
+RUN node scripts/stage-standalone.mjs
 
-# ─── Final image ────────────────────────────────────────────────────
-FROM base AS runner
+# в”Ђв”Ђв”Ђ Final image в”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђ
+FROM alpine:3.25 AS runner
+RUN apk add --no-cache ca-certificates libc6-compat libatomic libstdc++ tini && \
+    addgroup -S -g 1000 node && adduser -S -D -u 1000 -G node node
+COPY --from=base /usr/local/bin/node /usr/local/bin/node
 ARG SOURCE_REVISION=
 LABEL org.opencontainers.image.revision=$SOURCE_REVISION
 WORKDIR /app
 COPY --from=notifications /familee-shoutrrr /usr/local/bin/familee-shoutrrr
 
 ENV NODE_ENV=production \
+    NEXT_TELEMETRY_DISABLED=1 \
     PORT=3000 \
     HOSTNAME=0.0.0.0 \
     MEDIA_ROOT=/data/media
@@ -98,13 +104,8 @@ ENV NODE_ENV=production \
 RUN mkdir -p /data/media /app/data /app/.next/cache && chown node:node /data && chown -R node:node /data/media /app/data /app/.next/cache
 
 COPY --from=builder --chown=node:node /app/public ./public
-COPY --from=builder --chown=node:node /app/.next/standalone ./
+COPY --from=builder --chown=node:node /standalone-runtime ./
 COPY --from=builder --chown=node:node /app/.next/static ./.next/static
-
-# The database drivers are bundled into the server chunk, so the standalone
-# output has no node_modules of its own for them. The migration runner loads
-# them directly, so the staged copies go in here.
-COPY --from=deps --chown=node:node /drivers ./node_modules/
 
 # The SQL travels with the image: the entry point applies the migrations of the
 # active dialect before the server starts, so a deploy is `pull` and `up -d`

@@ -96,6 +96,7 @@
                 "scripts/test-container.mjs",
                 "scripts/test-databases.mjs",
                 "scripts/stage-drivers.mjs",
+                "scripts/stage-standalone.mjs",
                 "scripts/release-notes.mjs",
                 "scripts/release.mjs",
                 "scripts/check-suite.mjs",
