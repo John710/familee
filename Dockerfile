@@ -81,7 +81,7 @@ RUN node scripts/stage-standalone.mjs
 
 # в”Ђв”Ђв”Ђ Final image в”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђ
 FROM alpine:3.25 AS runner
-RUN apk add --no-cache ca-certificates libc6-compat libatomic libstdc++ tini && \
+RUN apk upgrade --no-cache && apk add --no-cache ca-certificates libc6-compat libatomic libstdc++ tini && \
     addgroup -S -g 1000 node && adduser -S -D -u 1000 -G node node
 COPY --from=base /usr/local/bin/node /usr/local/bin/node
 ARG SOURCE_REVISION=

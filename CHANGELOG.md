@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [0.12.1] - 2026-12-29
+
+- Update npm and Shoutrrr dependencies, add Dependabot coverage for Shoutrrr, and apply Alpine security updates at build time.
+- Import distinct GEDCOM files that reuse reference IDs and detect repeated imports.
 - Ship only the standalone runtime, required migrations and startup scripts in the container image.
 
 ## [0.12.0] - 2026-12-29
