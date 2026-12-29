@@ -10,14 +10,21 @@
 import { eq } from "drizzle-orm";
 
 import { db, schema } from "@/db";
-import { AccountExistsError, createAccount, hasAnyAccount, SetupClosedError } from "@/lib/accounts";
+import { isAccountLogin, matchesInvitationEmail, normalizeAccountEmail } from "@/lib/account-login";
+import {
+    AccountExistsError,
+    AccountLoginTakenError,
+    createAccount,
+    hasAnyAccount,
+    SetupClosedError,
+} from "@/lib/accounts";
 import { writeAudit } from "@/lib/audit";
 import { hashInvitationToken } from "@/lib/invitation-token";
 import type { InviteCreation } from "@/lib/invite-lease";
 import { invitationCreationGuard, invitationLease } from "@/lib/invite-store";
 import { getCurrentUser } from "@/lib/session";
 import { isUniqueViolation } from "@/lib/sql-errors";
-import { normalizeEmail, validateName, validatePassword } from "@/lib/validation";
+import { validateName, validatePassword } from "@/lib/validation";
 
 class InvitationLeaseLostError extends Error {}
 
@@ -26,6 +33,7 @@ export type AccessResult =
 
 export async function setup(input: {
     name: string;
+    username: string;
     email: string;
     password: string;
 }): Promise<AccessResult> {
@@ -33,8 +41,9 @@ export async function setup(input: {
         return { ok: false, error: "auth.setupClosed" };
     }
 
-    const email = normalizeEmail(input.email);
-    if (!email) return { ok: false, error: "validation.invalidEmail" };
+    const email = normalizeAccountEmail(input.email);
+    if (!email) return { ok: false, error: "registration.invalidEmail" };
+    if (!isAccountLogin(input.username)) return { ok: false, error: "registration.invalidLogin" };
 
     const name = validateName(input.name);
     if (!name) return { ok: false, error: "validation.required" };
@@ -43,9 +52,17 @@ export async function setup(input: {
     if (password !== null) return { ok: false, error: password };
 
     try {
-        await createAccount({ email, name, password: input.password, setup: true });
+        await createAccount({
+            email,
+            username: input.username,
+            name,
+            password: input.password,
+            setup: true,
+        });
         return { ok: true, email };
     } catch (error) {
+        if (error instanceof AccountLoginTakenError)
+            return { ok: false, error: "registration.loginTaken" };
         if (error instanceof SetupClosedError) {
             return { ok: false, error: "auth.setupClosed" };
         }
@@ -59,6 +76,8 @@ export async function setup(input: {
 export async function acceptInvitation(input: {
     token: string;
     name?: string;
+    username?: string;
+    email?: string;
     password?: string;
 }): Promise<AccessResult> {
     const [invitation] = await db
@@ -87,8 +106,8 @@ export async function acceptInvitation(input: {
     let userId: string;
     const current = await getCurrentUser();
     if (current) {
-        if (current.email !== invitation.email)
-            return { ok: false, error: "auth.invitationEmailMismatch" };
+        if (!matchesInvitationEmail(invitation.email, current.email))
+            return { ok: false, error: "registration.invitationEmailMismatch" };
         // Existing users also reserve: they cannot steal an active creation lease.
         const claim = await invitationLease.reserve(invitation.id);
         if (!claim) return { ok: false, error: "auth.invitationUsed" };
@@ -106,6 +125,10 @@ export async function acceptInvitation(input: {
         if (existing) return { ok: false, error: "auth.accountExists" };
         const name = validateName(input.name ?? "");
         if (!name) return { ok: false, error: "validation.required" };
+        if (!matchesInvitationEmail(invitation.email, input.email ?? ""))
+            return { ok: false, error: "registration.invitationEmailMismatch" };
+        const username = input.username ?? "";
+        if (!isAccountLogin(username)) return { ok: false, error: "registration.invalidLogin" };
         const passwordError = validatePassword(input.password ?? "");
         if (passwordError !== null) return { ok: false, error: passwordError };
         const claim = await invitationLease.reserve(invitation.id);
@@ -114,6 +137,7 @@ export async function acceptInvitation(input: {
         try {
             const user = await createAccount({
                 email: invitation.email,
+                username,
                 name,
                 password: input.password ?? "",
                 beforeCredentials: async (created) => {
@@ -127,6 +151,8 @@ export async function acceptInvitation(input: {
                 return { ok: false, error: "auth.invitationUsed" };
         } catch (error) {
             await invitationCreationGuard.settle(state);
+            if (error instanceof AccountLoginTakenError)
+                return { ok: false, error: "registration.loginTaken" };
             if (error instanceof InvitationLeaseLostError)
                 return { ok: false, error: "auth.invitationUsed" };
             if (error instanceof AccountExistsError)

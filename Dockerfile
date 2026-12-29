@@ -79,6 +79,8 @@ RUN npm run build
 
 # ─── Final image ────────────────────────────────────────────────────
 FROM base AS runner
+ARG SOURCE_REVISION=
+LABEL org.opencontainers.image.revision=$SOURCE_REVISION
 WORKDIR /app
 COPY --from=notifications /familee-shoutrrr /usr/local/bin/familee-shoutrrr
 

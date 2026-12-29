@@ -26,6 +26,8 @@ export class AccountExistsError extends Error {
     }
 }
 
+export class AccountLoginTakenError extends Error {}
+
 export class SetupClosedError extends Error {
     constructor() {
         super("setup is closed");
@@ -42,6 +44,7 @@ export async function hasAnyAccount(): Promise<boolean> {
 /** Creates both rows, optionally claiming the first administrator slot. */
 export async function createAccount(input: {
     email: string;
+    username?: string;
     name: string;
     password: string;
     setup?: boolean;
@@ -49,6 +52,7 @@ export async function createAccount(input: {
 }): Promise<{ id: string; email: string }> {
     const ctx = await auth.$context;
     const email = input.email.trim().toLowerCase();
+    const username = input.username?.toLowerCase();
     // Hash before the checks: expensive work must not sit between them and the insert.
     const password = await ctx.password.hash(input.password);
 
@@ -71,12 +75,30 @@ export async function createAccount(input: {
                 id,
                 email,
                 name: input.name.trim(),
+                username,
+                displayUsername: input.username,
                 emailVerified: false,
                 role: input.setup ? "admin" : "viewer",
                 bootstrapKey: input.setup ? "initial-admin" : null,
             });
         } catch (error) {
-            if (isUniqueViolation(error)) throw new AccountExistsError();
+            if (isUniqueViolation(error)) {
+                const [emailOwner] = await db
+                    .select({ id: schema.users.id })
+                    .from(schema.users)
+                    .where(eq(schema.users.email, email))
+                    .limit(1);
+                if (emailOwner) throw new AccountExistsError();
+                if (username) {
+                    const [login] = await db
+                        .select({ id: schema.users.id })
+                        .from(schema.users)
+                        .where(eq(schema.users.username, username))
+                        .limit(1);
+                    if (login) throw new AccountLoginTakenError();
+                }
+                throw new AccountExistsError();
+            }
             throw error;
         }
 

@@ -2,6 +2,8 @@
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { AccountForm } from "@/components/auth/account-form";
+import { registrationFields } from "@/components/auth/registration-fields";
+import { isAccountLogin } from "@/lib/account-login";
 import { acceptInvitationAction } from "@/lib/api/access";
 import { authClient } from "@/lib/auth-client";
 export function InviteAcceptForm({
@@ -16,36 +18,23 @@ export function InviteAcceptForm({
     redirectTo: string;
 }) {
     const t = useTranslations("suiteAuth");
+    const registration = useTranslations("registration");
     const router = useRouter();
     return (
         <AccountForm
             title={t("invite")}
             submitLabel={t("accept")}
             fields={
-                mode === "new"
-                    ? [
-                          { name: "name", label: t("name"), autoComplete: "name", required: true },
-                          {
-                              name: "password",
-                              label: t("password"),
-                              type: "password",
-                              autoComplete: "new-password",
-                              required: true,
-                          },
-                          {
-                              name: "passwordConfirm",
-                              label: t("passwordConfirm"),
-                              type: "password",
-                              autoComplete: "new-password",
-                              required: true,
-                          },
-                      ]
-                    : []
+                mode === "new" ? registrationFields(t, registration("invalidLogin"), email) : []
             }
             onSubmit={async (values) => {
+                if (mode === "new" && !isAccountLogin(values.username))
+                    throw new Error(registration("invalidLogin"));
                 const result = await acceptInvitationAction({
                     token,
-                    name: mode === "new" ? values.name : undefined,
+                    name: mode === "new" ? values.username : undefined,
+                    username: mode === "new" ? values.username : undefined,
+                    email: mode === "new" ? email : undefined,
                     password: mode === "new" ? values.password : undefined,
                 });
                 if (!result.ok) throw new Error(result.message ?? t("error"));

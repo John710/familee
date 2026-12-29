@@ -2,7 +2,7 @@
  * Familee - the first-run page that creates the administrator account
  *
  * It is open only while the archive has no account at all. Its form creates the first administrator
- * and then leads to the list of trees.
+ * and then opens the sign-in form.
  */
 
 import { notFound } from "next/navigation";
@@ -29,5 +29,5 @@ export default async function SetupPage({ params }: { params: Promise<Params> })
         notFound();
     }
 
-    return <SetupForm next={localizedPath(locale, "/trees")} />;
+    return <SetupForm signInPath={localizedPath(locale, "/sign-in")} />;
 }

@@ -2,6 +2,16 @@
 
 ## [Unreleased]
 
+## [0.12.0] - 2026-12-29
+
+- Add mobile navigation within the active family tree.
+- Standardize first-run sign-in, profile validation and account recovery.
+
+- Use the shared username and email fields for password registration and prefill the recipient email on new invitation links.
+
+- Show validation errors for invalid name, email or password during initial setup and reject malformed setup requests.
+- Sample compose: require `DATABASE_URL` and `BETTER_AUTH_URL` with a clear error when unset, and add `no-new-privileges` plus memory/CPU resource limits to the app and the one-shot tools service, matching the home-server ceilings; every network attachment now carries a static `ipv4_address`.
+
 ## [0.11.1] - 2026-12-22
 
 - Prevent vertical clipping of brand names and show hover tooltips only after positioning them.

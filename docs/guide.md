@@ -85,7 +85,7 @@ generates it into the data volume on first start (or set your own with `openssl 
 - **Behind Traefik over HTTPS.** Set `BETTER_AUTH_URL=https://<domain>` and, in your own compose
   override, drop the published port, join the proxy network and add the routing labels for your
   domain, so the archive is reachable only through Traefik. Set `TRUSTED_PROXIES` to the subnet of
-  the Traefik network, for example `192.168.90.0/24`; that lets the sign-in limit see the real
+  the Traefik network; that lets the sign-in limit see the real
   address of each person instead of Traefik's. In the address-and-port mode leave it empty.
 
 `BETTER_AUTH_URL` must be exactly the address your browser uses, with the scheme and the port. If it

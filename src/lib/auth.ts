@@ -1,3 +1,5 @@
+import { normalizeAccountEmail } from "@/lib/account-login";
+
 /**
  * Familee - the authentication server (better-auth)
  *
@@ -19,8 +21,18 @@ import { APIError, createAuthMiddleware, getSessionFromCtx } from "better-auth/a
 import { nextCookies } from "better-auth/next-js";
 import { genericOAuth, twoFactor, username } from "better-auth/plugins";
 import { and, count, eq } from "drizzle-orm";
-
 import { db, dialect, dialectSchema, schema } from "@/db";
+import {
+    ACCOUNT_LOGIN_MAX,
+    ACCOUNT_LOGIN_MIN,
+    hasAccountLoginCharacters,
+} from "@/lib/account-login";
+import {
+    accountEmailOptions,
+    accountMailEnabled,
+    accountVerification,
+    sendAccountMail,
+} from "@/lib/account-mail";
 import { acquireDbLock } from "@/lib/db-lock";
 import { env, oidcEnabled } from "@/lib/env";
 import { canOidcCreateAccount } from "@/lib/oidc";
@@ -120,6 +132,7 @@ export const auth = betterAuth({
         usePlural: true,
     }),
 
+    ...(accountMailEnabled ? { emailVerification: accountVerification } : {}),
     emailAndPassword: {
         enabled: true,
         /** No public sign-up: see the note above. */
@@ -133,7 +146,8 @@ export const auth = betterAuth({
          * hook is scoped to the issuance call, so there is no shared mailbox of reset URLs.
          */
         sendResetPassword: async ({ user, url }) => {
-            deliverResetLink(user.id, url);
+            if (!deliverResetLink(user.id, url) && accountMailEnabled)
+                sendAccountMail(user.email, url, "reset");
         },
         /**
          * A reset is how a stolen account is taken back, so it ends every session of the
@@ -151,6 +165,7 @@ export const auth = betterAuth({
     },
 
     user: {
+        changeEmail: accountEmailOptions,
         additionalFields: {
             /** The one-time first-administrator marker (see users.bootstrap_key); never accepted from clients. */
             bootstrapKey: { type: "string", required: false, input: false, returned: false },
@@ -259,6 +274,16 @@ export const auth = betterAuth({
      */
     hooks: {
         before: createAuthMiddleware(async (ctx) => {
+            if (
+                ctx.path === "/change-email" &&
+                (typeof ctx.body?.newEmail !== "string" ||
+                    !normalizeAccountEmail(ctx.body.newEmail))
+            ) {
+                throw APIError.from("BAD_REQUEST", {
+                    code: "INVALID_EMAIL",
+                    message: "Invalid email",
+                });
+            }
             if (ctx.path === "/unlink-account" && typeof ctx.body?.accountId === "string") {
                 const session = await getSessionFromCtx(ctx);
                 if (session) {
@@ -300,7 +325,11 @@ export const auth = betterAuth({
     /** Lets the route handlers set the session cookie. */
     plugins: [
         /** Sign-in by username as well as by e-mail; see the profile page. */
-        username(),
+        username({
+            minUsernameLength: ACCOUNT_LOGIN_MIN,
+            maxUsernameLength: ACCOUNT_LOGIN_MAX,
+            usernameValidator: hasAccountLoginCharacters,
+        }),
         // TOTP second factor for password sign-ins. The plugin challenges only
         // the credential sign-in endpoints, so provider sign-ins rely on the
         // provider's own login instead; allowPasswordless lets a provider-only

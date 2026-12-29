@@ -64,12 +64,17 @@ async function receipt(id: string) {
     assert.ok(row);
     return row;
 }
-function accept(token: string) {
+function accept(token: string, email = `${token}@example.com`) {
     return route(
         new Request(`http://localhost:3000/api/invite/${token}`, {
             method: "POST",
             headers: { "content-type": "application/json" },
-            body: JSON.stringify({ name: "Fixture", password: "fixture-password-123" }),
+            body: JSON.stringify({
+                name: "Fixture",
+                username: token,
+                email,
+                password: "fixture-password-123",
+            }),
         }),
         { params: Promise.resolve({ token }) },
     );
@@ -92,6 +97,16 @@ before(async () => {
     sqlite.pragma("foreign_keys=ON");
 });
 describe("Familee invitation HTTP lifecycle", () => {
+    it("only accepts the recipient email and leaves the link usable after a mismatch", async () => {
+        const id = await invitation("recipient");
+        const mismatch = await (await accept("recipient", "wrong@example.com")).json();
+        assert.equal(mismatch.error, "registration.invitationEmailMismatch");
+        assert.equal((await receipt(id)).acceptedAt, null);
+        assert.equal((await receipt(id)).reservationToken, null);
+        assert.equal((await (await accept("recipient", "Recipient@example.com")).json()).ok, true);
+        assert.ok((await receipt(id)).acceptedAt);
+    });
+
     it("retries after an early credential failure without orphan user/account/session", async () => {
         const id = await invitation("credentialretry");
         sqlite.exec(

@@ -12,6 +12,7 @@ import { and, eq, gt, isNull } from "drizzle-orm";
 
 import { db, schema } from "@/db";
 import { insertReturning } from "@/db/helpers";
+import { normalizeAccountEmail } from "@/lib/account-login";
 import { writeAudit } from "@/lib/audit";
 import { affectedRows } from "@/lib/db-result";
 import { env } from "@/lib/env";
@@ -20,7 +21,7 @@ import { atLeast, INVITABLE_ROLES, type InvitableRole } from "@/lib/roles";
 import { getCurrentUser } from "@/lib/session";
 import { isUniqueViolation } from "@/lib/sql-errors";
 import { getTreeAccess } from "@/lib/tree-access";
-import { isReservedSlug, normalizeEmail, validateName, validateSlug } from "@/lib/validation";
+import { isReservedSlug, validateName, validateSlug } from "@/lib/validation";
 
 export type TreeResult<T extends object = object> =
     ({ ok: true } & T) | { ok: false; error: string; message?: string };
@@ -86,7 +87,7 @@ export async function createInvitation(input: {
         return { ok: false, error: "auth.noPermission" };
     }
 
-    const email = normalizeEmail(input.email);
+    const email = normalizeAccountEmail(input.email);
     if (!email) return { ok: false, error: "validation.invalidEmail" };
 
     if (!(INVITABLE_ROLES as readonly string[]).includes(input.role)) {

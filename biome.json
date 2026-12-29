@@ -17,10 +17,21 @@
         ]
     },
     "overrides": [
-        { "includes": [".github/workflows/docker.yml"], "formatter": { "indentWidth": 2 } },
+        {
+            "includes": [".github/workflows/docker.yml", ".github/workflows/suite-integration.yml"],
+            "formatter": { "indentWidth": 2 }
+        },
         { "includes": ["scripts/suite-files.json"], "formatter": { "enabled": false } },
         {
             "includes": [
+                "src/lib/account-login.ts",
+                "src/lib/account-mail.ts",
+                "src/app/api/auth/account-mail/route.ts",
+                "src/components/auth/account-mail-form.tsx",
+                "src/components/auth/reset-password-form.tsx",
+                "src/components/settings/settings-anchor-focus.tsx",
+                "scripts/test-browser-auth.mjs",
+                "src/components/auth/registration-fields.ts",
                 "src/lib/db-batch-adapters.ts",
                 "src/lib/db-write-batch.ts",
                 "scripts/check-messages.mjs",
@@ -71,6 +82,7 @@
                 "tests/shell-controls.test.ts",
                 "tests/dom-fixture.mjs",
                 "src/components/layout/site-header.tsx",
+                "src/components/layout/mobile-tab-bar.tsx",
                 "src/components/layout/notification-bell.tsx",
                 "src/i18n/core.ts",
                 "src/i18n/formats.ts",

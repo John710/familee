@@ -30,6 +30,13 @@ const envSchema = z.object({
      * The database to use, by URL scheme (src/db/dialect.ts): unset or `file:` is SQLite
      * (the zero-config default), `postgres://…` PostgreSQL, `mysql://…` MySQL/MariaDB.
      */
+    AUTH_SMTP_URL: z
+        .string()
+        .url()
+        .regex(/^smtps?:\/\//)
+        .or(z.literal(""))
+        .optional(),
+    AUTH_SMTP_FROM: z.string().optional(),
     DATABASE_URL: z.string().default("file:./data/familee.db"),
     BETTER_AUTH_SECRET: z.string().min(1, "BETTER_AUTH_SECRET is not set (see .env.example)"),
     // Preserve raw existing key bytes; the crypto adapter validates the base64 encoding.

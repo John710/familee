@@ -84,7 +84,7 @@ Object.assign(globalThis, { [key]: state });
 const entry = `const state = globalThis[${JSON.stringify(key)}];`;
 const stubs: Record<string, string> = {
     "@/db": `${entry} export const db = state.db; export const schema = state.schema; export const dialect = "mysql";`,
-    "@/lib/accounts": `${entry} export const createAccount = state.createAccount; export const hasAnyAccount = async () => true; export class AccountExistsError extends Error {} export class SetupClosedError extends Error {}`,
+    "@/lib/accounts": `${entry} export const createAccount = state.createAccount; export const hasAnyAccount = async () => true; export class AccountExistsError extends Error {} export class AccountLoginTakenError extends Error {} export class SetupClosedError extends Error {}`,
     "@/lib/session": `${entry} export const getCurrentUser = state.getCurrentUser;`,
     "@/lib/audit": "export const writeAudit = async () => {};",
     "@/lib/tree-access":
@@ -124,7 +124,13 @@ function invite(code: string) {
             createHash("sha256").update(code).digest("hex"),
             "2099-01-01 00:00:00",
         );
-    return { token: code, name: "Fixture", password: "fixture-password-123" };
+    return {
+        token: code,
+        name: "Fixture",
+        username: code,
+        email: `${code}@example.org`,
+        password: "fixture-password-123",
+    };
 }
 function row(code: string) {
     return sqlite.prepare("SELECT * FROM invitations WHERE id=?").get(code) as Record<

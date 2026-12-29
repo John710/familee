@@ -11,6 +11,7 @@ export type { AccessResult };
 
 export function setupAction(input: {
     name: string;
+    username: string;
     email: string;
     password: string;
 }): Promise<AccessResult> {
@@ -20,10 +21,14 @@ export function setupAction(input: {
 export function acceptInvitationAction(input: {
     token: string;
     name?: string;
+    username?: string;
+    email?: string;
     password?: string;
 }): Promise<AccessResult> {
     return apiSend<AccessResult>(`/api/invite/${input.token}`, "POST", {
         name: input.name,
+        username: input.username,
+        email: input.email,
         password: input.password,
     });
 }

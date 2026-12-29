@@ -27,7 +27,9 @@ export function validateName(raw: string): string | null {
 }
 
 /** null when the password is acceptable; otherwise the key of the problem. */
-export function validatePassword(raw: string): string | null {
+export function validatePassword(
+    raw: string,
+): "auth.passwordTooShort" | "auth.passwordTooLong" | null {
     if (raw.length < PASSWORD_MIN) return "auth.passwordTooShort";
     if (raw.length > PASSWORD_MAX) return "auth.passwordTooLong";
     return null;

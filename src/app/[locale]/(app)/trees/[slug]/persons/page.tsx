@@ -156,7 +156,11 @@ export default async function PersonsPage({ params }: { params: Promise<Params> 
             </section>
 
             {canEdit && (
-                <section className="card card-border bg-base-100">
+                <section
+                    id="add-person"
+                    tabIndex={-1}
+                    className="card card-border bg-base-100 scroll-mt-24"
+                >
                     <div className="card-body gap-5">
                         <h2 className="text-lg font-semibold">{t("person.add")}</h2>
                         <PersonForm

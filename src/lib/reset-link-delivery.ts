@@ -13,7 +13,8 @@ export async function collectResetLink(
 }
 
 /** Better Auth invokes this hook after creating its expiring token. */
-export function deliverResetLink(userId: string, url: string): void {
+export function deliverResetLink(userId: string, url: string): boolean {
     const delivery = issuance.getStore();
     if (delivery?.userId === userId && delivery.url === null) delivery.url = url;
+    return delivery !== undefined;
 }
