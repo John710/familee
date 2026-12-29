@@ -12,7 +12,7 @@
 
 import { getTranslations } from "next-intl/server";
 import { loadDateWords } from "@/lib/date-words";
-import { importIntoTree, joinsFor, planDuplicate } from "@/lib/gedcom-import";
+import { alreadyImported, importIntoTree, joinsFor, planDuplicate } from "@/lib/gedcom-import";
 import { type ImportPlan, type PlanContext, type PlanKey, planImport } from "@/lib/gedcom-plan";
 import { decodeGedcomBytes, GEDCOM_MAX_BYTES } from "@/lib/gedcom-text";
 import { atLeast, type MemberRole } from "@/lib/roles";
@@ -107,6 +107,8 @@ export async function previewGedcom(input: {
     const planned = await planOf(file.text);
     if ("refused" in planned) return planned.refused;
     const { plan } = planned;
+    if (await alreadyImported(check.access.treeId, plan))
+        return { ok: false, error: "gedcom.alreadyImported" };
 
     const children = plan.unions.reduce((total, union) => total + union.children.length, 0);
     const notes = file.note ? [{ xref: "file", message: file.note }] : [];
